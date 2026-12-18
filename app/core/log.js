@@ -1,5 +1,5 @@
 import {after,hour,day} from './clock.js'
-const neverUndo=new Set(['pay.payout_file','pay.close_month','parcels.message_customers','parcels.send_runs','access.undo'])
+const neverUndo=new Set(['pay.hold_line','pay.came_back','pay.payout_file','pay.close_month','parcels.message_customers','parcels.send_runs','access.undo'])
 export function appendLog(state,who,action,reply,options={},changes=[],says){
   const when=state.now
   const window=['access.change_role','access.set_limits'].includes(action.name)?7*day:hour

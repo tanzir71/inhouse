@@ -5,7 +5,7 @@
   "help_for_hire": false,
   "tools": {
     "parcels": "demo",
-    "pay": "planned",
+    "pay": "demo",
     "visits": "planned",
     "plan": "planned",
     "checks": "planned",

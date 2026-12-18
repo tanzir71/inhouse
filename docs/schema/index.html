@@ -27,7 +27,7 @@
 <nav aria-label="Main"><a href="../parcels/">Parcels</a><a href="../pay/">Pay</a><a href="../visits/">Visits</a><a href="../plan/">Plan</a><a href="../checks/">Checks</a><a href="../access/">Access</a><a href="../use-cases/">Use cases</a><a href="../#assistants">For assistants</a><a href="../security/">Security</a><a href="../#prices">Prices</a><a href="../guide/">Docs</a><a href="https://github.com/tanzir71/inhouse">GitHub</a></nav></details>
 </div></header><main id="content" class="container"><div class="guide"><aside><nav aria-label="On this page"><a href="#parcels">Parcels</a><a href="#pay">Pay</a><a href="#visits">Visits</a><a href="#plan">Plan</a><a href="#checks">Checks</a><a href="#access">Access</a></nav></aside><div><h1>Action schema</h1><p>Each entry gives the action name, permission and inputs. The list describes the intended interface. See the release status on each tool’s page.</p>
   <p><a href="https://github.com/tanzir71/inhouse/blob/main/contracts/actions.json">Read the JSON file</a></p>
-  <div class="search"><label for="filter-actions">Find an action</label><input type="search" id="filter-actions" placeholder="Try orders or approve"><span id="matches" role="status">186 actions</span></div><section class="action-group" id="parcels"><h2>Parcels</h2><article id="parcels.send_bag" data-action>
+  <div class="search"><label for="filter-actions">Find an action</label><input type="search" id="filter-actions" placeholder="Try orders or approve"><span id="matches" role="status">190 actions</span></div><section class="action-group" id="parcels"><h2>Parcels</h2><article id="parcels.send_bag" data-action>
     <h3><a href="#parcels.send_bag">Send a sealed bag</a></h3><code>parcels.send_bag</code><p>Put parcels from one hub into a sealed bag and give the next hub its expected list.</p>
     <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>parcels.bags.change</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
     <details><summary>Inputs (4)</summary><pre>{
@@ -1479,7 +1479,97 @@
     &quot;why&quot;
   ],
   &quot;additionalProperties&quot;: false
-}</pre></details></article></section><section class="action-group" id="pay"><h2>Pay</h2><article id="pay.list_statements" data-action>
+}</pre></details></article></section><section class="action-group" id="pay"><h2>Pay</h2><article id="pay.adjust_line" data-action>
+    <h3><a href="#pay.adjust_line">Correct a line and ask again for approval</a></h3><code>pay.adjust_line</code><p>Correct a line and ask again for approval.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>pay.runs.change</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (3)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;line&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;amount&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 0
+    },
+    &quot;why&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;line&quot;,
+    &quot;amount&quot;,
+    &quot;why&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="pay.mark_run" data-action>
+    <h3><a href="#pay.mark_run">Record whether the transfers were sent or arrived</a></h3><code>pay.mark_run</code><p>Record whether the transfers were sent or arrived.</p>
+    <dl><dt>Action</dt><dd>Needs a yes</dd><dt>Permission</dt><dd>pay.runs.export</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>Yes</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (3)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;run&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;state&quot;: {
+      &quot;enum&quot;: [
+        &quot;sent&quot;,
+        &quot;arrived&quot;
+      ]
+    },
+    &quot;reference&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;run&quot;,
+    &quot;state&quot;,
+    &quot;reference&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="pay.payout_columns" data-action>
+    <h3><a href="#pay.payout_columns">Choose columns for a payout file</a></h3><code>pay.payout_columns</code><p>Choose columns for a payout file.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>pay.runs.export</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (2)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;format&quot;: {
+      &quot;enum&quot;: [
+        &quot;bank_csv&quot;,
+        &quot;mobile_money_csv&quot;
+      ]
+    },
+    &quot;columns&quot;: {
+      &quot;type&quot;: &quot;array&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;format&quot;,
+    &quot;columns&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="pay.answer_question" data-action>
+    <h3><a href="#pay.answer_question">Answer a question about pay</a></h3><code>pay.answer_question</code><p>Answer a question about pay.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>pay.runs.change</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (2)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;question&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;text&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;question&quot;,
+    &quot;text&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="pay.list_statements" data-action>
     <h3><a href="#pay.list_statements">See statements and their state</a></h3><code>pay.list_statements</code><p>Files that came in, who they are from and what is open.</p>
     <dl><dt>Action</dt><dd>Reads</dd><dt>Permission</dt><dd>pay.statements.see</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
     <details><summary>Inputs (1)</summary><pre>{

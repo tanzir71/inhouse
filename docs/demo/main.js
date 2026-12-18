@@ -20,6 +20,8 @@ import {addOrders} from './merchant/sheet.js'
 import {merchantOrders,merchantOrder,today,needsYou} from './merchant/orders.js'
 import {pickups,moneyPage} from './merchant/settlement.js'
 import {statements} from './tools/pay/statements.js'
+import {runs as payRuns,merchants as payables} from './tools/pay/runs.js'
+import {people as accounts,rates,ledger,holds} from './tools/pay/accounts.js'
 
 const target=document.getElementById('app')
 const json=async url=>{
@@ -28,6 +30,8 @@ const json=async url=>{
   return response.json()
 }
 const views={
+  'pay/run':payRuns,'pay/runs':payRuns,'pay/first-day':payRuns,'pay/confirm-approve':payRuns,
+  'pay/merchant-payables':payables,'pay/people':accounts,'pay/rates':rates,'pay/ledger':ledger,'pay/on-hold':holds,
   'pay/files':statements,'pay/columns':statements,'pay/match':statements,'pay/claim':statements,'pay/error-unreadable-file':statements,
   'parcels/merchant-pages':courierSettings,'merchant/tracking-page':shopSettings,'merchant/people':shopSettings,'merchant/connect':shopSettings,
   'merchant/pickups':pickups,'merchant/phone-hand-over':pickups,'merchant/money':moneyPage,
@@ -58,7 +62,8 @@ async function demoClient(config,contracts){
   const {trackingActions}=await import('./track/actions.js')
   const {merchantActions}=await import('./merchant/actions.js')
   const {matchingActions}=await import('./tools/pay/matching.js')
-  const handlers={...accessActions,...parcelActions(files),...dispatchActions,...trackingActions,...merchantActions,...matchingActions(files)}
+  const {payActions}=await import('./tools/pay/actions.js')
+  const handlers={...accessActions,...parcelActions(files),...dispatchActions,...trackingActions,...merchantActions,...matchingActions(files),...payActions}
   const act=createActions({store,contracts,handlers})
   function phoneExample(done){
     const snapshot=structuredClone(data)

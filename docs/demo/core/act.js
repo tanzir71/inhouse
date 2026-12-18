@@ -187,6 +187,7 @@ export function undo(ctx){
   if(!entry)missing()
   if(!entry.undo_until||entry.undo_until<=at||entry.undone_by)refuse('too_late','This change can no longer be undone.')
   const task=actions.get(entry.action)
+  if(['pay.hold_line','pay.came_back'].includes(entry.action))refuse('not_allowed','Use the payment review page for this change.')
   for(const {table,id,before,after} of entry.changes){
     const current=byId(state,table,id)
     if(current?.version!==after.version)refuse('conflict','Another change was saved after this one. Nothing was undone.')
