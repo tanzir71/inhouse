@@ -125,10 +125,10 @@ function hold(ctx){
   const c=ctx.record
   open(c)
   const line=lineFor(ctx,c)
-  if(!line||ctx.input.amount>c.amount)fail('Only hold money still due for this case.')
+  const already=sum(ctx.rows('pay_hold').filter(h=>h.case===c.id),'remaining')
+  if(!line||already+ctx.input.amount>c.amount)fail('Only hold money still due for this case.')
   const h=holdLine(ctx,{line:line.id,amount:ctx.input.amount,until:ctx.input.until,case:c.id,why:'Case '+c.id+'. '+(ctx.options.why||c.title)})
-  askPerson(ctx,c)
-  return {id:h.id}
+  return {id:h.id,...askPerson(ctx,c)}
 }
 function decide(ctx,reopen){
   const {record:c,input:i,who}=ctx

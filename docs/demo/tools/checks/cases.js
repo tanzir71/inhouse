@@ -34,7 +34,7 @@ async function request(ctx,c){
     })
 }
 async function hold(ctx,c){
-  const max=Math.min(c.available,c.amount),suggest=Math.min(c.suggested||max,max)
+  const max=Math.min(c.available,c.amount-c.held),suggest=Math.min(c.suggested||max,max)
   const reply=await dialog({title:'Hold part of '+c.name+'’s pay?',yes:'Confirm hold',body:html`
     ${line('Ready to pay',ctx.firm.currency+' '+amount(c.available))}
     ${input('amount','Amount to hold',suggest/100,'number',true,{min:.01,max:max/100,step:.01})}
@@ -42,7 +42,10 @@ async function hold(ctx,c){
     ${note('Reason the person will see','why',ctx.demo&&c.id==='1184'?'Two customers say TC-59822 and TC-59827 never arrived. We are checking both deliveries.':'')}
     <p>Only the amount above will be held. Pay records who asked. Another person must release the money.</p>`,
     submit:d=>perform(ctx,'checks.hold_pay',{case:c.id,amount:cents(d.get('amount')),until:d.get('until')},{confirm:true,why:d.get('why'),seen_version:c.version})})
-  if(reply?.ok&&!reply.waiting){notify('Money held in Pay.');ctx.refresh()}
+  if(reply?.ok&&!reply.waiting){
+    if(reply.result.link)await dialog({title:'Money held in Pay',body:jump('/q/'+reply.result.link,'Open the private question','bt'),yes:'Done'})
+    ctx.refresh()
+  }
 }
 function decide(ctx,c,reopen=false){
   const body=html`${reopen?nothing:select('result','What did you find?',[['cleared','Cleared'],['confirmed','Confirmed'],['partly','Partly confirmed']])}
@@ -75,7 +78,7 @@ function details(ctx,c){
     ${c.held?line('Held in Pay',jump('/pay/on-hold',amount(c.held))):nothing}
     <footer>${done?[button('Print the case',()=>window.print()),button('Open it again',()=>decide(ctx,c,true),'p')]:[
       c.flagged_person?button(c.told_at?'Ask again':'Ask for their side',()=>request(ctx,c)):nothing,
-      c.available&&c.amount?button('Hold '+ctx.firm.currency+' '+amount(Math.min(c.suggested||c.amount,c.available)),()=>hold(ctx,c)):nothing,
+      c.available&&c.amount>c.held?button('Hold '+ctx.firm.currency+' '+amount(Math.min(c.suggested||c.amount,c.available,c.amount-c.held)),()=>hold(ctx,c)):nothing,
       button('Decide',()=>decide(ctx,c),'p')]}</footer>
   </article>`
 }

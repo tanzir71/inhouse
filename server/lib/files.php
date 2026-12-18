@@ -4,7 +4,7 @@ namespace Inhouse;
 
 function saveUpload(Database $db,array $auth,array $file,string $purpose):array {
     $action=match($purpose){
-        'orders'=>'parcels.read_file','statement'=>'pay.match','checks'=>'checks.add_file',
+        'orders'=>'parcels.read_file','statement'=>'pay.match','checks'=>'checks.add_file','answer'=>'checks.answer',
         'delivery'=>'parcels.record_try','visit'=>'visits.save_visit','brand'=>'parcels.set_shop_page',
         'scan'=>'parcels.scan','count'=>'plan.save_count','slip'=>'parcels.bank_cash',
         default=>denied()
@@ -58,6 +58,10 @@ function privateFile(Database $db,array $who,string $id,?string $purpose=null):a
     }elseif($link)$owner=$row['link_hash']===$link['token_hash'];
     if(!$owner&&$row['purpose']==='visit'&&!$link&&!isset($who['merchant'])){
         $owner=function_exists(__NAMESPACE__.'\canReadVisitFile')&&canReadVisitFile($db,$who,$id);
+    }
+    if(!$owner&&$row['purpose']==='answer'&&!$link&&!isset($who['merchant'])){
+        $case=$db->one('SELECT id,place_id,owner_id FROM case_ WHERE photo_id=?',[$id]);
+        $owner=$case&&can($who,catalog()['checks.get_case'],$case)['ok'];
     }
     if(!$owner||isset($who['assistant'])||isset($who['key']))missing();
     if(!preg_match('/^[A-Za-z0-9_-]{40,50}$/D',$row['path']))missing();
