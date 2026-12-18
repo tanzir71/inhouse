@@ -1,0 +1,28 @@
+{
+  "name": "Inhouse",
+  "repo": "tanzir71/inhouse",
+  "version": "0.1.0",
+  "help_for_hire": false,
+  "tools": {
+    "parcels": "planned",
+    "pay": "planned",
+    "visits": "planned",
+    "plan": "planned",
+    "checks": "planned",
+    "access": "planned"
+  },
+  "features": {
+    "demo": false,
+    "server": false,
+    "offline": false,
+    "system_check": false,
+    "mcp": false,
+    "browser_tools": false,
+    "passkeys": false,
+    "company_sign_in": false,
+    "postgres": false,
+    "merchant_pages": false,
+    "setups": false,
+    "add_to_your_app": false
+  }
+}

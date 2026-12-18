@@ -1,0 +1,24 @@
+/* Copy to app/tokens.css and site/tokens.css. Use the names, not the values. */
+:root{
+  /* ink and lines */
+  --ink:#1C1F23; --ink-2:#454B52; --ink-3:#6A7178; --ink-4:#8A9197;
+  --line:#E5E8E9; --line-2:#EEF0F1; --edge:#D9DDDF; --paper:#FFFFFF; --side:#F7F8F8; --on:#E9ECED; --head:#FBFBFB; --none:#DDE2E5;
+  --night:#17191C; /* the website's dark panels and Access */
+  /* what a colour means. Never use one of these as decoration */
+  --good:#24834B; --good-ink:#1F6F40; --bad:#BE3A2B; --bad-ink:#A3241B; --wait:#A0761C; --wait-ink:#7F5C12; --moving:#2F6FC2; --idle:#A5ACB2;
+  /* website */
+  --site:#F3F4F4; --site-ink-2:#586067; --site-line:#D5DADC; --site-line-2:#DFE3E4;
+  /* type: 12.5 on 16 in the tools, 14 on 21 on the website. Nothing in a tool is larger than 17 except one headline number */
+  --font:"Anek Latin",system-ui,sans-serif; --mono:"Spline Sans Mono",ui-monospace,monospace;
+  --t-s:11.5px; --t:12.5px; --t-h:12.5px; --t-title:14.5px; --t-num:17px; --t-big:20px; --t-phone:13px;
+  /* corners: 5 on buttons and fields, 7 or 8 on panels, 0 where a picture of a screen is cut */
+  --r:5px; --r-s:4px; --r-panel:6px; --r-site:7px;
+  /* sizes */
+  --side-w:184px; --bar-h:44px; --btn-h:27px; --btn-s-h:23px; --row-h:30px; --row-2-h:42px; --pad:16px;
+}
+[data-tool=parcels]{--tint:#C3D9F0;--soft:#EDF3FA;--deep:#1D4F91}
+[data-tool=visits]{--tint:#CBE0C3;--soft:#EEF5EB;--deep:#2C6A39}
+[data-tool=checks]{--tint:#D7D0F0;--soft:#F2F0FA;--deep:#533F9C}
+[data-tool=pay]{--tint:#BCE0D9;--soft:#E9F5F2;--deep:#0F645D}
+[data-tool=plan]{--tint:#DCDFB4;--soft:#F5F6E8;--deep:#585C14}
+[data-tool=access],[data-tool=shared]{--tint:#D3D6DB;--soft:#F0F1F3;--deep:#17191C}

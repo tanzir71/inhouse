@@ -1,0 +1,29 @@
+/* Anek Latin for everything, Spline Sans Mono for code and IDs in code. Both are under the Open Font License. */
+@font-face {
+  font-family: "Anek Latin";
+  font-weight: 100 900;
+  font-display: swap;
+  src: url(anek-latin-latin-ext-wght-normal.woff2) format("woff2");
+  unicode-range: U+0100-02AF, U+1E00-1EFF, U+20A0-20BF;
+}
+@font-face {
+  font-family: "Anek Latin";
+  font-weight: 100 900;
+  font-display: swap;
+  src: url(anek-latin-latin-wght-normal.woff2) format("woff2");
+  unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122, U+2190-2199, U+2212;
+}
+@font-face {
+  font-family: "Spline Sans Mono";
+  font-weight: 100 900;
+  font-display: swap;
+  src: url(spline-sans-mono-latin-ext-wght-normal.woff2) format("woff2");
+  unicode-range: U+0100-02AF, U+1E00-1EFF, U+20A0-20BF;
+}
+@font-face {
+  font-family: "Spline Sans Mono";
+  font-weight: 100 900;
+  font-display: swap;
+  src: url(spline-sans-mono-latin-wght-normal.woff2) format("woff2");
+  unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122, U+2190-2199, U+2212;
+}

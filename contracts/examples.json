@@ -1,0 +1,1634 @@
+{
+ "about": "Worked examples. The browser code and the PHP code both run every one of these. Money is in the smallest unit, except statement_line and its table, which are whole rupees as on the statement.",
+ "cases": {
+  "price_of_a_parcel": [
+   {"given": {
+     "zone": "next_day_city",
+     "weight_g": 1400,
+     "cash": 348000,
+     "plan": "small_shop"
+    },
+    "expect": {
+     "first_kilo": 28000,
+     "more_weight": 1700,
+     "cash_fee": 3480,
+     "off": -518,
+     "total": 32662
+    }
+   },
+   {"given": {
+     "zone": "next_day_city",
+     "weight_g": 1000,
+     "cash": 348000,
+     "plan": "small_shop"
+    },
+    "expect": {
+     "first_kilo": 28000,
+     "more_weight": 0,
+     "cash_fee": 3480,
+     "off": -348,
+     "total": 31132
+    }
+   },
+   {"given": {
+     "zone": "next_day_city",
+     "weight_g": 1400,
+     "cash": 0,
+     "plan": "small_shop"
+    },
+    "expect": {
+     "first_kilo": 28000,
+     "more_weight": 1700,
+     "cash_fee": 0,
+     "off": -170,
+     "total": 29530
+    }
+   },
+   {"given": {
+     "zone": "same_area",
+     "weight_g": 900,
+     "cash": 0,
+     "plan": "standard"
+    },
+    "expect": {
+     "first_kilo": 22000,
+     "more_weight": 0,
+     "cash_fee": 0,
+     "off": 0,
+     "total": 22000
+    }
+   },
+   {"given": {
+     "zone": "mombasa",
+     "weight_g": 2600,
+     "cash": 1290000,
+     "plan": "standard"
+    },
+    "expect": {
+     "first_kilo": 48000,
+     "more_weight": 11000,
+     "cash_fee": 12900,
+     "off": 0,
+     "total": 71900
+    }
+   },
+   {"given": {
+     "zone": "nakuru",
+     "weight_g": 2000,
+     "cash": 50000,
+     "plan": "small_shop"
+    },
+    "expect": {
+     "first_kilo": 45000,
+     "more_weight": 5000,
+     "cash_fee": 500,
+     "off": -550,
+     "total": 49950
+    }
+   }
+  ],
+  "statement_line": [
+   {"given": {
+     "order": "NH-20841",
+     "cash": 4950,
+     "fee_used": 250,
+     "they_paid": 0
+    },
+    "expect": {
+     "cash_fee": 50,
+     "should_pay": 4650,
+     "gap": 4650,
+     "says": "Delivered, never in a payout"
+    }
+   },
+   {"given": {
+     "order": "NH-20902",
+     "cash": 3300,
+     "fee_used": 250,
+     "they_paid": 2957
+    },
+    "expect": {
+     "cash_fee": 33,
+     "should_pay": 3017,
+     "gap": 60,
+     "says": "Charged for 3 kg, yours says 1 kg"
+    }
+   },
+   {"given": {
+     "order": "NH-20917",
+     "cash": 1980,
+     "fee_used": 250,
+     "they_paid": 1460
+    },
+    "expect": {
+     "cash_fee": 20,
+     "should_pay": 1710,
+     "gap": 250,
+     "says": "Delivery fee taken twice"
+    }
+   },
+   {"given": {
+     "order": "NH-20960",
+     "cash": 6400,
+     "fee_used": 250,
+     "they_paid": 5966
+    },
+    "expect": {
+     "cash_fee": 64,
+     "should_pay": 6086,
+     "gap": 120,
+     "says": "Other-city fee, address is in Lahore"
+    }
+   },
+   {"given": {
+     "order": "NH-21011",
+     "cash": 2240,
+     "fee_used": 250,
+     "they_paid": 0
+    },
+    "expect": {
+     "cash_fee": 22,
+     "should_pay": 1968,
+     "gap": 1968,
+     "says": "Marked returned, customer has it"
+    }
+   },
+   {"given": {
+     "order": "NH-21034",
+     "cash": 1520,
+     "fee_used": 250,
+     "they_paid": 1005
+    },
+    "expect": {
+     "cash_fee": 15,
+     "should_pay": 1255,
+     "gap": 250,
+     "says": "Delivery fee taken twice"
+    }
+   },
+   {"given": {
+     "order": "NH-21078",
+     "cash": 4100,
+     "fee_used": 250,
+     "they_paid": 3689
+    },
+    "expect": {
+     "cash_fee": 41,
+     "should_pay": 3809,
+     "gap": 120,
+     "says": "Other-city fee, address is in Lahore"
+    }
+   },
+   {"given": {
+     "order": "NH-21102",
+     "cash": 1080,
+     "fee_used": 250,
+     "they_paid": 569
+    },
+    "expect": {
+     "cash_fee": 11,
+     "should_pay": 819,
+     "gap": 250,
+     "says": "Delivery fee taken twice"
+    }
+   },
+   {"given": {
+     "order": "NH-21155",
+     "cash": 3750,
+     "fee_used": 250,
+     "they_paid": 0
+    },
+    "expect": {
+     "cash_fee": 38,
+     "should_pay": 3462,
+     "gap": 3462,
+     "says": "Delivered, never in a payout"
+    }
+   },
+   {"given": {
+     "order": "NH-21190",
+     "cash": 2660,
+     "fee_used": 250,
+     "they_paid": 2258
+    },
+    "expect": {
+     "cash_fee": 27,
+     "should_pay": 2383,
+     "gap": 125,
+     "says": "Return fee on a delivered order"
+    }
+   },
+   {"given": {
+     "order": "NH-21204",
+     "cash": 1720,
+     "fee_used": 250,
+     "they_paid": 1333
+    },
+    "expect": {
+     "cash_fee": 17,
+     "should_pay": 1453,
+     "gap": 120,
+     "says": "Other-city fee, address is in Lahore"
+    }
+   },
+   {"given": {
+     "order": "NH-21217",
+     "cash": 3000,
+     "fee_used": 250,
+     "they_paid": 2470
+    },
+    "expect": {
+     "cash_fee": 30,
+     "should_pay": 2720,
+     "gap": 250,
+     "says": "Delivery fee taken twice"
+    }
+   },
+   {"given": {
+     "order": "NH-21240",
+     "cash": 1248,
+     "fee_used": 250,
+     "they_paid": 861
+    },
+    "expect": {
+     "cash_fee": 12,
+     "should_pay": 986,
+     "gap": 125,
+     "says": "Return fee on a delivered order"
+    }
+   },
+   {"given": {
+     "order": "NH-21266",
+     "cash": 1960,
+     "fee_used": 250,
+     "they_paid": 1570
+    },
+    "expect": {
+     "cash_fee": 20,
+     "should_pay": 1690,
+     "gap": 120,
+     "says": "Other-city fee, address is in Lahore"
+    }
+   },
+   {"given": {
+     "order": "NH-21301",
+     "cash": 5600,
+     "fee_used": 250,
+     "they_paid": 5044
+    },
+    "expect": {
+     "cash_fee": 56,
+     "should_pay": 5294,
+     "gap": 250,
+     "says": "Delivery fee taken twice"
+    }
+   },
+   {"given": {
+     "order": "NH-21318",
+     "cash": 890,
+     "fee_used": 250,
+     "they_paid": 506
+    },
+    "expect": {
+     "cash_fee": 9,
+     "should_pay": 631,
+     "gap": 125,
+     "says": "Return fee on a delivered order"
+    }
+   },
+   {"given": {
+     "order": "NH-21340",
+     "cash": 2450,
+     "fee_used": 250,
+     "they_paid": 2115
+    },
+    "expect": {
+     "cash_fee": 25,
+     "should_pay": 2175,
+     "gap": 60,
+     "says": "Charged for 2 kg, yours says 1 kg"
+    }
+   },
+   {"given": {
+     "order": "NH-21377",
+     "cash": 3120,
+     "fee_used": 250,
+     "they_paid": 2589
+    },
+    "expect": {
+     "cash_fee": 31,
+     "should_pay": 2839,
+     "gap": 250,
+     "says": "Delivery fee taken twice"
+    }
+   },
+   {"given": {
+     "order": "NH-21402",
+     "cash": 2890,
+     "fee_used": 250,
+     "they_paid": 2491
+    },
+    "expect": {
+     "cash_fee": 29,
+     "should_pay": 2611,
+     "gap": 120,
+     "says": "Other-city fee, address is in Lahore"
+    }
+   },
+   {"given": {
+     "order": "NH-21418",
+     "cash": 1640,
+     "fee_used": 250,
+     "they_paid": 1249
+    },
+    "expect": {
+     "cash_fee": 16,
+     "should_pay": 1374,
+     "gap": 125,
+     "says": "Return fee on a delivered order"
+    }
+   }
+  ],
+  "rider_pay": [
+   {"given": {
+     "rider": "Brian Otieno",
+     "parcels": 112,
+     "per_parcel": 12000,
+     "km": 312,
+     "per_km": 800,
+     "bonus": 150000,
+     "cash_held": 0
+    },
+    "expect": {
+     "parcels": 1344000,
+     "fuel": 249600,
+     "to_pay": 1743600
+    }
+   },
+   {"given": {
+     "rider": "Faith Njeri",
+     "parcels": 131,
+     "per_parcel": 12000,
+     "km": 402,
+     "per_km": 800,
+     "bonus": 150000,
+     "cash_held": 180000
+    },
+    "expect": {
+     "parcels": 1572000,
+     "fuel": 321600,
+     "to_pay": 1863600
+    }
+   },
+   {"given": {
+     "rider": "Kevin Mwangi",
+     "parcels": 98,
+     "per_parcel": 12000,
+     "km": 288,
+     "per_km": 800,
+     "bonus": 100000,
+     "cash_held": 0
+    },
+    "expect": {
+     "parcels": 1176000,
+     "fuel": 230400,
+     "to_pay": 1506400
+    }
+   },
+   {"given": {
+     "rider": "Grace Muthoni",
+     "parcels": 87,
+     "per_parcel": 12000,
+     "km": 305,
+     "per_km": 800,
+     "bonus": 0,
+     "cash_held": 0
+    },
+    "expect": {
+     "parcels": 1044000,
+     "fuel": 244000,
+     "to_pay": 1288000
+    }
+   },
+   {"given": {
+     "rider": "Samuel Kariuki",
+     "parcels": 104,
+     "per_parcel": 12000,
+     "km": 276,
+     "per_km": 800,
+     "bonus": 100000,
+     "cash_held": 231000
+    },
+    "expect": {
+     "parcels": 1248000,
+     "fuel": 220800,
+     "to_pay": 1337800
+    }
+   },
+   {"given": {
+     "rider": "Amina Hassan",
+     "parcels": 93,
+     "per_parcel": 12000,
+     "km": 241,
+     "per_km": 800,
+     "bonus": 0,
+     "cash_held": 612000
+    },
+    "expect": {
+     "parcels": 1116000,
+     "fuel": 192800,
+     "to_pay": 696800
+    }
+   },
+   {"given": {
+     "rider": "Dennis Kiptoo",
+     "parcels": 140,
+     "per_parcel": 11000,
+     "km": 120,
+     "per_km": 800,
+     "bonus": 200000,
+     "cash_held": 0
+    },
+    "expect": {
+     "parcels": 1540000,
+     "fuel": 96000,
+     "to_pay": 1836000
+    }
+   },
+   {"given": {
+     "rider": "Joseph Barasa",
+     "parcels": 88,
+     "per_parcel": 12000,
+     "km": 512,
+     "per_km": 800,
+     "bonus": 100000,
+     "cash_held": 0
+    },
+    "expect": {
+     "parcels": 1056000,
+     "fuel": 409600,
+     "to_pay": 1565600
+    }
+   },
+   {"given": {
+     "rider": "Peter Ochieng",
+     "parcels": 116,
+     "per_parcel": 12000,
+     "km": 333,
+     "per_km": 800,
+     "bonus": 150000,
+     "cash_held": 94000
+    },
+    "expect": {
+     "parcels": 1392000,
+     "fuel": 266400,
+     "to_pay": 1714400
+    }
+   },
+   {"given": {
+     "rider": "Omar Said",
+     "parcels": 79,
+     "per_parcel": 13000,
+     "km": 290,
+     "per_km": 800,
+     "bonus": 0,
+     "cash_held": 0
+    },
+    "expect": {
+     "parcels": 1027000,
+     "fuel": 232000,
+     "to_pay": 1259000
+    }
+   },
+   {"given": {
+     "rider": "Esther Nduta",
+     "parcels": 64,
+     "per_parcel": 11000,
+     "km": 96,
+     "per_km": 800,
+     "bonus": 0,
+     "cash_held": 0
+    },
+    "expect": {
+     "parcels": 704000,
+     "fuel": 76800,
+     "to_pay": 780800
+    }
+   },
+   {"given": {
+     "rider": "Ruth Wambui",
+     "parcels": 72,
+     "per_parcel": 12000,
+     "km": 210,
+     "per_km": 800,
+     "bonus": 0,
+     "cash_held": 78000
+    },
+    "expect": {
+     "parcels": 864000,
+     "fuel": 168000,
+     "to_pay": 954000
+    }
+   },
+   {"given": {
+     "rider": "Lilian Chebet",
+     "parcels": 101,
+     "per_parcel": 12000,
+     "km": 188,
+     "per_km": 800,
+     "bonus": 100000,
+     "cash_held": 0
+    },
+    "expect": {
+     "parcels": 1212000,
+     "fuel": 150400,
+     "to_pay": 1462400
+    }
+   },
+   {"given": {
+     "rider": "Mercy Achieng",
+     "parcels": 95,
+     "per_parcel": 12000,
+     "km": 204,
+     "per_km": 800,
+     "bonus": 100000,
+     "cash_held": 0
+    },
+    "expect": {
+     "parcels": 1140000,
+     "fuel": 163200,
+     "to_pay": 1403200
+    }
+   },
+   {"given": {
+     "rider": "John Maina",
+     "parcels": 110,
+     "per_parcel": 12000,
+     "km": 301,
+     "per_km": 800,
+     "bonus": 150000,
+     "cash_held": 35000
+    },
+    "expect": {
+     "parcels": 1320000,
+     "fuel": 240800,
+     "to_pay": 1675800
+    }
+   },
+   {"given": {
+     "rider": "Alice Wairimu",
+     "parcels": 83,
+     "per_parcel": 12000,
+     "km": 232,
+     "per_km": 800,
+     "bonus": 0,
+     "cash_held": 0
+    },
+    "expect": {
+     "parcels": 996000,
+     "fuel": 185600,
+     "to_pay": 1181600
+    }
+   },
+   {"given": {
+     "rider": "David Kimani",
+     "parcels": 77,
+     "per_parcel": 12000,
+     "km": 466,
+     "per_km": 800,
+     "bonus": 0,
+     "cash_held": 0
+    },
+    "expect": {
+     "parcels": 924000,
+     "fuel": 372800,
+     "to_pay": 1296800
+    }
+   },
+   {"given": {
+     "rider": "Hassan Juma",
+     "parcels": 106,
+     "per_parcel": 13000,
+     "km": 254,
+     "per_km": 800,
+     "bonus": 100000,
+     "cash_held": 0
+    },
+    "expect": {
+     "parcels": 1378000,
+     "fuel": 203200,
+     "to_pay": 1681200
+    }
+   },
+   {"given": {
+     "rider": "Janet Moraa",
+     "parcels": 91,
+     "per_parcel": 12000,
+     "km": 222,
+     "per_km": 800,
+     "bonus": 0,
+     "cash_held": 0
+    },
+    "expect": {
+     "parcels": 1092000,
+     "fuel": 177600,
+     "to_pay": 1269600
+    }
+   },
+   {"given": {
+     "rider": "Isaac Rono",
+     "parcels": 84,
+     "per_parcel": 12000,
+     "km": 431,
+     "per_km": 800,
+     "bonus": 0,
+     "cash_held": 42000
+    },
+    "expect": {
+     "parcels": 1008000,
+     "fuel": 344800,
+     "to_pay": 1310800
+    }
+   },
+   {"given": {
+     "rider": "Beatrice Akinyi",
+     "parcels": 68,
+     "per_parcel": 11000,
+     "km": 104,
+     "per_km": 800,
+     "bonus": 0,
+     "cash_held": 0
+    },
+    "expect": {
+     "parcels": 748000,
+     "fuel": 83200,
+     "to_pay": 831200
+    }
+   },
+   {"given": {
+     "rider": "Collins Wekesa",
+     "parcels": 122,
+     "per_parcel": 11000,
+     "km": 140,
+     "per_km": 800,
+     "bonus": 150000,
+     "cash_held": 0
+    },
+    "expect": {
+     "parcels": 1342000,
+     "fuel": 112000,
+     "to_pay": 1604000
+    }
+   }
+  ],
+  "cash_count": [
+   {"given": {
+     "run": "R-118",
+     "notes": {
+      "1000": 18,
+      "500": 9,
+      "200": 2,
+      "100": 0,
+      "50": 0
+     },
+     "coins": 4500,
+     "cash_due": 2294500,
+     "mobile": 581500,
+     "came_back": 1290000
+    },
+    "expect": {
+     "counted": 2294500,
+     "gap": 0,
+     "left_the_hub": 4166000
+    }
+   },
+   {"given": {
+     "run": "made up",
+     "notes": {
+      "1000": 18,
+      "500": 9,
+      "200": 1,
+      "100": 0,
+      "50": 0
+     },
+     "coins": 4500,
+     "cash_due": 2294500,
+     "mobile": 0,
+     "came_back": 0
+    },
+    "expect": {
+     "counted": 2274500,
+     "gap": -20000,
+     "left_the_hub": 2294500
+    }
+   }
+  ],
+  "how_much_to_buy": [
+   {"given": {
+     "item": "Sardines 155 g",
+     "a_day": 22,
+     "days_to_arrive": 6,
+     "days_until_next_look": 7,
+     "spare": 40,
+     "in_stock": 86,
+     "coming": 0,
+     "round_to": 1
+    },
+    "expect": {
+     "need": 286,
+     "buy": 240
+    }
+   },
+   {"given": {
+     "item": "made up",
+     "a_day": 22,
+     "days_to_arrive": 6,
+     "days_until_next_look": 7,
+     "spare": 40,
+     "in_stock": 86,
+     "coming": 300,
+     "round_to": 1
+    },
+    "expect": {
+     "need": 286,
+     "buy": 0
+    }
+   },
+   {"given": {
+     "item": "made up",
+     "a_day": 10,
+     "days_to_arrive": 4,
+     "days_until_next_look": 7,
+     "spare": 0,
+     "in_stock": 20,
+     "coming": 0,
+     "round_to": 12
+    },
+    "expect": {
+     "need": 110,
+     "buy": 96
+    }
+   }
+  ],
+  "days_left": [
+   {"given": {
+     "item": "Sardines 155 g",
+     "in_stock": 86,
+     "a_day": 22
+    },
+    "expect": {
+     "days": 4
+    }
+   },
+   {"given": {
+     "item": "Detergent powder 70 g",
+     "in_stock": 310,
+     "a_day": 62
+    },
+    "expect": {
+     "days": 5
+    }
+   },
+   {"given": {
+     "item": "3-in-1 coffee, 10s",
+     "in_stock": 58,
+     "a_day": 17
+    },
+    "expect": {
+     "days": 3
+    }
+   },
+   {"given": {
+     "item": "Instant noodles, chicken",
+     "in_stock": 214,
+     "a_day": 48
+    },
+    "expect": {
+     "days": 4
+    }
+   },
+   {"given": {
+     "item": "Cooking oil 1 L",
+     "in_stock": 142,
+     "a_day": 21
+    },
+    "expect": {
+     "days": 7
+    }
+   },
+   {"given": {
+     "item": "Shampoo sachet, 12s",
+     "in_stock": 96,
+     "a_day": 13
+    },
+    "expect": {
+     "days": 7
+    }
+   },
+   {"given": {
+     "item": "Canned tuna 180 g",
+     "in_stock": 75,
+     "a_day": 9
+    },
+    "expect": {
+     "days": 8
+    }
+   },
+   {"given": {
+     "item": "Soy sauce 350 ml",
+     "in_stock": 130,
+     "a_day": 14
+    },
+    "expect": {
+     "days": 9
+    }
+   },
+   {"given": {
+     "item": "Powdered milk 33 g",
+     "in_stock": 48,
+     "a_day": 5
+    },
+    "expect": {
+     "days": 10
+    }
+   },
+   {"given": {
+     "item": "Vinegar 350 ml",
+     "in_stock": 160,
+     "a_day": 15
+    },
+    "expect": {
+     "days": 11
+    }
+   },
+   {"given": {
+     "item": "Biscuits, 10s",
+     "in_stock": 220,
+     "a_day": 18
+    },
+    "expect": {
+     "days": 12
+    }
+   },
+   {"given": {
+     "item": "Dishwashing bar",
+     "in_stock": 188,
+     "a_day": 15
+    },
+    "expect": {
+     "days": 13
+    }
+   },
+   {"given": {
+     "item": "Corned beef 150 g",
+     "in_stock": 104,
+     "a_day": 8
+    },
+    "expect": {
+     "days": 13
+    }
+   },
+   {"given": {
+     "item": "Fabric softener 28 ml",
+     "in_stock": 260,
+     "a_day": 19
+    },
+    "expect": {
+     "days": 14
+    }
+   },
+   {"given": {
+     "item": "Juice powder 25 g",
+     "in_stock": 300,
+     "a_day": 21
+    },
+    "expect": {
+     "days": 14
+    }
+   },
+   {"given": {
+     "item": "Salt 250 g",
+     "in_stock": 410,
+     "a_day": 12
+    },
+    "expect": {
+     "days": 34
+    }
+   },
+   {"given": {
+     "item": "Sugar 1 kg",
+     "in_stock": 95,
+     "a_day": 24
+    },
+    "expect": {
+     "days": 4
+    }
+   }
+  ],
+  "coverage": [
+   {"given": {
+     "area": "Cebu City North",
+     "planned": 412,
+     "visited": 388
+    },
+    "expect": {
+     "missed": 24,
+     "percent": 94
+    }
+   },
+   {"given": {
+     "area": "Mandaue",
+     "planned": 356,
+     "visited": 321
+    },
+    "expect": {
+     "missed": 35,
+     "percent": 90
+    }
+   },
+   {"given": {
+     "area": "Cebu City South",
+     "planned": 298,
+     "visited": 262
+    },
+    "expect": {
+     "missed": 36,
+     "percent": 88
+    }
+   },
+   {"given": {
+     "area": "Lapu-Lapu",
+     "planned": 334,
+     "visited": 281
+    },
+    "expect": {
+     "missed": 53,
+     "percent": 84
+    }
+   },
+   {"given": {
+     "area": "Talisay",
+     "planned": 402,
+     "visited": 322
+    },
+    "expect": {
+     "missed": 80,
+     "percent": 80
+    }
+   },
+   {"given": {
+     "area": "Consolacion",
+     "planned": 266,
+     "visited": 189
+    },
+    "expect": {
+     "missed": 77,
+     "percent": 71
+    }
+   },
+   {"given": {
+     "area": "Minglanilla",
+     "planned": 318,
+     "visited": 207
+    },
+    "expect": {
+     "missed": 111,
+     "percent": 65
+    }
+   },
+   {"given": {
+     "area": "all",
+     "planned": 2386,
+     "visited": 1970
+    },
+    "expect": {
+     "missed": 416,
+     "percent": 83
+    }
+   }
+  ],
+  "check_far_from_address": [
+   {"given": {
+     "rows": [
+      {
+       "rider": "A",
+       "metres_away": 3100,
+       "accuracy_m": 12
+      },
+      {
+       "rider": "A",
+       "metres_away": 2800,
+       "accuracy_m": 12
+      },
+      {
+       "rider": "A",
+       "metres_away": 600,
+       "accuracy_m": 20
+      },
+      {
+       "rider": "B",
+       "metres_away": 900,
+       "accuracy_m": 80
+      },
+      {
+       "rider": "B",
+       "metres_away": 900,
+       "accuracy_m": 10
+      },
+      {
+       "rider": "B",
+       "metres_away": 700,
+       "accuracy_m": 10
+      },
+      {
+       "rider": "C",
+       "metres_away": 500,
+       "accuracy_m": 10
+      }
+     ],
+     "over_m": 500,
+     "better_than_m": 50,
+     "times": 3
+    },
+    "expect": {
+     "flagged": [
+      "A"
+     ],
+     "why_not_B": "one of its three has a weak signal",
+     "why_not_C": "500 is not over 500"
+    }
+   }
+  ],
+  "hold_part": [
+   {"given": {
+     "line": 31706900,
+     "unclear": 540000
+    },
+    "expect": {
+     "pay_now": 31166900,
+     "held": 540000
+    }
+   }
+  ],
+  "who_must_say_yes": [
+   {"given": {
+     "action": "pay.approve_run",
+     "amount": 38821000,
+     "made_by": "farah",
+     "asked_yes_from": "peter"
+    },
+    "expect": {
+     "two_people": false
+    }
+   },
+   {"given": {
+     "action": "pay.approve_run",
+     "amount": 230355300,
+     "made_by": "farah",
+     "asked_yes_from": "peter"
+    },
+    "expect": {
+     "two_people": true
+    }
+   },
+   {"given": {
+     "action": "pay.approve_run",
+     "amount": 200000000,
+     "made_by": "farah",
+     "asked_yes_from": "peter"
+    },
+    "expect": {
+     "two_people": false
+    }
+   },
+   {"given": {
+     "action": "pay.approve_run",
+     "amount": 38821000,
+     "made_by": "farah",
+     "asked_yes_from": "farah"
+    },
+    "expect": {
+     "refused": "the person who made it cannot approve it"
+    }
+   }
+  ],
+  "place_many_orders": [
+   {"given": {
+     "plan": "small_shop",
+     "already_here": [
+      "MW-2214"
+     ],
+     "areas": {
+      "Kilimani": "next_day_city",
+      "Westlands": "next_day_city",
+      "Donholm": "next_day_city",
+      "Kiambu town": "nearby_towns",
+      "Nakuru": "nakuru",
+      "Langata": "next_day_city",
+      "Roysambu": "next_day_city",
+      "South B": "next_day_city",
+      "Kisumu": "kisumu",
+      "Parklands": "next_day_city",
+      "Mombasa": "mombasa",
+      "Ngong": "nearby_towns",
+      "Embakasi": "next_day_city",
+      "Thika": "nearby_towns",
+      "Madaraka": "next_day_city",
+      "Karen": "next_day_city"
+     },
+     "orders": [
+      {
+       "their_number": "MW-2310",
+       "phone": "0712555803",
+       "area": "Kilimani",
+       "weight_g": 500,
+       "cash": 290000
+      },
+      {
+       "their_number": "MW-2311",
+       "phone": "0720555146",
+       "area": "Westlands",
+       "weight_g": 1800,
+       "cash": 640000
+      },
+      {
+       "their_number": "MW-2312",
+       "phone": "0733555720",
+       "area": "Donholm",
+       "weight_g": 900,
+       "cash": 124000
+      },
+      {
+       "their_number": "MW-2313",
+       "phone": "0701555338",
+       "area": "Kiambu town",
+       "weight_g": 1200,
+       "cash": 312000
+      },
+      {
+       "their_number": "MW-2314",
+       "phone": "0745555911",
+       "area": "Nakuru",
+       "weight_g": 300,
+       "cash": 76000
+      },
+      {
+       "their_number": "MW-2315",
+       "phone": "0711555064",
+       "area": "Langata",
+       "weight_g": 600,
+       "cash": 245000
+      },
+      {
+       "their_number": "MW-2316",
+       "phone": "07125554",
+       "area": "Kilimani",
+       "weight_g": 1000,
+       "cash": 189000
+      },
+      {
+       "their_number": "MW-2317",
+       "phone": "0798555277",
+       "area": "Roysambu",
+       "weight_g": 500,
+       "cash": 104000
+      },
+      {
+       "their_number": "MW-2318",
+       "phone": "0723555619",
+       "area": "South B",
+       "weight_g": 1800,
+       "cash": 640000
+      },
+      {
+       "their_number": "MW-2319",
+       "phone": "0706555452",
+       "area": "Kisumu",
+       "weight_g": 400,
+       "cash": 145000
+      },
+      {
+       "their_number": "MW-2320",
+       "phone": "0715555830",
+       "area": "Parklands",
+       "weight_g": 700,
+       "cash": 330000
+      },
+      {
+       "their_number": "MW-2321",
+       "phone": "0727555208",
+       "area": "Mombasa",
+       "weight_g": 600,
+       "cash": 275000
+      },
+      {
+       "their_number": "MW-2322",
+       "phone": "0722555974",
+       "area": "Kilimani",
+       "weight_g": 300,
+       "cash": 76000
+      },
+      {
+       "their_number": "MW-2323",
+       "phone": "0734555513",
+       "area": "Ngong",
+       "weight_g": 1600,
+       "cash": 248000
+      },
+      {
+       "their_number": "MW-2324",
+       "phone": "0710555385",
+       "area": "",
+       "weight_g": 400,
+       "cash": 122500
+      },
+      {
+       "their_number": "MW-2325",
+       "phone": "0708555692",
+       "area": "Donholm",
+       "weight_g": 2100,
+       "cash": 378000
+      },
+      {
+       "their_number": "MW-2326",
+       "phone": "0746555120",
+       "area": "Kilimani",
+       "weight_g": 400,
+       "cash": 165000
+      },
+      {
+       "their_number": "MW-2327",
+       "phone": "0729555847",
+       "area": "Westlands",
+       "weight_g": 1800,
+       "cash": 0
+      },
+      {
+       "their_number": "MW-2214",
+       "phone": "0712555014",
+       "area": "Kilimani",
+       "weight_g": 1400,
+       "cash": 348000
+      },
+      {
+       "their_number": "MW-2329",
+       "phone": "0703555366",
+       "area": "Embakasi",
+       "weight_g": 800,
+       "cash": 208000
+      },
+      {
+       "their_number": "MW-2330",
+       "phone": "0714555731",
+       "area": "Thika",
+       "weight_g": 600,
+       "cash": 275000
+      },
+      {
+       "their_number": "MW-2331",
+       "phone": "0791555049",
+       "area": "Madaraka",
+       "weight_g": 400,
+       "cash": 145000
+      },
+      {
+       "their_number": "MW-2332",
+       "phone": "0738555588",
+       "area": "Kilimani",
+       "weight_g": 900,
+       "cash": 367500
+      },
+      {
+       "their_number": "MW-2333",
+       "phone": "0719555213",
+       "area": "Karen",
+       "weight_g": 1000,
+       "cash": 189000
+      }
+     ]
+    },
+    "expect": {
+     "ready": 21,
+     "fix": [
+      {
+       "their_number": "MW-2316",
+       "field": "phone"
+      },
+      {
+       "their_number": "MW-2324",
+       "field": "area"
+      }
+     ],
+     "already_here": [
+      "MW-2214"
+     ],
+     "orders": [
+      {
+       "their_number": "MW-2310",
+       "price": 30610,
+       "price_shown": 306
+      },
+      {
+       "their_number": "MW-2311",
+       "price": 36820,
+       "price_shown": 368
+      },
+      {
+       "their_number": "MW-2312",
+       "price": 29116,
+       "price_shown": 291
+      },
+      {
+       "their_number": "MW-2313",
+       "price": 39608,
+       "price_shown": 396
+      },
+      {
+       "their_number": "MW-2314",
+       "price": 45684,
+       "price_shown": 457
+      },
+      {
+       "their_number": "MW-2315",
+       "price": 30205,
+       "price_shown": 302
+      },
+      {
+       "their_number": "MW-2317",
+       "price": 28936,
+       "price_shown": 289
+      },
+      {
+       "their_number": "MW-2318",
+       "price": 36820,
+       "price_shown": 368
+      },
+      {
+       "their_number": "MW-2319",
+       "price": 49305,
+       "price_shown": 493
+      },
+      {
+       "their_number": "MW-2320",
+       "price": 30970,
+       "price_shown": 310
+      },
+      {
+       "their_number": "MW-2321",
+       "price": 50475,
+       "price_shown": 505
+      },
+      {
+       "their_number": "MW-2322",
+       "price": 28684,
+       "price_shown": 287
+      },
+      {
+       "their_number": "MW-2323",
+       "price": 40832,
+       "price_shown": 408
+      },
+      {
+       "their_number": "MW-2325",
+       "price": 37522,
+       "price_shown": 375
+      },
+      {
+       "their_number": "MW-2326",
+       "price": 29485,
+       "price_shown": 295
+      },
+      {
+       "their_number": "MW-2327",
+       "price": 31060,
+       "price_shown": 311
+      },
+      {
+       "their_number": "MW-2329",
+       "price": 29872,
+       "price_shown": 299
+      },
+      {
+       "their_number": "MW-2330",
+       "price": 37475,
+       "price_shown": 375
+      },
+      {
+       "their_number": "MW-2331",
+       "price": 29305,
+       "price_shown": 293
+      },
+      {
+       "their_number": "MW-2332",
+       "price": 31307,
+       "price_shown": 313
+      },
+      {
+       "their_number": "MW-2333",
+       "price": 29701,
+       "price_shown": 297
+      }
+     ],
+     "cash_shown": 52325,
+     "charge_shown": 7338,
+     "you_get_shown": 44987
+    }
+   }
+  ],
+  "merchant_statement": [
+   {"given": {
+     "shop": "Mwezi Cosmetics",
+     "collected": 120430000,
+     "delivery_and_weight": 11842000,
+     "cash_fee": 1204300,
+     "returns": 12,
+     "return_fee": 14000,
+     "third_tries": 8,
+     "third_try_fee": 10000,
+     "hand_carried": 84,
+     "hand_carried_fee": 8000
+    },
+    "expect": {
+     "returns_and_extras": 920000,
+     "taken_off": 13966300,
+     "you_get": 106463700
+    }
+   }
+  ],
+  "what_an_answer_costs": [
+   {"given": {
+     "tries_used": 1,
+     "answer": "try_again"
+    },
+    "expect": {
+     "cost": 0
+    }
+   },
+   {"given": {
+     "tries_used": 2,
+     "answer": "try_again"
+    },
+    "expect": {
+     "cost": 10000
+    }
+   },
+   {"given": {
+     "tries_used": 2,
+     "answer": "customer_picks"
+    },
+    "expect": {
+     "cost": 10000
+    }
+   },
+   {"given": {
+     "tries_used": 2,
+     "answer": "counter"
+    },
+    "expect": {
+     "cost": 0
+    }
+   },
+   {"given": {
+     "tries_used": 2,
+     "answer": "bring_back"
+    },
+    "expect": {
+     "cost": 14000
+    }
+   },
+   {"given": {
+     "tries_used": 0,
+     "answer": "let_open"
+    },
+    "expect": {
+     "cost": 0
+    }
+   },
+   {"given": {
+     "tries_used": 1,
+     "answer": "fix_phone"
+    },
+    "expect": {
+     "cost": 0
+    }
+   },
+   {"given": {
+     "tries_used": 3,
+     "answer": "try_again"
+    },
+    "expect": {
+     "refused": "three tries are used"
+    }
+   }
+  ],
+  "tracking_shows": [
+   {"given": {
+     "opened_by": "number"
+    },
+    "expect": {
+     "shows": [
+      "place",
+      "area",
+      "day"
+     ]
+    }
+   },
+   {"given": {
+     "opened_by": "link"
+    },
+    "expect": {
+     "shows": [
+      "place",
+      "area",
+      "day",
+      "first_name",
+      "street",
+      "hour",
+      "stops_left",
+      "to_pay",
+      "rider_first_name",
+      "rider_phone"
+     ]
+    }
+   },
+   {"given": {
+     "opened_by": "code"
+    },
+    "expect": {
+     "shows": [
+      "place",
+      "area",
+      "day",
+      "first_name",
+      "street",
+      "hour",
+      "stops_left",
+      "to_pay",
+      "rider_first_name",
+      "rider_phone",
+      "photo",
+      "signature"
+     ]
+    }
+   }
+  ],
+  "typed_number": [
+   {"given": {
+     "typed": "TC-60481",
+     "starts": "TC",
+     "digits": 5
+    },
+    "expect": {
+     "number": "TC-60481"
+    }
+   },
+   {"given": {
+     "typed": "tc 60481",
+     "starts": "TC",
+     "digits": 5
+    },
+    "expect": {
+     "number": "TC-60481"
+    }
+   },
+   {"given": {
+     "typed": "60481",
+     "starts": "TC",
+     "digits": 5
+    },
+    "expect": {
+     "number": "TC-60481"
+    }
+   },
+   {"given": {
+     "typed": "TC-6048",
+     "starts": "TC",
+     "digits": 5
+    },
+    "expect": {
+     "problem": "too_short",
+     "digits": 4
+    }
+   },
+   {"given": {
+     "typed": "TC-604810",
+     "starts": "TC",
+     "digits": 5
+    },
+    "expect": {
+     "problem": "too_long",
+     "digits": 6
+    }
+   },
+   {"given": {
+     "typed": "MW-2214",
+     "starts": "TC",
+     "digits": 5
+    },
+    "expect": {
+     "problem": "shop_number"
+    }
+   }
+  ]
+ }
+}
