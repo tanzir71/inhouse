@@ -1,0 +1,19 @@
+{
+  "id": "online-seller",
+  "name": "Online seller using couriers",
+  "tools": [
+    "pay",
+    "plan",
+    "access"
+  ],
+  "labels": {
+    "Match statements": "Courier payouts",
+    "Reorder": "Order stock"
+  },
+  "terms": "Order, courier, payout",
+  "rule": "Chase anything unpaid after 10 days",
+  "defaults": {
+    "unpaid_days": 10
+  },
+  "steps": []
+}

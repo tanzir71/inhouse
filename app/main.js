@@ -160,6 +160,7 @@ async function run(){
     ['config.json','words/en.json','ui/menu-icons.json','routes.json','contracts/actions.json','contracts/roles.json','contracts/rules.json'].map(json))
   const contracts={actions:catalog.actions,roles,card}
   const demo=config.demo
+  if(config.labels)for(const nav of Object.values(words.nav))for(const item of nav)item[1]=config.labels[item[1]]??item[1]
   const app=demo?await demoClient(config,contracts):await (await import('./core/store-server.js')).serverClient(config,contracts)
   const routing=router(paths,demo)
   const action=name=>catalog.actions.find(a=>a.name===name)

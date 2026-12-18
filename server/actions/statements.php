@@ -107,7 +107,16 @@ function statements(Context $c):array {
         $r=$db->row('statement',$i['statement'])??missing();$c->guard($r);
         if($c->name==='pay.gaps'){
             $lines=$db->all('SELECT * FROM statement_line WHERE statement_id=? AND abs(gap)>=? AND (? IS NULL OR reason=?) ORDER BY rowid',[$r['id'],$i['over'],$i['reason']??null,$i['reason']??null]);
-            return statementSummary($db,$r)+['lines'=>array_map(__NAMESPACE__.'\statementItem',$lines)];
+            $items=array_map(__NAMESPACE__.'\statementItem',$lines);
+            if($days=$db->setting('first_rules',[])['unpaid_days']??null){
+                foreach($items as &$row)if($row['reason']==='never_paid'&&$row['date']&&strtotime($row['date'])!==false&&strtotime($row['date'])<=strtotime(payDate($db,-$days))){
+                    $row['says']='Follow up now. '.$row['says'];
+                    $row['follow_up']=true;
+                }
+                unset($row);
+                usort($items,fn($a,$b)=>($b['follow_up']??false)<=>($a['follow_up']??false));
+            }
+            return statementSummary($db,$r)+['lines'=>$items];
         }
         if(!$i['lines']||$r['state']!=='gaps'||!trim($i['message']))bad('Choose open lines and a message.');
         $lines=[];$total=0;

@@ -38,6 +38,10 @@ input:not([type=checkbox]){width:100%;box-sizing:border-box}button{background:#1
 <label>Country<input name="country" value="Kenya" required></label><label>Currency<input name="currency" value="KES" required></label>
 <label>Time zone<input name="zone" value="Africa/Nairobi" required></label><label>First workplace<input name="place" required></label>
 <h2>3. Choose tools and install</h2>
+<label>Starting setup<select name="setup"><option value="">Choose individual tools below</option>
+<?php foreach(setupChoices() as $preset): ?><option value="<?=htmlspecialchars($preset['id'])?>"><?=htmlspecialchars($preset['name'])?></option><?php endforeach ?>
+</select></label>
+<p>Each preset chooses the tools, terms and starting rules. Only use the boxes below for a custom selection.</p>
 <?php foreach(['parcels','pay','visits','plan','checks','access'] as $tool): ?><label><input type="checkbox" name="tools[]" value="<?=$tool?>" <?=in_array($tool,['parcels','access'])?'checked':''?>> <?=ucfirst($tool)?></label><?php endforeach ?>
 <p>Creates a private database, encryption keys and the first owner. Use made-up records until the check passes.</p>
 <button type="submit">Install workspace</button></form>

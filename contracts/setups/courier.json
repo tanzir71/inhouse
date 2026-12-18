@@ -1,0 +1,17 @@
+{
+  "id": "courier",
+  "name": "Courier with a few hubs",
+  "tools": [
+    "parcels",
+    "pay",
+    "checks",
+    "access"
+  ],
+  "labels": {},
+  "terms": "Parcel, hub, rider, merchant",
+  "rule": "No rider leaves holding over KES 60,000",
+  "defaults": {
+    "cash_limit": 6000000
+  },
+  "steps": []
+}

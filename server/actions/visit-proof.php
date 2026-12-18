@@ -122,6 +122,8 @@ function recordVisit(Context $c):array {
     }
     if(!$r['started_at']||$r['started_at']!==$i['started']||strtotime($i['ended'])<strtotime($i['started'])||$r['kind_id']!==$i['kind']||$r['steps_version']!==$i['version'])bad('Use the time and steps from check-in.');
     $steps=liveVisitSteps($db,$r['kind_id'],$r['steps_version'])??missing();$photos=$i['photos']??[];
+    $defaults=$db->setting('first_rules',[]);
+    if(!empty($defaults['photo_required'])&&!$photos)bad('Take a service photo before finishing.');
     if(count($photos)>40)bad('Limit a visit to 40 photos.');
     $allowed=[];
     foreach($steps['steps'] as $step){
@@ -140,6 +142,10 @@ function recordVisit(Context $c):array {
             'counted'=>$counted,'marks'=>encode(validMarks($p['marks']??[])),'tag'=>$p['step']]);
     }
     $c->update('visit',$r['id'],['state'=>'done','ended_at'=>$i['ended'],'sent_at'=>now(),'answers'=>encode($i['answers'])]);
+    if(($defaults['callback_every']??0)>0&&$db->serial('completed_visits')%$defaults['callback_every']===0){
+        $c->add('ticket',['code'=>'T-'.$db->serial('ticket',100),'kind'=>'Call back','shop_id'=>$s['id'],'text'=>'Call to confirm the visit.','state'=>'open',
+            'opened_by'=>$id,'opened_at'=>now(),'who_id'=>$db->setting('owner'),'route_id'=>$r['route_id']]);
+    }
     return ['id'=>$r['id'],'state'=>'done'];
 }
 function canReadVisitFile(Database $db,array $who,string $id):bool {

@@ -22,7 +22,7 @@
     "company_sign_in": false,
     "postgres": false,
     "merchant_pages": true,
-    "setups": false,
-    "add_to_your_app": false
+    "setups": true,
+    "add_to_your_app": true
   }
 }

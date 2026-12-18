@@ -139,13 +139,14 @@ function howMany(Database $db,array $item,string $place,array $rules):array {
     $coming=(int)$db->value("SELECT sum(l.cases) FROM buy_line l JOIN buy_order b ON b.id=l.buy_order_id WHERE l.item_id=? AND b.place_id=? AND b.state IN ('sent','confirmed','part_received')",[$id,$place]);
     $delivery=$db->one("SELECT count(*) AS n,avg(CASE WHEN receipt>due_on THEN julianday(receipt)-julianday(due_on) END) AS delay,sum(receipt>due_on) AS late FROM buy_order WHERE supplier_id=? AND state='received'",[$s['id']]);
     $spare=(int)ceil($a*($rule['spare_days']??(($delivery['delay']??0)*1.65*sqrt(($delivery['late']??0)/max(1,$delivery['n'])))));
+    if(isset($rule['keep_days']))$spare=max($spare,(int)ceil($a*max(0,$rule['keep_days']-$s['days']-7)));
     $input=['a_day'=>$a,'in_stock'=>$have,'coming'=>$coming,'days_to_arrive'=>$s['days'],'days_until_next_look'=>7,'spare'=>$spare,
         'round_to'=>($rule['round']??'case')==='pallet'?max(1,$item['per_pallet']??1):1];
-    $calc=Rules\how_much_to_buy($input);$days=$a?(int)round($have/$a):null;
+    $calc=Rules\how_much_to_buy($input);$days=$a?(int)floor($have/$a):null;
     $cost=$calc['buy']*$item['cost'];
     if(!is_int($cost)||$cost>9007199254740991)bad('The cost is outside the supported range.');
     return $input+$calc+['id'=>$id,'item'=>$id,'name'=>$item['name'],'place'=>$place,'supplier'=>$s['id'],'supplier_name'=>$s['name'],'minimum'=>$s['smallest_order'],
-        'unit_cost'=>$item['cost'],'cost'=>$cost,'days'=>$days,'rule'=>$rule['name']??'Standard','preferred'=>$calc['buy']>0&&$days<=($rule['keep_days']??14),
+        'unit_cost'=>$item['cost'],'cost'=>$cost,'days'=>$days,'rule'=>$rule['name']??'Standard','keep_days'=>$rule['keep_days']??0,'preferred'=>$calc['buy']>0&&$days<=($rule['keep_days']??14),
         'history'=>array_column(array_slice($sales['history'],-12),'cases'),'loss'=>max(0,$s['days']+7-($days??0))*$a*max(0,$item['price']*$item['per_case']-$item['cost'])];
 }
 function replenish(Context $c):array {
@@ -159,7 +160,7 @@ function replenish(Context $c):array {
         if(isset($i['supplier'])&&$i['supplier']!==$r['supplier'])continue;
         if($c->name==='plan.runs_out'){
             if($r['days']===null||$r['days']<=$i['days'])$rows[]=$r;
-        }elseif($r['buy']&&(isset($i['items'])||$r['days']<=$i['keep_days']))$rows[]=$r;
+        }elseif($r['buy']&&(isset($i['items'])||$r['days']<=max($i['keep_days'],$r['keep_days'])))$rows[]=$r;
     }
     usort($rows,fn($a,$b)=>$b['loss']<=>$a['loss']);
     if($c->name==='plan.runs_out')return array_slice($rows,($i['page']-1)*100,100);

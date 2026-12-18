@@ -83,7 +83,7 @@ function serve(Database $db,string $path,string $base,bool $secure):never {
     $auth=httpAuth();
     if($method==='GET'||$method==='HEAD'){
         if($path==='api/context')reply(context($db,$auth));
-        if($path==='config.json')reply(['demo'=>false,'tools'=>company($db)['tools'],'passkeys'=>passkeyEnabled($db),'check_model'=>(bool)getenv('INHOUSE_CHECK_MODEL')]);
+        if($path==='config.json')reply(['demo'=>false,'tools'=>company($db)['tools'],'labels'=>$db->setting('setup',[])['labels']??[],'passkeys'=>passkeyEnabled($db),'check_model'=>(bool)getenv('INHOUSE_CHECK_MODEL')]);
         if(preg_match('~^api/file/([0-9A-Z]{26})$~D',$path,$m)){
             $row=privateFile($db,identity($db,$auth),$m[1]);
             if($row['kind']==='text/csv')header('Content-Disposition: attachment; filename="records.csv"');

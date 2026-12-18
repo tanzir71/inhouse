@@ -1,0 +1,34 @@
+{
+  "id": "wallet",
+  "name": "Agent and wallet network",
+  "tools": [
+    "visits",
+    "checks",
+    "pay",
+    "access"
+  ],
+  "labels": {
+    "Shops": "Agents",
+    "Visit steps": "Agent verification",
+    "Pay runs": "Commissions"
+  },
+  "terms": "Agent, float, commission",
+  "rule": "Call back one visit in twenty",
+  "defaults": {
+    "callback_every": 20
+  },
+  "steps": [
+    {
+      "id": "field-0",
+      "type": "yes",
+      "label": "Agent verified",
+      "must": true
+    },
+    {
+      "id": "field-1",
+      "type": "number",
+      "label": "Float available",
+      "must": true
+    }
+  ]
+}

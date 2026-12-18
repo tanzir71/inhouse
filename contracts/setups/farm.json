@@ -1,0 +1,35 @@
+{
+  "id": "farm",
+  "name": "Farm collection and processing",
+  "tools": [
+    "parcels",
+    "pay",
+    "visits",
+    "access"
+  ],
+  "labels": {
+    "Merchants": "Farmers",
+    "Orders": "Crates",
+    "Hubs": "Collection gates",
+    "Shops": "Farms"
+  },
+  "terms": "Farmer, crate, grade",
+  "rule": "Flag a gap over 3%",
+  "defaults": {
+    "weight_gap_percent": 3
+  },
+  "steps": [
+    {
+      "id": "field-0",
+      "type": "text",
+      "label": "Crop and grade",
+      "must": true
+    },
+    {
+      "id": "field-1",
+      "type": "number",
+      "label": "Crates ready",
+      "must": true
+    }
+  ]
+}

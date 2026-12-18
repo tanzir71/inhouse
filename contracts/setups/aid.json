@@ -1,0 +1,42 @@
+{
+  "id": "aid",
+  "name": "Aid and health programme",
+  "tools": [
+    "plan",
+    "parcels",
+    "visits",
+    "checks",
+    "access"
+  ],
+  "labels": {
+    "Shops": "Health posts",
+    "Orders": "Kits",
+    "Hubs": "Districts",
+    "Visit steps": "Health post visits"
+  },
+  "terms": "Post, kit, household",
+  "rule": "Nobody is removed by a rule",
+  "defaults": {
+    "human_decisions": true
+  },
+  "steps": [
+    {
+      "id": "field-0",
+      "type": "yes",
+      "label": "Permission to carry out this visit",
+      "must": true
+    },
+    {
+      "id": "field-1",
+      "type": "text",
+      "label": "Fridge and stock check",
+      "must": true
+    },
+    {
+      "id": "field-2",
+      "type": "number",
+      "label": "Kits on hand",
+      "must": true
+    }
+  ]
+}

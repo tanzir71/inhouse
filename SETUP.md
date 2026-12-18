@@ -37,3 +37,7 @@ Use `php server/inhouse restore --from=/private/backup-folder --keys=/private/ke
 Checks needs PHP CLI in the same installation as the web runtime, with PDO SQLite, private temporary storage and proc_open available. The read-only query runs in a separate process. The parent stops it after ten seconds. The worker runs due checks and alerts the assigned reviewer after two days without an answer. Keep the worker on the minute schedule above.
 
 To use a model you control, set INHOUSE_CHECK_MODEL to its public HTTPS endpoint and optionally set INHOUSE_CHECK_MODEL_TOKEN on the server. The endpoint receives a JSON POST with request, look_at, fields, operators and example. Return a JSON object with a steps array matching the example. No company rows are included. Leave personal and confidential details out of the sentence. Without a model, choose the steps by hand. The same allowed fields and operators apply to both.
+
+The [eight starter setups](USECASES.md) can be selected on the install page or with the setup flag. A preset replaces the tools selection. Access is included in every installation. For pharmacy stock, use the item kind Essential to apply the 21-day rule. For payouts, the online seller preset highlights old unpaid orders for review without sending claims automatically.
+
+Passkeys remain disabled in development. The server code uses a separate INHOUSE_PASSKEYS switch and requires an HTTPS public address, PHP OpenSSL and an eligible device. Phone codes remain available.

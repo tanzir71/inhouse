@@ -1,0 +1,46 @@
+{
+  "id": "service",
+  "name": "Solar and appliance service",
+  "tools": [
+    "visits",
+    "pay",
+    "plan",
+    "access"
+  ],
+  "labels": {
+    "Shops": "Homes",
+    "Visit steps": "Service readings",
+    "Stock by place": "Parts by van"
+  },
+  "terms": "Home, system, reading",
+  "rule": "No photo, not finished",
+  "defaults": {
+    "photo_required": true
+  },
+  "steps": [
+    {
+      "id": "field-0",
+      "type": "number",
+      "label": "System reading",
+      "must": true
+    },
+    {
+      "id": "field-1",
+      "type": "text",
+      "label": "Parts used",
+      "must": true
+    },
+    {
+      "id": "field-2",
+      "type": "text",
+      "label": "Customer sign-off",
+      "must": true
+    },
+    {
+      "id": "field-3",
+      "type": "photo",
+      "label": "Service photo",
+      "must": true
+    }
+  ]
+}

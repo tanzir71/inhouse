@@ -1,0 +1,22 @@
+{
+  "id": "pharmacy",
+  "name": "Pharmacy group",
+  "tools": [
+    "plan",
+    "parcels",
+    "access"
+  ],
+  "labels": {
+    "Stock by place": "Stock by branch",
+    "Stock counts": "Batch counts",
+    "Hubs": "Branches",
+    "Orders": "Deliveries"
+  },
+  "terms": "Branch, batch, patient",
+  "rule": "Essentials stay above 21 days",
+  "defaults": {
+    "kind": "Essential",
+    "keep_days": 21
+  },
+  "steps": []
+}

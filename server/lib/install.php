@@ -12,8 +12,15 @@ function requirements():array {
         'Secure random numbers'=>function_exists('random_bytes')
     ];
 }
+function setupChoices():array {
+    $list=[];
+    foreach(glob(ROOT.'/contracts/setups/*.json') as $file){
+        $r=decode(file_get_contents($file));$list[$r['id']]=$r;
+    }
+    return $list;
+}
 function installationPlan(string $data):array {
-    return ['data'=>$data,'requirements'=>requirements(),'installed'=>is_file($data.'/installed'),
+    return ['data'=>$data,'requirements'=>requirements(),'setups'=>array_keys(setupChoices()),'installed'=>is_file($data.'/installed'),
         'steps'=>['Create private storage and encryption keys','Apply the database schema and roles','Create one owner, one workplace and a starter password','Open the system check before entering real data']];
 }
 function writePrivate(string $path,string $contents):void {
@@ -37,7 +44,8 @@ function install(string $data,array $config):array {
     if(!preg_match('/^[A-Z]{3}$/D',$config['currency']))bad('Use a three-letter currency code.');
     if(!preg_match('/^\+[1-9][0-9]{7,14}$/D',phone($config['phone'])))bad('Use the full phone number including country code.');
     if(!empty($config['url'])&&(!filter_var($config['url'],FILTER_VALIDATE_URL)||parse_url($config['url'],PHP_URL_SCHEME)!=='https'||strpbrk($config['url'],'?#')!==false))bad('Use the public HTTPS address of the installation.');
-    $tools=$config['tools']??['parcels','access'];
+    $preset=empty($config['setup'])?[]:(setupChoices()[$config['setup']]??bad('Choose a listed setup.'));
+    $tools=$preset['tools']??$config['tools']??['parcels','access'];
     if(!is_array($tools)||!$tools||array_diff($tools,['access','parcels','pay','visits','plan','checks']))bad('Choose the tools to install.');
     foreach(['','/files','/backups','/outgoing'] as $suffix)if(!is_dir($data.$suffix)&&!mkdir($data.$suffix,0700,true))throw new \RuntimeException('Private storage is not writable.');
     $lock=fopen($data.'/install.lock','cb');
@@ -58,11 +66,12 @@ function install(string $data,array $config):array {
         }
         $starter=token(18);
         $owner=uid();$place=uid();$company=uid();
-        $db->atomic(function()use($db,$owner,$place,$company,$starter,$config,$tools){
+        $db->atomic(function()use($db,$owner,$place,$company,$starter,$config,$tools,$preset){
             $db->add('company',['id'=>$company,'name'=>$config['company'],'country'=>$config['country'],'currency'=>$config['currency'],'time_zone'=>$config['zone'],
                 'settings'=>encode(['tools'=>array_values(array_unique([...$tools,'access'])),'phone'=>phone($config['phone']),'city'=>$config['place']])]);
-            $db->add('place',['id'=>$place,'company_id'=>$company,'kind'=>in_array('parcels',$tools,true)?'hub':'office','name'=>$config['place']]);
+            $db->add('place',['id'=>$place,'company_id'=>$company,'kind'=>in_array('parcels',$tools,true)?'hub':(in_array('plan',$tools,true)?'depot':'office'),'name'=>$config['place']]);
             foreach(contract('roles')['roles'] as $role){
+                if($role['id']==='rider'&&isset($preset['defaults']['cash_limit']))$role['limits']['cash_in_hand']=$preset['defaults']['cash_limit'];
                 $row=['name'=>$role['name'],'can'=>encode($role['can']),'limits'=>encode($role['limits'])];
                 $db->add('role',$row+['id'=>$role['id'],'scope'=>$role['where']]);
                 $db->add('role_version',fields($row,['can','limits'])+['role_id'=>$role['id'],'version'=>1,'saved_at'=>now()]);
@@ -71,6 +80,20 @@ function install(string $data,array $config):array {
             $db->add('grant_',['id'=>uid(),'person_id'=>$owner,'role_id'=>'owner','place_id'=>$place,'given_at'=>now()]);
             $db->add('rate_version',['version'=>1,'card'=>encode(contract('rules')),'plans'=>'{}','extras'=>'{}','rider'=>'{}','state'=>'live','from_on'=>gmdate('Y-m-d')]);
             $db->set('default_place',$place);
+            $db->set('next_review',payDate($db,90));
+            if($preset){
+                $db->set('setup',$preset);
+                $db->set('first_rules',$preset['defaults']);
+                if($preset['steps']){
+                    $kind=uid();
+                    $db->add('visit_kind',['id'=>$kind,'name'=>$preset['labels']['Visit steps']??'Visit','what_for'=>$preset['terms'],'live_version'=>1]);
+                    $db->add('visit_steps',['kind_id'=>$kind,'version'=>1,'steps'=>encode($preset['steps']),'state'=>'live','made_by'=>$owner,'from_on'=>payDate($db)]);
+                }
+                if(isset($preset['defaults']['keep_days'])){
+                    $db->add('buy_rule',['id'=>uid(),'n'=>1,'name'=>$preset['rule'],'match'=>encode(['kind'=>$preset['defaults']['kind']]),
+                        'keep_days'=>$preset['defaults']['keep_days'],'round'=>'case','changed_by'=>$owner]);
+                }
+            }
             $db->set('owner',$owner);
             if(!empty($config['url']))$db->set('public_url',rtrim($config['url'],'/'));
             $db->set('areas',contract('areas'));

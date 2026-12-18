@@ -1,0 +1,36 @@
+{
+  "id": "distributor",
+  "name": "Distributor to small shops",
+  "tools": [
+    "plan",
+    "visits",
+    "parcels",
+    "pay",
+    "access"
+  ],
+  "labels": {
+    "Shops": "Retail shops",
+    "Routes": "Rep routes",
+    "Runs": "Van loads",
+    "Riders": "Van drivers"
+  },
+  "terms": "Shop, rep, van, case",
+  "rule": "No new order while over the limit",
+  "defaults": {
+    "enforce_credit": true
+  },
+  "steps": [
+    {
+      "id": "field-0",
+      "type": "number",
+      "label": "Cases on the shelf",
+      "must": true
+    },
+    {
+      "id": "field-1",
+      "type": "number",
+      "label": "Empty cases returned",
+      "must": true
+    }
+  ]
+}

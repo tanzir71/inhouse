@@ -60,15 +60,20 @@ function depot(Context $c):mixed {
     if($p['hub_id']!==$id)missing();
     if(isset($i['photo']))privateFile($db,$c->who,$i['photo'],'scan');
     $g=$i['weight_g']??$p['weighs_g']??$p['said_g'];
-    $price=Rules\price_of_a_parcel(['weight_g'=>$g]+$p,liveRates($db,$p['rate_version'])['card'])['total'];
+    $internal=$p['merchant_id']===$db->setting('distribution_merchant');
+    $price=$internal?0:Rules\price_of_a_parcel(['weight_g'=>$g]+$p,liveRates($db,$p['rate_version'])['card'])['total'];
+    $limit=$db->setting('first_rules',[])['weight_gap_percent']??null;
+    if($limit&&abs($p['said_g']-$g)*100>$p['said_g']*$limit){
+        $c->add('problem',['parcel_id'=>$p['id'],'why'=>'asked','found'=>'Weight gap above '.$limit.'%. Check both weights.','opened_at'=>now(),'answer_by'=>now(86400)]);
+    }
     if($p['status']==='new')$p=moveParcel($c,$p,'picked_up','hub',$id,['picked_up_at'=>now()])+$p;
     if($p['status']==='between_hubs'&&$p['held_by_kind']==='bag'){
         $db->sql('UPDATE bag_parcel SET scanned_in_at=? WHERE bag_id=? AND parcel_id=?',[now(),$p['held_by_id'],$p['id']]);
     }
     $next=moveParcel($c,$p,'at_hub','hub',$id,['hub_id'=>$id,'shelf'=>$i['shelf']??null,'weighs_g'=>$g,'charge'=>$price],$i['damage']??'Scanned in');
-    if($price!==$p['charge']){
+    if(!$internal&&$price!==$p['charge']){
         $m=$db->row('merchant',$p['merchant_id']);
-        queueNotice($db,$m['phone'],'The weight of '.$p['code'].' is now '.$g.' g. The courier charge has changed.','weight');
+        if($m['phone'])queueNotice($db,$m['phone'],'The weight of '.$p['code'].' is now '.$g.' g. The courier charge has changed.','weight');
     }
     return ['id'=>$next['code'],'price'=>$price,'weight_g'=>$g];
 }
