@@ -30,6 +30,9 @@ import {reorder,purchase} from './tools/plan/orders.js'
 import {rules as buyRules,suppliers,demand} from './tools/plan/planning.js'
 import {inventory,counts} from './tools/plan/inventory.js'
 import {shopOrders,shopPhone,counter} from './tools/plan/retail.js'
+import {flagged,closed,questionPage} from './tools/checks/cases.js'
+import {editor} from './tools/checks/editor.js'
+import {scheduled,results,filesPage} from './tools/checks/dashboard.js'
 
 const target=document.getElementById('app')
 const json=async url=>{
@@ -38,6 +41,9 @@ const json=async url=>{
   return response.json()
 }
 const views={
+  'checks/case':flagged,'checks/decided':flagged,'checks/confirm-hold':flagged,'checks/first-day':flagged,
+  'checks/closed':closed,'checks/phone-answer':questionPage,'checks/new':editor,'checks/scheduled':scheduled,
+  'checks/error-check-stopped':scheduled,'checks/files':filesPage,'checks/results':results,
   'plan/reorder':reorder,'plan/first-day':reorder,'plan/supplier-order':purchase,'plan/receive':purchase,'plan/error-order-not-sent':purchase,
   'plan/rules':buyRules,'plan/suppliers':suppliers,'plan/demand':demand,'plan/stock':inventory,'plan/counts':counts,
   'plan/confirm-write-off':counts,'plan/shop-orders':shopOrders,'plan/phone-order-coming':shopPhone,'plan/phone-shop-order':shopPhone,'plan/phone-count-shelf':counter,
@@ -82,7 +88,8 @@ async function demoClient(config,contracts){
   const {buyActions}=await import('./tools/plan/buy.js')
   const {stockActions}=await import('./tools/plan/stock.js')
   const {shopActions}=await import('./tools/plan/shops.js')
-  const handlers={...accessActions,...parcelActions(files),...dispatchActions,...trackingActions,...merchantActions,...matchingActions(files),...payActions,...visitActions,...buyActions,...stockActions,...shopActions}
+  const {checksActions}=await import('./tools/checks/actions.js')
+  const handlers={...accessActions,...parcelActions(files),...dispatchActions,...trackingActions,...merchantActions,...matchingActions(files),...payActions,...visitActions,...buyActions,...stockActions,...shopActions,...checksActions(files)}
   const act=createActions({store,contracts,handlers})
   function phoneExample(done){
     const snapshot=structuredClone(data)
@@ -177,7 +184,7 @@ async function run(){
     if(demo){
       if(route.tool==='parcels'&&route.query.get('as')==='courier')sessionStorage.removeItem('inhouse-person')
       let chosen=route.seeing?app.directory.find(p=>p.name===route.person):app.directory.find(p=>p.id===pinned())
-      if(!route.seeing&&['pay','plan','visits'].includes(route.tool)&&chosen&&chosen.company!==app.directory.find(p=>p.id===defaultPerson(route)).company&&!route.query.has('company')){
+      if(!route.seeing&&['pay','plan','visits','checks'].includes(route.tool)&&chosen&&chosen.company!==app.directory.find(p=>p.id===defaultPerson(route)).company&&!route.query.has('company')){
         chosen=null
         sessionStorage.removeItem('inhouse-person')
       }

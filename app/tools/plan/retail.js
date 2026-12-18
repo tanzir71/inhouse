@@ -21,7 +21,7 @@ export async function shopOrders(ctx){
     <p>Enter one line per item per day. A quantity of zero records a refusal. This leaves stock and accounts unchanged.</p>
     ${input('shop','Shop code',r?.shop||'')}${input('limit','Credit limit, '+ctx.firm.currency,'','number',true,{min:0,step:.01})}
     ${note('Date (YYYY-MM-DD), item code, pieces','lines')}`,'Save purchases','plan.import_shop_orders',d=>({
-      shop:d.shop.trim(),limit:cents(d.limit),lines:d.lines.trim().split(/\r?\n/).map(t=>{
+      shop:d.get('shop').trim(),limit:cents(d.get('limit')),lines:d.get('lines').trim().split(/\r?\n/).map(t=>{
         const [day,item,qty]=t.trim().split(/[,\t ]+/)
         return {day,item,qty:Number(qty)}
       })}),r=>notify(r.count+' earlier orders saved.'))

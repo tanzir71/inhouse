@@ -1,0 +1,703 @@
+{
+  "new": [
+    [
+      [
+        "Brian Otieno",
+        "Kilimani",
+        "8",
+        "3.1 km",
+        "41,240",
+        "91%",
+        "Cleared once"
+      ],
+      [
+        "Grace Muthoni",
+        "Kilimani",
+        "4",
+        "1.2 km",
+        "12,310",
+        "74%",
+        "No"
+      ],
+      [
+        "Kevin Mwangi",
+        "Kilimani",
+        "4",
+        "0.9 km",
+        "9,870",
+        "89%",
+        "No"
+      ],
+      [
+        "Samuel Kariuki",
+        "Westlands",
+        "3",
+        "0.6 km",
+        "8,450",
+        "90%",
+        "No"
+      ]
+    ],
+    [
+      [
+        "Same photo used twice",
+        "Photos from Visits or Parcels",
+        "Risk"
+      ],
+      [
+        "Two suppliers, one bank account",
+        "Supplier list",
+        "Accounts"
+      ],
+      [
+        "Claims just under the limit",
+        "Expense file",
+        "Accounts"
+      ],
+      [
+        "Stock written off before a count",
+        "Stock counts from Plan",
+        "Warehouse"
+      ]
+    ]
+  ],
+  "scheduled": [
+    [
+      [
+        "Delivered far from the address",
+        "Parcels",
+        "Every day, 7:00 am",
+        "Today, 7:00 am",
+        "4",
+        "",
+        "61%",
+        "Nadia Karim",
+        "Risk, hub managers",
+        true
+      ],
+      [
+        "Cash not handed in by 10 pm",
+        "Cash",
+        "Every night, 10:15 pm",
+        "Yesterday",
+        "2",
+        "",
+        "88%",
+        "Mercy Achieng",
+        "Hub managers",
+        true
+      ],
+      [
+        "Same bank account, two merchants",
+        "Pay",
+        "Before each pay run",
+        "17 Dec",
+        "1",
+        "",
+        "94%",
+        "Nadia Karim",
+        "Accounts",
+        true
+      ],
+      [
+        "Invoice paid twice",
+        "Pay",
+        "Before each pay run",
+        "17 Dec",
+        "1",
+        "",
+        "90%",
+        "Farah Alam",
+        "Accounts",
+        true
+      ],
+      [
+        "Same photo used twice",
+        "Visits, parcels",
+        "Every hour",
+        "Today, 4:00 pm",
+        "3",
+        "",
+        "82%",
+        "Nadia Karim",
+        "Risk",
+        true
+      ],
+      [
+        "Too fast between two stops",
+        "Parcels",
+        "Every day, 7:00 am",
+        "Today, 7:00 am",
+        "1",
+        "",
+        "47%",
+        "Nadia Karim",
+        "Risk",
+        true
+      ],
+      [
+        "Refund to the same phone",
+        "Orders",
+        "Mondays, 9:00 am",
+        "14 Dec",
+        "3",
+        "",
+        "58%",
+        "Nadia Karim",
+        "Risk",
+        true
+      ],
+      [
+        "Merchant returns over 60%",
+        "Parcels",
+        "Mondays, 9:00 am",
+        "14 Dec",
+        "1",
+        "",
+        "40%",
+        "Dennis Kariuki",
+        "Account managers",
+        true
+      ],
+      [
+        "Fuel bought twice in an hour",
+        "Fuel file",
+        "When a file is added",
+        "16 Dec",
+        "1",
+        "",
+        "75%",
+        "Samuel Kariuki",
+        "Fleet",
+        true
+      ],
+      [
+        "Claims just under the limit",
+        "Expenses",
+        "1st of the month",
+        "1 Dec",
+        "5",
+        "",
+        "33%",
+        "Nadia Karim",
+        "Risk",
+        false
+      ],
+      [
+        "New merchant, large first order",
+        "Orders",
+        "Every hour",
+        "Failed, 3:00 pm",
+        "",
+        "",
+        "70%",
+        "Nadia Karim",
+        "Risk",
+        "See why"
+      ]
+    ]
+  ],
+  "case": [
+    [
+      [
+        "TC-59822",
+        "Tue, 8:02 pm",
+        "3.1 km",
+        "2,400",
+        "Nothing arrived"
+      ],
+      [
+        "TC-59824",
+        "Tue, 8:05 pm",
+        "2.8 km",
+        "1,150",
+        "No reply"
+      ],
+      [
+        "TC-59827",
+        "Tue, 8:09 pm",
+        "2.8 km",
+        "8,980",
+        "Nothing arrived"
+      ],
+      [
+        "TC-59831",
+        "Tue, 8:14 pm",
+        "2.2 km",
+        "11,750",
+        "No reply"
+      ],
+      [
+        "TC-59833",
+        "Tue, 8:18 pm",
+        "2.1 km",
+        "4,640",
+        "Got it"
+      ],
+      [
+        "TC-59835",
+        "Tue, 8:21 pm",
+        "1.9 km",
+        "2,310",
+        "No reply"
+      ],
+      [
+        "TC-59901",
+        "Wed, 1:12 pm",
+        "0.7 km",
+        "4,900",
+        "Not asked"
+      ],
+      [
+        "TC-59944",
+        "Thu, 6:40 pm",
+        "0.6 km",
+        "5,110",
+        "Got it"
+      ]
+    ]
+  ],
+  "closed": [
+    [
+      [
+        "1179",
+        "Delta Pack, Delta Supplies",
+        "Same bank account",
+        "18 Dec",
+        "Being checked by Accounts",
+        "142,000",
+        "Nadia Karim",
+        "2.0",
+        "Sent on"
+      ],
+      [
+        "1177",
+        "John Maina",
+        "Claims just under the limit",
+        "17 Dec",
+        "Four real receipts, one wrong",
+        "4,990",
+        "Nadia Karim",
+        "1.1",
+        "Confirmed"
+      ],
+      [
+        "1174",
+        "Omar Said",
+        "Same gate photo",
+        "17 Dec",
+        "Two parcels, one gate",
+        "0",
+        "Nadia Karim",
+        "0.4",
+        "Cleared"
+      ],
+      [
+        "1171",
+        "Fuel card 22",
+        "Two fills in an hour",
+        "16 Dec",
+        "Card was lent to another van",
+        "3,650",
+        "Samuel Kariuki",
+        "1.6",
+        "Confirmed"
+      ],
+      [
+        "1168",
+        "Kevin Mwangi",
+        "Far from the address",
+        "16 Dec",
+        "Weak GPS near the towers",
+        "0",
+        "Nadia Karim",
+        "0.8",
+        "Cleared"
+      ],
+      [
+        "1165",
+        "Invoice 5498",
+        "Paid twice",
+        "15 Dec",
+        "Got the money back",
+        "42,500",
+        "Farah Alam",
+        "3.2",
+        "Confirmed"
+      ],
+      [
+        "1163",
+        "Order 8790",
+        "Refund to the same phone",
+        "15 Dec",
+        "A family, three orders",
+        "0",
+        "Dennis Kariuki",
+        "0.6",
+        "Cleared"
+      ],
+      [
+        "1160",
+        "Esther Nduta",
+        "Too fast between stops",
+        "14 Dec",
+        "Same building, two floors",
+        "0",
+        "Nadia Karim",
+        "0.3",
+        "Cleared"
+      ],
+      [
+        "1158",
+        "Amina Hassan",
+        "Cash handed in late",
+        "14 Dec",
+        "Late bus, paid next morning",
+        "0",
+        "Mercy Achieng",
+        "0.9",
+        "Cleared"
+      ],
+      [
+        "1155",
+        "Kisii Crafts",
+        "Returns over 60%",
+        "12 Dec",
+        "Never sent real parcels",
+        "22,480",
+        "Dennis Kariuki",
+        "5.8",
+        "Confirmed"
+      ],
+      [
+        "1151",
+        "Westlands van",
+        "Fuel, no trips",
+        "11 Dec",
+        "Tank had a leak",
+        "0",
+        "Samuel Kariuki",
+        "2.2",
+        "Cleared"
+      ],
+      [
+        "1149",
+        "Tom Otieno",
+        "Same photo used twice",
+        "10 Dec",
+        "Told once, hasn’t happened again",
+        "0",
+        "Nadia Karim",
+        "1.0",
+        "Confirmed"
+      ],
+      [
+        "1146",
+        "Invoice 5460",
+        "Paid twice",
+        "9 Dec",
+        "Two real deliveries",
+        "0",
+        "Farah Alam",
+        "0.5",
+        "Cleared"
+      ]
+    ]
+  ],
+  "results": [
+    [
+      [
+        "Same bank account, two merchants",
+        "18",
+        "94%",
+        "(drawn)",
+        "56,800"
+      ],
+      [
+        "Invoice paid twice",
+        "10",
+        "90%",
+        "(drawn)",
+        "28,343"
+      ],
+      [
+        "Cash not handed in by 10 pm",
+        "17",
+        "88%",
+        "(drawn)",
+        "10,689"
+      ],
+      [
+        "Same photo used twice",
+        "17",
+        "82%",
+        "(drawn)",
+        "2,650"
+      ],
+      [
+        "Fuel bought twice in an hour",
+        "8",
+        "75%",
+        "(drawn)",
+        "7,225"
+      ],
+      [
+        "New merchant, large first order",
+        "10",
+        "70%",
+        "(drawn)",
+        "8,000"
+      ],
+      [
+        "Delivered far from the address",
+        "57",
+        "61%",
+        "(drawn)",
+        "3,816"
+      ],
+      [
+        "Refund to the same phone",
+        "12",
+        "58%",
+        "(drawn)",
+        "3,655"
+      ],
+      [
+        "Too fast between two stops",
+        "38",
+        "47%",
+        "(drawn)",
+        "544"
+      ],
+      [
+        "Merchant returns over 60%",
+        "10",
+        "40%",
+        "(drawn)",
+        "2,498"
+      ],
+      [
+        "Claims just under the limit",
+        "9",
+        "33%",
+        "(drawn)",
+        "499"
+      ]
+    ]
+  ],
+  "files": [
+    [
+      [
+        [
+          "Parcels",
+          "From Parcels, live"
+        ],
+        "8,912",
+        "Every minute",
+        "5:41 pm",
+        "(drawn)",
+        "Live",
+        "11",
+        "6 checks"
+      ],
+      [
+        [
+          "Visits and photos",
+          "From Visits, live"
+        ],
+        "4,210",
+        "Every hour",
+        "5:00 pm",
+        "(drawn)",
+        "Live",
+        "8",
+        "2 checks"
+      ],
+      [
+        [
+          "Fuel cards",
+          "fuel-16-dec.csv"
+        ],
+        "640",
+        "Twice a week",
+        "16 Dec, 9:10 am",
+        "(drawn)",
+        "Came on time",
+        "7",
+        "1 check"
+      ],
+      [
+        [
+          "Expense claims",
+          "claims-nov.xlsx"
+        ],
+        "318",
+        "1st of the month",
+        "1 Dec, 8:02 am",
+        "(drawn)",
+        "Came on time",
+        "9",
+        "1 check"
+      ],
+      [
+        [
+          "Bank payments",
+          "From the bank by email"
+        ],
+        "2,140",
+        "Every day",
+        "16 Dec, 7:30 am",
+        "(drawn)",
+        "Missing 2 days",
+        "12",
+        "2 checks"
+      ]
+    ],
+    [
+      [
+        "payment_id",
+        "Number",
+        "BK-884102",
+        "No",
+        true
+      ],
+      [
+        "paid_on",
+        "Day",
+        "16/12/2026",
+        "No",
+        true
+      ],
+      [
+        "paid_to",
+        "Name",
+        "Kanga House",
+        "Yes",
+        true
+      ],
+      [
+        "account",
+        "Bank account",
+        "•••• 774",
+        "Yes",
+        true
+      ],
+      [
+        "amount",
+        "Money",
+        "347,761",
+        "No",
+        true
+      ],
+      [
+        "currency",
+        "Text",
+        "KES",
+        "No",
+        true
+      ],
+      [
+        "branch",
+        "Text",
+        "Moi Avenue",
+        "No",
+        false
+      ],
+      [
+        "teller",
+        "Name",
+        "Hidden",
+        "Yes",
+        false
+      ],
+      [
+        "note",
+        "Text",
+        "Payout P-118",
+        "No",
+        true
+      ],
+      [
+        "reference",
+        "Text",
+        "KH-118",
+        "No",
+        true
+      ],
+      [
+        "balance",
+        "Money",
+        "Hidden",
+        "No",
+        false
+      ],
+      [
+        "fee",
+        "Money",
+        "45",
+        "No",
+        true
+      ]
+    ]
+  ],
+  "decided": [
+    [
+      [
+        "TC-59822",
+        "3.1 km",
+        "2,400",
+        "Nothing arrived",
+        "Not delivered"
+      ],
+      [
+        "TC-59824",
+        "2.8 km",
+        "1,150",
+        "Got it, Tuesday",
+        "Delivered"
+      ],
+      [
+        "TC-59827",
+        "2.8 km",
+        "8,980",
+        "Nothing arrived",
+        "Not delivered"
+      ],
+      [
+        "TC-59831",
+        "2.2 km",
+        "11,750",
+        "Got it, Tuesday",
+        "Delivered"
+      ],
+      [
+        "TC-59833",
+        "2.1 km",
+        "4,640",
+        "Got it, Tuesday",
+        "Delivered"
+      ],
+      [
+        "TC-59835",
+        "1.9 km",
+        "2,310",
+        "Got it, Tuesday",
+        "Delivered"
+      ],
+      [
+        "TC-59901",
+        "0.7 km",
+        "4,900",
+        "Got it, Wednesday",
+        "Delivered"
+      ],
+      [
+        "TC-59944",
+        "0.6 km",
+        "5,110",
+        "Got it, Thursday",
+        "Delivered"
+      ]
+    ]
+  ]
+}

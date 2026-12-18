@@ -27,7 +27,7 @@
 <nav aria-label="Main"><a href="../parcels/">Parcels</a><a href="../pay/">Pay</a><a href="../visits/">Visits</a><a href="../plan/">Plan</a><a href="../checks/">Checks</a><a href="../access/">Access</a><a href="../use-cases/">Use cases</a><a href="../#assistants">For assistants</a><a href="../security/">Security</a><a href="../#prices">Prices</a><a href="../guide/">Docs</a><a href="https://github.com/tanzir71/inhouse">GitHub</a></nav></details>
 </div></header><main id="content" class="container"><div class="guide"><aside><nav aria-label="On this page"><a href="#parcels">Parcels</a><a href="#pay">Pay</a><a href="#visits">Visits</a><a href="#plan">Plan</a><a href="#checks">Checks</a><a href="#access">Access</a></nav></aside><div><h1>Action schema</h1><p>Each entry gives the action name, permission and inputs. The list describes the intended interface. See the release status on each tool’s page.</p>
   <p><a href="https://github.com/tanzir71/inhouse/blob/main/contracts/actions.json">Read the JSON file</a></p>
-  <div class="search"><label for="filter-actions">Find an action</label><input type="search" id="filter-actions" placeholder="Try orders or approve"><span id="matches" role="status">197 actions</span></div><section class="action-group" id="parcels"><h2>Parcels</h2><article id="parcels.send_bag" data-action>
+  <div class="search"><label for="filter-actions">Find an action</label><input type="search" id="filter-actions" placeholder="Try orders or approve"><span id="matches" role="status">198 actions</span></div><section class="action-group" id="parcels"><h2>Parcels</h2><article id="parcels.send_bag" data-action>
     <h3><a href="#parcels.send_bag">Send a sealed bag</a></h3><code>parcels.send_bag</code><p>Put parcels from one hub into a sealed bag and give the next hub its expected list.</p>
     <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>parcels.bags.change</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
     <details><summary>Inputs (4)</summary><pre>{
@@ -3649,7 +3649,10 @@
     &quot;orders&quot;
   ],
   &quot;additionalProperties&quot;: false
-}</pre></details></article></section><section class="action-group" id="checks"><h2>Checks</h2><article id="checks.list_cases" data-action>
+}</pre></details></article></section><section class="action-group" id="checks"><h2>Checks</h2><article id="checks.open_question" data-action>
+    <h3><a href="#checks.open_question">Read the facts behind your question</a></h3><code>checks.open_question</code><p>Read the facts behind your question.</p>
+    <dl><dt>Action</dt><dd>Reads</dd><dt>Permission</dt><dd>checks.link.person</dd><dt>Scope</dt><dd>link</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <p>No inputs.</p></article><article id="checks.list_cases" data-action>
     <h3><a href="#checks.list_cases">List flagged cases</a></h3><code>checks.list_cases</code><p>Open and decided cases.</p>
     <dl><dt>Action</dt><dd>Reads</dd><dt>Permission</dt><dd>checks.cases.see</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
     <details><summary>Inputs (3)</summary><pre>{

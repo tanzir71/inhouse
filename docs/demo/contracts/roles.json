@@ -52,7 +52,7 @@
   "visits": ["visits.list_routes", "visits.check_in", "visits.save_visit", "visits.review_photo", "visits.ask_leave", "visits.change_ticket"],
   "shop": ["plan.open_shop_order", "plan.answer_order"],
   "count": ["plan.open_count", "plan.save_count"],
-  "answer": ["checks.answer"]
+  "answer": ["checks.open_question", "checks.answer"]
  },
  "assistants": {
   "never": ["access.change_role", "access.connect_assistant", "access.restore", "pay.change_account", "pay.ask_new_account", "parcels.make_shop_key"],

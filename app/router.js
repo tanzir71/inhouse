@@ -19,6 +19,7 @@ export function router(data,demo){
           {code:screen.key.endsWith('delivered')?'sample-delivered-link-for-demo':examples.code}:{}
       }
       if(screen.tool==='visits')params={token:'example-visit',id:screen.kind==='phone'?'jr':'regular'}
+      if(screen.tool==='checks')params={token:'example-question',id:screen.key==='checks/error-check-stopped'?'example-10':screen.key==='checks/decided'?'1168':'1184',check:'example-5'}
       if(screen.tool==='plan')params={token:screen.path.startsWith('/c/')?'example-count':screen.key.endsWith('coming')?'example-coming':'example-order',id:screen.key==='plan/receive'?'PO-2217':screen.key==='plan/confirm-write-off'?'count-gaps':'PO-2218'}
       if(screen.tool==='pay')params.id=screen.key==='pay/claim'?'claim-november':screen.path.startsWith('/pay/runs')?'week-50':'november'
       return {...screen,query,params,seeing:true}

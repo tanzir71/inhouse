@@ -18,7 +18,7 @@ const person=(ctx,id)=>ctx.rows('pay_person').find(r=>r.id===id)??(ctx.who.merch
 export function payableRows(ctx){
   const result=ctx.rows('payable').filter(r=>!r.in_run).map(r=>({...r}))
   for(const item of ctx.rows('parcel')){
-    if(!['delivered','returned'].includes(item.status)||item.pay_line)continue
+    if(!['delivered','returned'].includes(item.status)||item.pay_line||item.shop)continue
     const collected=item.status==='delivered'&&!item.paid?item.cash:0
     const fee=item.status==='returned'?item.return_fee??14000:item.price??item.service_fee??0
     let row=result.find(r=>r.merchant===item.merchant&&r.live)
