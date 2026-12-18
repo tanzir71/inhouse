@@ -32,8 +32,9 @@ function missed(ctx){
 function plan(ctx){
   const {shops,people,day:when,dry_run,finish_by}=ctx.input
   if(!shops.length||shops.length>500||new Set(shops).size!==shops.length)bad('Choose up to 500 different shops.')
+  const recent=new Map(ctx.rows('visit').map(r=>[r.shop,r]))
   const selected=shops.map(id=>{
-    const s=ctx.get('shop',id),last=ctx.rows('visit').filter(r=>r.shop===id).at(-1)
+    const s=ctx.get('shop',id),last=recent.get(id)
     return {...s,minutes:7,misses:last?.misses??1,why:last?.why}
   })
   const staff=ctx.rows('field_person').filter(p=>(!people?.length||people.includes(p.id))&&!ctx.rows('leave').some(l=>l.person_id===p.id&&l.state==='yes'&&l.from<=when&&l.to>=when))

@@ -23,6 +23,9 @@ import {statements} from './tools/pay/statements.js'
 import {runs as payRuns,merchants as payables} from './tools/pay/runs.js'
 import {people as accounts,rates,ledger,holds} from './tools/pay/accounts.js'
 import {mobile as visitPhone} from './tools/visits/mobile.js'
+import {coverage,catchUp,routes as fieldRoutes} from './tools/visits/coverage.js'
+import {team,shops,tickets,leave} from './tools/visits/team.js'
+import {stepsPage,photosPage} from './tools/visits/steps.js'
 
 const target=document.getElementById('app')
 const json=async url=>{
@@ -31,6 +34,9 @@ const json=async url=>{
   return response.json()
 }
 const views={
+  'visits/coverage':coverage,'visits/first-day':coverage,'visits/error-offline':coverage,'visits/catch-up':catchUp,
+  'visits/routes':fieldRoutes,'visits/team':team,'visits/shops':shops,'visits/leave':leave,'visits/tickets':tickets,
+  'visits/steps-list':stepsPage,'visits/steps-edit':stepsPage,'visits/confirm-publish':stepsPage,'visits/photo-review':photosPage,
   'visits/phone-today':visitPhone,'visits/phone-check-in':visitPhone,'visits/phone-photo':visitPhone,'visits/phone-saved':visitPhone,
   'pay/run':payRuns,'pay/runs':payRuns,'pay/first-day':payRuns,'pay/confirm-approve':payRuns,
   'pay/merchant-payables':payables,'pay/people':accounts,'pay/rates':rates,'pay/ledger':ledger,'pay/on-hold':holds,

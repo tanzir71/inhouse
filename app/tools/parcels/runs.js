@@ -4,6 +4,7 @@ import {shell,denied} from '../../ui/shell.js'
 import {money,sum} from '../../core/money.js'
 import {filters,go} from '../../router.js'
 import {map} from '../../ui/street-map.mjs'
+import {stopMap} from '../../ui/map.js'
 
 function routeMap(runs,selected,demo){
   const stops=runs.flatMap(r=>r.stops)
@@ -107,8 +108,8 @@ export async function runsPage(ctx){
       ${left.map(p=>html`<tr><td>${jump('/parcels/orders/'+p.id,p.id)}</td><td>${p.area}</td><td>${p.no_run}</td><td class="r">${money(p.cash)}</td></tr>`)}</tbody></table>
       <div class="bh">${jump('/parcels/riders','See available riders','bt s')}</div></section>
     <section class="column map-pane"><div class="bh"><b>${current.id}</b> ${current.stops.length} stops <span class="sp"></span>${button(query.has('single')?'All runs':'This run only',()=>filters({single:query.has('single')?null:'1'}),'s')}</div>
-    ${routeMap(query.has('single')?[current]:runs,current,ctx.demo)}
-    <div class="bh">${ctx.demo?'Made-up streets':'No map is set up'} · About ${current.km.toFixed(1)} km, ${Math.floor(current.minutes/60)} h ${current.minutes%60} min</div></section>
+    ${ctx.demo?routeMap(query.has('single')?[current]:runs,current,true):stopMap(ctx,current.stops)}
+    <div class="bh">${ctx.demo?'Made-up streets':ctx.firm.tiles?.credit||'No map is set up'} · About ${current.km.toFixed(1)} km, ${Math.floor(current.minutes/60)} h ${current.minutes%60} min</div></section>
     <section class="scroll run-stops"><div class="bh"><b>${current.id}</b> ${badge(current.state,readyNow?'ho':'mv')}</div>
     <div class="pad"><div class="person">${avatar(current.rider_name)}<b>${current.rider_name}</b></div>
     ${line('Delivered first time',current.first)}${line('Vehicle',current.vehicle)}${line('Holding now','KES '+money(current.holding)+' of '+money(current.limit))}

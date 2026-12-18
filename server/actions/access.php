@@ -5,6 +5,7 @@ namespace Inhouse;
 function access(Context $c):mixed {
     $i=$c->input;$db=$c->db;
     return match(substr($c->name,7)){
+        'set_map'=>setMap($c),
         'log'=>listLog($c),'list_actions'=>array_values(array_filter(catalog(),fn($a)=>!isset($i['tool'])||str_starts_with($a['name'],$i['tool'].'.'))),
         'list_roles','draft_role','change_role','set_limits'=>roles($c),
         'list_people','who_can','explain','invite','change_person','remove_person'=>people($c),
@@ -17,6 +18,16 @@ function access(Context $c):mixed {
         'restore'=>!empty($c->options['dry_run'])||$c->waiting?['preview'=>'Restore into a separate private folder']:restoreBackup($c),
         default=>denied()
     };
+}
+function setMap(Context $c):array {
+    if(!in_array('owner',array_column($c->who['grants'],'role'),true)||isAssistant($c->who,$c->via))denied();
+    $url=trim($c->input['url']??'');$credit=trim($c->input['credit']??'');
+    if($url){
+        if(!preg_match('~^https://[a-zA-Z0-9.-]+/[a-zA-Z0-9_./{}-]+$~D',$url)||!$credit)bad('Enter the HTTPS tile address and map credit.');
+        foreach(['{x}','{y}','{z}'] as $key)if(!str_contains($url,$key))bad('Include {x}, {y} and {z} in the tile address.');
+    }
+    $c->db->set('map_tiles',$url?compact('url','credit'):null);
+    return ['configured'=>(bool)$url];
 }
 function restoreBackup(Context $c):array {
     $db=$c->db;$backup=$db->row('backup',$c->input['backup'])??missing();

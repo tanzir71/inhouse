@@ -51,8 +51,9 @@ function httpAuth():array {
     if(isset($_COOKIE['inhouse'])&&is_string($_COOKIE['inhouse']))return ['session'=>digest($_COOKIE['inhouse'])];
     return [];
 }
-function securityHeaders():void {
-    header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' blob: data:; frame-ancestors 'none'; form-action 'self'; base-uri 'none'; object-src 'none'");
+function securityHeaders(string $tiles=''):void {
+    $origin=preg_match('~^https://[a-zA-Z0-9.-]+/~',$tiles,$m)?' '.rtrim($m[0],'/'):'';
+    header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' blob: data:$origin; frame-ancestors 'none'; form-action 'self'; base-uri 'none'; object-src 'none'");
     header('X-Content-Type-Options: nosniff');
     header('Referrer-Policy: no-referrer');
     header('Cross-Origin-Resource-Policy: same-origin');
@@ -68,6 +69,7 @@ function context(Database $db,array $auth):array {
         }catch(ActionError $err){}
     }
     $firm=company($db);
+    if($user)$firm['tiles']=$db->setting('map_tiles');
     $result=['ok'=>true,'firms'=>[$firm],'user'=>$user,'csrf'=>csrf($db,$auth['session']??'')];
     if(!empty($_GET['shop'])&&is_string($_GET['shop'])){
         $shop=$db->one('SELECT address,name,line,colour,languages FROM merchant_page WHERE address=?',[$_GET['shop']]);
@@ -76,6 +78,7 @@ function context(Database $db,array $auth):array {
     return $result;
 }
 function serve(Database $db,string $path,string $base,bool $secure):never {
+    securityHeaders($db->setting('map_tiles')['url']??'');
     $method=$_SERVER['REQUEST_METHOD'];$address=$_SERVER['REMOTE_ADDR']??'';
     $auth=httpAuth();
     if($method==='GET'||$method==='HEAD'){
