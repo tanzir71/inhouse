@@ -1,0 +1,47 @@
+import {demoTime} from './clock.js'
+
+function fresh(seed){
+  return {now:demoTime,log:[],receipts:{},approvals:{},sequence:0,...structuredClone(seed)}
+}
+export class DemoStore{
+  constructor(seed){
+    this.seed=seed
+    this.database=new Promise((resolve,reject)=>{
+      const request=indexedDB.open('inhouse-demo',1)
+      request.onupgradeneeded=()=>request.result.createObjectStore('state')
+      request.onsuccess=()=>resolve(request.result)
+      request.onerror=()=>reject(request.error)
+    })
+    this.channel=typeof BroadcastChannel!=='undefined'?new BroadcastChannel('inhouse-demo'):null
+  }
+  // Keep read, decision, effects, receipt and log in one IDB transaction across tabs.
+  async transaction(change){
+    const db=await this.database
+    return new Promise((resolve,reject)=>{
+      const tx=db.transaction('state','readwrite')
+      const object=tx.objectStore('state')
+      const key='revision-'+this.seed.revision
+      const request=object.get(key)
+      let reply,err
+      request.onsuccess=()=>{
+        try{
+          const state=request.result??fresh(this.seed)
+          reply=change(state)
+          if(reply?.then)throw Error('Changes must finish inside the transaction.')
+          object.put(state,key)
+        }catch(e){err=e;tx.abort()}
+      }
+      tx.oncomplete=()=>{this.channel?.postMessage('changed');resolve(reply)}
+      tx.onabort=()=>reject(err??tx.error)
+    })
+  }
+  async reset(){
+    const db=await this.database
+    return new Promise((resolve,reject)=>{
+      const tx=db.transaction('state','readwrite')
+      tx.objectStore('state').clear()
+      tx.oncomplete=()=>{this.channel?.postMessage('reset');resolve()}
+      tx.onabort=()=>reject(tx.error)
+    })
+  }
+}

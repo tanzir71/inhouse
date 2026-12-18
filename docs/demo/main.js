@@ -1,0 +1,117 @@
+import {html,render,button,notify} from './ui/view.js'
+import {denied,offline,toolsMenu} from './ui/shell.js'
+import {router,firstPage,go} from './router.js'
+import {demoTime} from './core/clock.js'
+import {signIn} from './tools/shared/sign-in.js'
+import {logPage} from './tools/shared/log.js'
+import {systemCheck} from './tools/shared/check.js'
+
+const target=document.getElementById('app')
+const json=async url=>{
+  const response=await fetch(url)
+  if(!response.ok)throw Error('Could not load '+url)
+  return response.json()
+}
+const views={
+  'shared/sign-in':signIn,'shared/code':signIn,'shared/phone-sign-in':signIn,'shared/phone-code':signIn,
+  'shared/log':logPage,'setup/system-check':systemCheck,
+  'access/error-not-allowed':ctx=>denied({...ctx,tool:'pay'},'pay.list_runs','Hub managers don’t see what riders are paid.')
+}
+async function demoClient(config,contracts){
+  const [{DemoStore},{createActions},{accessActions},data]=await Promise.all([
+    import('./core/store-demo.js'),import('./core/act.js'),import('./tools/access/actions.js'),json('data/seed.json')])
+  const store=new DemoStore(data)
+  const handlers={...accessActions}
+  const act=createActions({store,contracts,handlers})
+  return {act,store,handlers,...data}
+}
+function routeTool(route){
+  if(route.tool==='shared')return route.key==='shared/log'?'parcels':'shared'
+  if(route.tool==='setup')return 'access'
+  return route.tool
+}
+function defaultPerson(route){
+  if(route.tool==='merchant')return route.key==='merchant/first-day'?'halima':'joyce'
+  if(route.tool==='pay')return /^pay\/(files|columns|claim|match|error-unreadable-file)$/.test(route.key)?'bilal':'peter'
+  if(route.tool==='visits')return route.kind==='phone'?'liza':'carmela'
+  if(route.tool==='plan')return /receive|count/.test(route.key)?'nestor':'ramil'
+  if(route.tool==='checks')return 'nadia'
+  if(route.tool==='parcels'&&route.path.startsWith('/r/'))return 'brian'
+  return 'farah'
+}
+async function run(){
+  const [config,words,icons,paths,catalog,roles,card]=await Promise.all(
+    ['config.json','words/en.json','ui/menu-icons.json','routes.json','contracts/actions.json','contracts/roles.json','contracts/rules.json'].map(json))
+  const contracts={actions:catalog.actions,roles,card}
+  const demo=config.demo
+  const app=demo?await demoClient(config,contracts):await (await import('./core/store-server.js')).serverClient(config,contracts)
+  const routing=router(paths,demo)
+  const action=name=>catalog.actions.find(a=>a.name===name)
+  let revision=0
+  const pinned=()=>sessionStorage.getItem('inhouse-person')
+  function switchTool(id){
+    if(demo)sessionStorage.removeItem('inhouse-person')
+    if(location.hash==='#'+firstPage[id])refresh()
+    else go(firstPage[id])
+  }
+  async function refresh(){
+    const generation=++revision
+    for(const dialog of document.querySelectorAll('dialog[open]'))dialog.close()
+    const route=routing.resolve(location.hash||(!config.tools.includes('parcels')?'#/log':''))
+    if(!route){
+      render(html`<main class="empty-page"><h1>That page isn’t here</h1><a href="#/log">Go to the log</a></main>`,target)
+      return
+    }
+    const tool=routeTool(route)
+    let user=app.user,actor={}
+    if(demo){
+      const chosen=route.seeing?app.directory.find(p=>p.name===route.person):app.directory.find(p=>p.id===pinned())
+      user=chosen??app.directory.find(p=>p.id===defaultPerson(route))
+      actor={id:user.id}
+      if(route.path.startsWith('/r/'))actor.link=route.params.token
+      if(route.path.startsWith('/v/'))actor.link=route.params.token
+      if(route.seeing&&!['shared','setup'].includes(route.tool))sessionStorage.removeItem('inhouse-person')
+    }
+    const firm=app.firms.find(f=>f.id===user?.company)??app.firms[0]
+    const ctx={config,demo,words,icons,route,firm,tool,contracts,action,user,actor,now:demo?demoTime:new Date().toISOString(),
+      shopName:user?.merchant==='pwani'?'Pwani Spices':'Mwezi Cosmetics',
+      directory:app.directory,tools:config.tools,refresh,switchTool,authenticate:app.authenticate,
+      roleName:id=>roles.roles.find(r=>r.id===id)?.name??id,
+      act:(name,input={},opts={})=>app.act(name,input,actor,opts),
+      as:person=>{
+        sessionStorage.setItem('inhouse-person',person.id)
+        if(person.merchant)go('/m/today')
+        else if(route.tool==='merchant')go('/parcels/orders')
+        else if(route.seeing)go(route.path.includes(':')?firstPage[tool]??'/log':route.path)
+        else refresh()
+        notify('Now viewing as '+person.name)
+      },
+      reset:async()=>{await app.store.reset();sessionStorage.removeItem('inhouse-person');await refresh();notify('Started over with made-up data.')},
+      signOut:async()=>{if(!demo)await app.signOut();else sessionStorage.removeItem('inhouse-person');go('/sign-in')}
+    }
+    const extra=route.key==='shared/tool-menu'
+    const view=extra?logPage:views[route.key]
+    let body
+    if(view)body=await view(ctx)
+    else body=html`<main class="empty-page"><h1>This page is still being built</h1><p>Explore the illustrated flow on the website.</p><a href="../">Back to ${words.brand}</a></main>`
+    if(revision!==generation)return
+    render(body,target)
+    document.title=(target.querySelector('h1')?.textContent.trim()||'Tools')+' | '+words.brand
+    if(extra)toolsMenu(ctx)
+  }
+  window.addEventListener('hashchange',refresh)
+  window.addEventListener('online',offline)
+  window.addEventListener('offline',offline)
+  window.addEventListener('keydown',event=>{
+    if(event.key==='/'&&!event.ctrlKey&&!event.altKey&&!event.metaKey&&!event.target.closest('input,textarea,select,[contenteditable]')&&!document.querySelector('dialog[open]')){
+      const search=target.querySelector('input[type=search]')
+      if(search){event.preventDefault();search.focus()}
+    }
+    if(event.key==='Escape'&&!document.querySelector('dialog[open]'))target.querySelector('.detail button[aria-label=Close]')?.click()
+  })
+  await refresh()
+}
+run().catch(error=>{
+  console.error(error)
+  render(html`<main class="empty-page"><h1>Couldn’t open the page</h1><p>Check the connection and try again.</p>${button('Try again',()=>location.reload())}</main>`,target)
+})

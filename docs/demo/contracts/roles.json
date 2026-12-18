@@ -1,0 +1,215 @@
+{
+ "about": "Starting roles. A person can hold more than one, each with a place and an end date. Anything not listed is refused.",
+ "where": {
+  "all": "every place",
+  "own": "only the places on the grant",
+  "own_run": "only their own run and its parcels",
+  "own_route": "only their own route and its shops",
+  "own_records": "only records that belong to them, or for a merchant, to their shop"
+ },
+ "money": "limits are in the smallest unit of the currency, so 50000000 is 500,000.00",
+ "templates": {
+  "courier": ["owner", "operations_lead", "hub_manager", "hub_staff", "rider", "accounts"],
+  "distributor": ["owner", "field_manager", "supervisor", "field_person", "buyer", "warehouse", "accounts"],
+  "online_shop": ["owner", "accounts", "buyer", "warehouse"]
+ },
+ "never_together": [
+  {
+   "a": "pay.runs.add",
+   "b": "pay.runs.approve",
+   "on": "the same pay run",
+   "how": "the person who made it cannot approve it, whatever roles they hold"
+  },
+  {
+   "a": "pay.holds.add",
+   "b": "pay.holds.approve",
+   "on": "the same hold"
+  },
+  {
+   "a": "pay.people.change_account",
+   "b": "accepting that account",
+   "on": "the same account"
+  },
+  {
+   "a": "access.approvals.add",
+   "b": "access.approvals.approve",
+   "on": "the same request"
+  },
+  {
+   "a": "being flagged",
+   "b": "checks.cases.approve",
+   "on": "the same case"
+  }
+ ],
+ "two_people_over": {
+  "pay.approve_run": 200000000,
+  "plan.send_orders": 50000000
+ },
+ "links": {
+  "anyone": ["parcels.track_number", "parcels.send_track_code", "parcels.open_with_code"],
+  "customer": ["parcels.track", "parcels.pick_time", "parcels.say_how", "parcels.ask_shop", "parcels.ask_to_return"],
+  "rider": ["parcels.record_try", "parcels.count_cash"],
+  "visits": ["visits.check_in", "visits.save_visit", "visits.review_photo", "visits.ask_leave", "visits.change_ticket"],
+  "shop": ["plan.answer_order"],
+  "count": ["plan.save_count"],
+  "answer": ["checks.answer"]
+ },
+ "assistants": {
+  "never": ["access.change_role", "access.connect_assistant", "access.restore", "pay.change_account", "pay.ask_new_account", "parcels.make_shop_key"],
+  "always_ask": "every action where asks_a_person is true",
+  "most_days": 90
+ },
+ "shop_squares": {
+  "about": "The six squares on merchant/people. A person from a shop has the roles above, or any mix of these.",
+  "Add orders": ["parcels.orders.add"],
+  "See orders": ["parcels.orders.see", "parcels.names.see"],
+  "Answer problems": ["parcels.problems.change", "parcels.orders.change"],
+  "Pickups": ["parcels.pickups.see", "parcels.pickups.add", "parcels.labels.add"],
+  "See money": ["pay.runs.see", "pay.questions.add"],
+  "Change the bank": ["pay.account.add"]
+ },
+ "shop_keys": {
+  "may_have": ["parcels.orders.add", "parcels.orders.see", "parcels.problems.change", "parcels.names.see", "pay.runs.see"],
+  "never": ["pay.account.add", "parcels.keys.approve", "parcels.keys.change", "parcels.shop_people.change", "parcels.shop_people.remove"],
+  "off_at_first": ["parcels.names.see", "pay.runs.see"]
+ },
+ "roles": [
+  {
+   "id": "owner",
+   "name": "Owner",
+   "where": "all",
+   "can": ["access.actions.see", "access.approvals.add", "access.approvals.approve", "access.approvals.see", "access.assistants.approve", "access.assistants.change", "access.assistants.see", "access.log.change", "access.log.see", "access.people.add", "access.people.approve", "access.people.remove", "access.people.see", "access.places.change", "access.places.see", "access.reviews.change", "access.reviews.see", "access.roles.approve", "access.roles.change", "access.roles.see", "access.system.approve", "access.system.change", "access.system.see", "checks.cases.approve", "checks.cases.change", "checks.cases.see", "checks.files.add", "checks.files.see", "checks.rules.approve", "checks.rules.change", "checks.rules.see", "parcels.bags.change", "parcels.bags.see", "parcels.cash.add", "parcels.cash.approve", "parcels.cash.change", "parcels.cash.see", "parcels.hubs.see", "parcels.keys.approve", "parcels.keys.change", "parcels.labels.add", "parcels.merchants.change", "parcels.merchants.see", "parcels.messages.add", "parcels.messages.change", "parcels.messages.see", "parcels.names.see", "parcels.orders.add", "parcels.orders.approve", "parcels.orders.change", "parcels.orders.see", "parcels.page.change", "parcels.page.see", "parcels.pickups.add", "parcels.pickups.change", "parcels.pickups.see", "parcels.problems.change", "parcels.riders.change", "parcels.riders.see", "parcels.runs.approve", "parcels.runs.change", "parcels.runs.see", "parcels.shop_people.change", "parcels.shop_people.remove", "parcels.tries.add", "pay.account.add", "pay.claims.approve", "pay.claims.change", "pay.holds.add", "pay.holds.approve", "pay.holds.see", "pay.ledger.approve", "pay.ledger.see", "pay.people.approve", "pay.people.see", "pay.questions.add", "pay.rates.approve", "pay.rates.change", "pay.rates.see", "pay.runs.add", "pay.runs.approve", "pay.runs.change", "pay.runs.export", "pay.runs.see", "pay.statements.add", "pay.statements.change", "pay.statements.see", "plan.counts.add", "plan.counts.change", "plan.counts.see", "plan.demand.change", "plan.demand.see", "plan.orders.add", "plan.orders.approve", "plan.orders.change", "plan.orders.see", "plan.rules.change", "plan.rules.see", "plan.shops.approve", "plan.shops.change", "plan.shops.see", "plan.stock.change", "plan.stock.remove", "plan.stock.see", "plan.suppliers.change", "plan.suppliers.see", "visits.coverage.see", "visits.leave.add", "visits.leave.approve", "visits.leave.see", "visits.photos.change", "visits.photos.see", "visits.routes.approve", "visits.routes.change", "visits.routes.see", "visits.shops.change", "visits.shops.remove", "visits.shops.see", "visits.steps.approve", "visits.steps.change", "visits.steps.see", "visits.team.see", "visits.tickets.change", "visits.tickets.see", "visits.visits.add", "visits.visits.approve"],
+   "limits": {}
+  },
+  {
+   "id": "operations_lead",
+   "name": "Operations lead",
+   "where": "all",
+   "can": ["access.actions.see", "access.approvals.add", "access.approvals.approve", "access.approvals.see", "access.assistants.approve", "access.assistants.change", "access.assistants.see", "access.log.change", "access.log.see", "access.people.add", "access.people.approve", "access.people.remove", "access.people.see", "access.places.change", "access.places.see", "access.reviews.change", "access.reviews.see", "access.roles.see", "access.system.change", "access.system.see", "checks.cases.see", "checks.files.see", "checks.rules.see", "parcels.bags.change", "parcels.bags.see", "parcels.cash.add", "parcels.cash.approve", "parcels.cash.change", "parcels.cash.see", "parcels.hubs.see", "parcels.keys.approve", "parcels.keys.change", "parcels.labels.add", "parcels.merchants.change", "parcels.merchants.see", "parcels.messages.add", "parcels.messages.change", "parcels.messages.see", "parcels.names.see", "parcels.orders.add", "parcels.orders.approve", "parcels.orders.change", "parcels.orders.see", "parcels.page.change", "parcels.page.see", "parcels.pickups.add", "parcels.pickups.change", "parcels.pickups.see", "parcels.problems.change", "parcels.riders.change", "parcels.riders.see", "parcels.runs.approve", "parcels.runs.change", "parcels.runs.see", "parcels.shop_people.change", "parcels.tries.add", "pay.claims.change", "pay.holds.add", "pay.people.see", "pay.rates.change", "pay.rates.see", "pay.runs.add", "pay.runs.change", "pay.runs.export", "pay.runs.see", "pay.statements.add", "pay.statements.change", "pay.statements.see", "plan.counts.add", "plan.counts.change", "plan.counts.see", "plan.demand.change", "plan.demand.see", "plan.orders.add", "plan.orders.approve", "plan.orders.change", "plan.orders.see", "plan.rules.change", "plan.rules.see", "plan.shops.approve", "plan.shops.change", "plan.shops.see", "plan.stock.change", "plan.stock.remove", "plan.stock.see", "plan.suppliers.change", "plan.suppliers.see", "visits.coverage.see", "visits.leave.add", "visits.leave.approve", "visits.leave.see", "visits.photos.change", "visits.photos.see", "visits.routes.approve", "visits.routes.change", "visits.routes.see", "visits.shops.change", "visits.shops.see", "visits.steps.approve", "visits.steps.change", "visits.steps.see", "visits.team.see", "visits.tickets.change", "visits.tickets.see", "visits.visits.add", "visits.visits.approve"],
+   "limits": {
+    "approve_money": 50000000
+   }
+  },
+  {
+   "id": "hub_manager",
+   "name": "Hub manager",
+   "where": "own",
+   "can": ["access.actions.see", "access.approvals.add", "access.approvals.approve", "access.approvals.see", "access.log.see", "access.people.add", "access.people.see", "access.places.see", "checks.cases.see", "parcels.bags.change", "parcels.bags.see", "parcels.cash.add", "parcels.cash.approve", "parcels.cash.change", "parcels.cash.see", "parcels.hubs.see", "parcels.labels.add", "parcels.merchants.see", "parcels.messages.add", "parcels.messages.see", "parcels.names.see", "parcels.orders.add", "parcels.orders.approve", "parcels.orders.change", "parcels.orders.see", "parcels.pickups.change", "parcels.pickups.see", "parcels.riders.change", "parcels.riders.see", "parcels.runs.approve", "parcels.runs.change", "parcels.runs.see", "parcels.tries.add", "plan.counts.add", "plan.counts.change", "plan.counts.see", "plan.stock.see", "visits.coverage.see", "visits.photos.see", "visits.team.see"],
+   "limits": {
+    "approve_money": 10000000,
+    "cash_in_hand": 6000000
+   }
+  },
+  {
+   "id": "hub_staff",
+   "name": "Hub staff",
+   "where": "own",
+   "can": ["access.actions.see", "access.approvals.add", "parcels.bags.change", "parcels.bags.see", "parcels.cash.add", "parcels.cash.see", "parcels.hubs.see", "parcels.labels.add", "parcels.merchants.see", "parcels.messages.add", "parcels.messages.see", "parcels.names.see", "parcels.orders.add", "parcels.orders.change", "parcels.orders.see", "parcels.pickups.change", "parcels.pickups.see", "parcels.riders.see", "parcels.runs.see", "plan.counts.add", "plan.counts.see"],
+   "limits": {}
+  },
+  {
+   "id": "sorting_lead",
+   "name": "Sorting lead",
+   "where": "own",
+   "can": ["access.actions.see", "access.approvals.add", "parcels.bags.change", "parcels.bags.see", "parcels.hubs.see", "parcels.labels.add", "parcels.orders.change", "parcels.orders.see", "parcels.runs.see"],
+   "limits": {}
+  },
+  {
+   "id": "rider",
+   "name": "Rider",
+   "where": "own_run",
+   "can": ["access.approvals.add", "parcels.names.see", "parcels.runs.see", "parcels.tries.add", "visits.leave.add"],
+   "limits": {
+    "cash_in_hand": 6000000
+   }
+  },
+  {
+   "id": "accounts_lead",
+   "name": "Accounts lead",
+   "where": "all",
+   "can": ["access.actions.see", "access.approvals.add", "access.approvals.approve", "access.approvals.see", "access.log.see", "access.people.see", "checks.cases.see", "checks.rules.see", "parcels.cash.add", "parcels.cash.approve", "parcels.cash.change", "parcels.cash.see", "parcels.merchants.change", "parcels.merchants.see", "parcels.orders.see", "pay.account.add", "pay.claims.approve", "pay.claims.change", "pay.holds.add", "pay.holds.approve", "pay.holds.see", "pay.ledger.approve", "pay.ledger.see", "pay.people.approve", "pay.people.see", "pay.questions.add", "pay.rates.approve", "pay.rates.change", "pay.rates.see", "pay.runs.add", "pay.runs.approve", "pay.runs.change", "pay.runs.export", "pay.runs.see", "pay.statements.add", "pay.statements.change", "pay.statements.see", "plan.suppliers.see"],
+   "limits": {
+    "approve_money": 200000000
+   }
+  },
+  {
+   "id": "accounts",
+   "name": "Accounts",
+   "where": "all",
+   "can": ["access.actions.see", "access.approvals.add", "parcels.cash.see", "parcels.merchants.see", "parcels.orders.see", "pay.account.add", "pay.claims.change", "pay.holds.add", "pay.holds.see", "pay.ledger.see", "pay.people.see", "pay.questions.add", "pay.rates.change", "pay.rates.see", "pay.runs.add", "pay.runs.change", "pay.runs.export", "pay.runs.see", "pay.statements.add", "pay.statements.change", "pay.statements.see"],
+   "limits": {}
+  },
+  {
+   "id": "risk_lead",
+   "name": "Risk lead",
+   "where": "all",
+   "can": ["access.actions.see", "access.approvals.add", "access.log.see", "access.people.see", "checks.cases.approve", "checks.cases.change", "checks.cases.see", "checks.files.add", "checks.files.see", "checks.rules.approve", "checks.rules.change", "checks.rules.see", "parcels.bags.see", "parcels.cash.see", "parcels.hubs.see", "parcels.merchants.see", "parcels.messages.see", "parcels.names.see", "parcels.orders.see", "parcels.page.see", "parcels.pickups.see", "parcels.riders.see", "parcels.runs.see", "pay.holds.see", "pay.ledger.see", "pay.people.see", "pay.rates.see", "pay.runs.see", "pay.statements.see", "plan.counts.see", "plan.demand.see", "plan.orders.see", "plan.rules.see", "plan.shops.see", "plan.stock.see", "plan.suppliers.see", "visits.coverage.see", "visits.leave.see", "visits.photos.see", "visits.routes.see", "visits.shops.see", "visits.steps.see", "visits.team.see", "visits.tickets.see"],
+   "limits": {}
+  },
+  {
+   "id": "field_manager",
+   "name": "Field manager",
+   "where": "own",
+   "can": ["access.actions.see", "access.approvals.add", "access.approvals.approve", "access.approvals.see", "access.log.see", "access.people.add", "access.people.see", "access.places.see", "plan.shops.change", "visits.coverage.see", "visits.leave.add", "visits.leave.approve", "visits.leave.see", "visits.photos.change", "visits.photos.see", "visits.routes.approve", "visits.routes.change", "visits.routes.see", "visits.shops.change", "visits.shops.remove", "visits.shops.see", "visits.steps.approve", "visits.steps.change", "visits.steps.see", "visits.team.see", "visits.tickets.change", "visits.tickets.see", "visits.visits.add", "visits.visits.approve"],
+   "limits": {}
+  },
+  {
+   "id": "supervisor",
+   "name": "Supervisor",
+   "where": "own",
+   "can": ["access.actions.see", "access.approvals.add", "access.approvals.see", "visits.coverage.see", "visits.leave.approve", "visits.leave.see", "visits.photos.change", "visits.photos.see", "visits.routes.change", "visits.routes.see", "visits.shops.change", "visits.shops.see", "visits.steps.see", "visits.team.see", "visits.tickets.change", "visits.tickets.see"],
+   "limits": {}
+  },
+  {
+   "id": "field_person",
+   "name": "Field person",
+   "where": "own_route",
+   "can": ["access.approvals.add", "visits.leave.add", "visits.routes.see", "visits.tickets.change", "visits.visits.add"],
+   "limits": {}
+  },
+  {
+   "id": "buyer",
+   "name": "Buyer",
+   "where": "all",
+   "can": ["access.actions.see", "access.approvals.add", "plan.counts.add", "plan.counts.change", "plan.counts.see", "plan.demand.change", "plan.demand.see", "plan.orders.add", "plan.orders.approve", "plan.orders.change", "plan.orders.see", "plan.rules.change", "plan.rules.see", "plan.shops.approve", "plan.shops.change", "plan.shops.see", "plan.stock.remove", "plan.stock.see", "plan.suppliers.change", "plan.suppliers.see"],
+   "limits": {
+    "approve_money": 50000000
+   }
+  },
+  {
+   "id": "warehouse",
+   "name": "Warehouse",
+   "where": "own",
+   "can": ["access.actions.see", "access.approvals.add", "plan.counts.add", "plan.counts.change", "plan.counts.see", "plan.orders.add", "plan.orders.approve", "plan.orders.see", "plan.stock.change", "plan.stock.see"],
+   "limits": {}
+  },
+  {
+   "id": "merchant",
+   "name": "Merchant, owner",
+   "where": "own_records",
+   "can": ["access.approvals.add", "parcels.cash.change", "parcels.keys.approve", "parcels.keys.change", "parcels.labels.add", "parcels.messages.add", "parcels.messages.see", "parcels.names.see", "parcels.orders.add", "parcels.orders.change", "parcels.orders.see", "parcels.page.change", "parcels.page.see", "parcels.pickups.add", "parcels.pickups.see", "parcels.problems.change", "parcels.shop_people.change", "parcels.shop_people.remove", "pay.account.add", "pay.questions.add", "pay.runs.see"],
+   "limits": {}
+  },
+  {
+   "id": "merchant_packing",
+   "name": "Merchant, packing",
+   "where": "own_records",
+   "can": ["parcels.labels.add", "parcels.names.see", "parcels.orders.add", "parcels.orders.change", "parcels.orders.see", "parcels.pickups.add", "parcels.pickups.see", "parcels.problems.change"],
+   "limits": {}
+  },
+  {
+   "id": "merchant_customers",
+   "name": "Merchant, customers",
+   "where": "own_records",
+   "can": ["parcels.labels.add", "parcels.messages.add", "parcels.messages.see", "parcels.names.see", "parcels.orders.add", "parcels.orders.change", "parcels.orders.see", "parcels.problems.change"],
+   "limits": {}
+  },
+  {
+   "id": "merchant_accounts",
+   "name": "Merchant, accounts",
+   "where": "own_records",
+   "can": ["pay.questions.add", "pay.runs.see"],
+   "limits": {}
+  }
+ ]
+}

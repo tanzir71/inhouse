@@ -3,3 +3,6 @@ Copyright 2026 Tanzir Rahman
 
 The Anek Latin and Spline Sans Mono fonts retain their SIL Open Font License.
 The copyright notices and licenses are distributed in app/fonts.
+
+lit-html 3.3.3, Copyright 2017 Google LLC, is included under the
+BSD-3-Clause license in app/vendor/lit-html-LICENSE.txt.

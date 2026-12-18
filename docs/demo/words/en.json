@@ -1,0 +1,261 @@
+{
+  "brand": "Inhouse",
+  "nav": {
+    "parcels": [
+      [
+        "/parcels/orders",
+        "Orders"
+      ],
+      [
+        "/parcels/pickups",
+        "Pickups"
+      ],
+      [
+        "/parcels/runs",
+        "Runs"
+      ],
+      [
+        "/parcels/hubs",
+        "Hubs"
+      ],
+      [
+        "/parcels/riders",
+        "Riders"
+      ],
+      [
+        "/parcels/merchants",
+        "Merchants"
+      ],
+      [
+        "/parcels/cash",
+        "Cash"
+      ],
+      [
+        "/parcels/labels",
+        "Labels and scans"
+      ],
+      [
+        "/parcels/messages",
+        "Tracking messages"
+      ]
+    ],
+    "shared": [
+      [
+        "/access/people/farah",
+        "People and places"
+      ],
+      [
+        "/access/assistants",
+        "Assistants"
+      ],
+      [
+        "/log",
+        "Log"
+      ],
+      [
+        "/system-check",
+        "System check"
+      ]
+    ],
+    "pay": [
+      [
+        "/pay/match",
+        "Match statements"
+      ],
+      [
+        "/pay/runs",
+        "Pay runs"
+      ],
+      [
+        "/pay/merchants",
+        "Merchant payables"
+      ],
+      [
+        "/pay/people",
+        "People owed"
+      ],
+      [
+        "/pay/on-hold",
+        "On hold"
+      ],
+      [
+        "/pay/ledger",
+        "Ledger"
+      ],
+      [
+        "/pay/rates",
+        "Rates and fees"
+      ]
+    ],
+    "visits": [
+      [
+        "/visits/coverage",
+        "Coverage"
+      ],
+      [
+        "/visits/team",
+        "Team today"
+      ],
+      [
+        "/visits/photos",
+        "Photo review"
+      ],
+      [
+        "/visits/routes",
+        "Routes"
+      ],
+      [
+        "/visits/shops",
+        "Shops"
+      ],
+      [
+        "/visits/steps",
+        "Visit steps"
+      ],
+      [
+        "/visits/tickets",
+        "Tickets"
+      ],
+      [
+        "/visits/leave",
+        "Leave"
+      ]
+    ],
+    "plan": [
+      [
+        "/plan/reorder",
+        "Reorder"
+      ],
+      [
+        "/plan/shops",
+        "Shop orders"
+      ],
+      [
+        "/plan/stock",
+        "Stock by place"
+      ],
+      [
+        "/plan/suppliers",
+        "Suppliers"
+      ],
+      [
+        "/plan/counts",
+        "Stock counts"
+      ],
+      [
+        "/plan/demand",
+        "Demand"
+      ],
+      [
+        "/plan/rules",
+        "Rules"
+      ]
+    ],
+    "checks": [
+      [
+        "/checks/flagged/first",
+        "Flagged"
+      ],
+      [
+        "/checks/new",
+        "New check"
+      ],
+      [
+        "/checks/scheduled",
+        "Scheduled"
+      ],
+      [
+        "/checks/closed",
+        "Closed"
+      ],
+      [
+        "/checks/files",
+        "Data files"
+      ],
+      [
+        "/checks/results/first",
+        "Results"
+      ]
+    ],
+    "access": [
+      [
+        "/access/people/farah",
+        "People"
+      ],
+      [
+        "/access/roles/hub_manager",
+        "Roles"
+      ],
+      [
+        "/access/places",
+        "Places"
+      ],
+      [
+        "/access/assistants",
+        "Assistants and apps"
+      ],
+      [
+        "/access/actions/parcels.track",
+        "Actions"
+      ],
+      [
+        "/access/approvals",
+        "Approvals"
+      ],
+      [
+        "/access/reviews/first",
+        "Reviews"
+      ],
+      [
+        "/access/add",
+        "Add to an app"
+      ]
+    ],
+    "merchant": [
+      [
+        "/m/today",
+        "Today"
+      ],
+      [
+        "/m/orders",
+        "Orders"
+      ],
+      [
+        "/m/add",
+        "Add orders"
+      ],
+      [
+        "/m/needs-you",
+        "Needs you"
+      ],
+      [
+        "/m/pickups",
+        "Pickups"
+      ],
+      [
+        "/m/money",
+        "Money"
+      ],
+      [
+        "/m/tracking-page",
+        "Tracking page"
+      ],
+      [
+        "/m/connect",
+        "Connect your shop"
+      ],
+      [
+        "/m/people",
+        "People"
+      ]
+    ]
+  },
+  "tools": {
+    "parcels": "Deliveries, hubs and cash",
+    "pay": "Statements and pay runs",
+    "visits": "Shops, routes and photos",
+    "plan": "Stock and suppliers",
+    "checks": "Things that look wrong",
+    "access": "People and permissions"
+  }
+}

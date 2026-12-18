@@ -1,0 +1,69 @@
+import {refuse,missing} from '../../core/schema.js'
+import {undo} from '../../core/act.js'
+import {active,after,day} from '../../core/clock.js'
+
+const search=(row,term)=>!term||row.name.toLowerCase().includes(term.toLowerCase())
+const filterLog=({input,who,state})=>{
+  const {who:person,action,parcel,from,to,page}=input
+  const rows=state.log.filter(e=>e.company===who.company&&(!person||e.person===person)&&
+    (!action||e.action===action)&&(!parcel||e.says.includes(parcel)||e.changes.some(c=>c.id===parcel))&&
+    (!from||e.at>=from)&&(!to||e.at<=to)).reverse()
+  return {total:rows.length,rows:rows.slice((page-1)*50,page*50).map(({changes,...entry})=>({...entry,
+    changes:changes.map(({table,id})=>({table,id}))}))}
+}
+function explain(ctx,user){
+  const {can,policy,input,actions,at}=ctx
+  const action=actions.get(input.action)
+  return can(policy,user,action,{place:input.place,at})
+}
+function request({state,who,input,actions,at,put}){
+  if(!actions.has(input.action)||Date.parse(input.until)<=Date.parse(at))refuse('bad_input','Choose an action and a future end time.')
+  const id=crypto.randomUUID()
+  const req={id,company:who.company,merchant:who.merchant,asked_by:who.id,action:input.action,kind:'grant',state:'waiting',
+    place:input.place,note:input.why,grant_until:input.until,at,until:after(at,3*day)}
+  state.approvals[id]=req
+  return {request:id,until:req.until}
+}
+export function decideGrant(ctx,req){
+  const {put,policy,who,at,actions,can}=ctx
+  const person=ctx.get('person',req.asked_by)
+  const action=actions.get(req.action)
+  const verdict=can(policy,who,action,{place:req.place,at})
+  if(!verdict.ok||verdict.waiting||person.merchant||req.grant_until<=at)refuse('not_allowed','This request cannot be granted here.')
+  const role=put('role',{name:action.title,can:[action.needs],where:req.place?'own':'all',limits:{}})
+  put('person',{id:person.id,grants:[...person.grants,{role:role.id,places:req.place?[req.place]:[],until:req.grant_until}]})
+  return {role:role.id,granted:person.id}
+}
+export const accessActions={
+  'access.log':{run:filterLog},
+  'access.undo':{run:undo},
+  'access.list_actions':{run:({actions,input})=>[...actions.values()].filter(a=>!input.tool||a.name.startsWith(input.tool+'.'))},
+  'access.list_people':{run:({rows,input})=>rows('person').filter(p=>search(p,input.text)&&p.grants.some(g=>(!input.role||g.role===input.role)&&(!input.place||g.places.includes(input.place))))},
+  'access.list_roles':{run:({policy,input})=>policy.roles.filter(r=>!input.role||input.role===r.id)},
+  'access.list_places':{run:({rows,input})=>rows('place').filter(r=>search(r,input.text))},
+  'access.who_can':{run:ctx=>ctx.rows('person').filter(p=>explain(ctx,p).ok).map(({id,name})=>({id,name}))},
+  'access.explain':{run:ctx=>explain(ctx,ctx.get('person',ctx.input.person))},
+  'access.ask':{run:request},
+  'access.answer':{grant:decideGrant},
+  'access.take_back':{run:({state,input,who})=>{
+    const req=state.approvals[input.request]
+    if(req?.asked_by!==who.id||req.state!=='waiting')missing()
+    req.state='withdrawn'
+    return {request:req.id,state:req.state}
+  }},
+  'access.list_approvals':{run:({state,who,input,at})=>Object.values(state.approvals).filter(r=>r.company===who.company&&
+    (!who.merchant||r.merchant===who.merchant)).map(r=>r.state==='waiting'&&r.until<=at?{...r,state:'expired'}:r)
+    .filter(r=>!input.state||(input.state==='waiting')===(r.state==='waiting'))},
+  'access.system_check':{run:({state,policy,who,actions,at,contracts})=>({
+    demo:true,checks:[
+      ['Made-up records only',state.example===true],
+      ['A person is active',active(who,at)],
+      ['Each role has permissions',policy.roles.every(role=>Array.isArray(role.can))],
+      ['All actions have a permission',[...actions.values()].every(a=>!!a.needs)],
+      ['Each undo has an action',[...actions.values()].every(a=>!a.undo||actions.has(a.undo))],
+      ['The log has times',state.log.every(item=>!!item.at)],
+      ['This firm has an owner',state.tables.person.some(p=>p.company===who.company&&active(p,at)&&p.grants.some(g=>g.role==='owner'&&active(g,at)))],
+      ['Rate card is present',!!contracts.card.rates.next_day_city]
+    ]
+  })}
+}

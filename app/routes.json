@@ -1,0 +1,1485 @@
+[
+  [
+    "parcels/import",
+    "/parcels/import",
+    "page",
+    [
+      "parcels.read_file",
+      "parcels.add_order",
+      "parcels.undo_import"
+    ],
+    "Tandem Couriers",
+    "Farah Alam"
+  ],
+  [
+    "parcels/orders",
+    "/parcels/orders",
+    "page",
+    [
+      "parcels.list_orders",
+      "parcels.print_labels",
+      "parcels.change_order",
+      "parcels.assign_rider",
+      "parcels.read_names",
+      "parcels.add_order"
+    ],
+    "Tandem Couriers",
+    "Farah Alam"
+  ],
+  [
+    "parcels/order",
+    "/parcels/orders/:id",
+    "page",
+    [
+      "parcels.track",
+      "parcels.change_order",
+      "parcels.change_cash",
+      "parcels.mark_paid",
+      "parcels.return_parcel",
+      "parcels.read_names",
+      "parcels.print_labels",
+      "parcels.answer_customer"
+    ],
+    "Tandem Couriers",
+    "Farah Alam"
+  ],
+  [
+    "parcels/runs",
+    "/parcels/runs",
+    "page",
+    [
+      "parcels.list_runs",
+      "parcels.plan_run",
+      "parcels.undo_plan",
+      "parcels.assign_rider",
+      "parcels.send_runs"
+    ],
+    "Tandem Couriers",
+    "Farah Alam"
+  ],
+  [
+    "parcels/runs-assistant",
+    "/parcels/runs?assistant=1",
+    "page",
+    [
+      "parcels.list_runs",
+      "parcels.plan_run",
+      "parcels.undo_plan",
+      "access.stop_assistant",
+      "parcels.send_runs"
+    ],
+    "Tandem Couriers",
+    "Farah Alam"
+  ],
+  [
+    "parcels/hubs",
+    "/parcels/hubs",
+    "page",
+    [
+      "parcels.list_hubs",
+      "parcels.trace",
+      "access.change_place"
+    ],
+    "Tandem Couriers",
+    "Farah Alam"
+  ],
+  [
+    "parcels/bag",
+    "/parcels/hubs/:hub/bags/:id",
+    "page",
+    [
+      "parcels.scan",
+      "parcels.close_bag",
+      "parcels.trace",
+      "parcels.print_labels"
+    ],
+    "Tandem Couriers",
+    "Mercy Achieng"
+  ],
+  [
+    "parcels/riders",
+    "/parcels/riders",
+    "page",
+    [
+      "parcels.list_riders",
+      "parcels.pause_rider",
+      "access.invite"
+    ],
+    "Tandem Couriers",
+    "Farah Alam"
+  ],
+  [
+    "parcels/pickups",
+    "/parcels/pickups",
+    "page",
+    [
+      "parcels.list_pickups",
+      "parcels.add_pickup"
+    ],
+    "Tandem Couriers",
+    "Farah Alam"
+  ],
+  [
+    "parcels/merchants",
+    "/parcels/merchants",
+    "page",
+    [
+      "parcels.list_merchants",
+      "parcels.add_merchant"
+    ],
+    "Tandem Couriers",
+    "Farah Alam"
+  ],
+  [
+    "parcels/cash",
+    "/parcels/cash",
+    "page",
+    [
+      "parcels.list_cash",
+      "parcels.bank_cash"
+    ],
+    "Tandem Couriers",
+    "Farah Alam"
+  ],
+  [
+    "parcels/cash-count",
+    "/parcels/cash/runs/:run",
+    "page",
+    [
+      "parcels.count_cash",
+      "parcels.close_cash",
+      "parcels.scan"
+    ],
+    "Tandem Couriers",
+    "Mercy Achieng"
+  ],
+  [
+    "parcels/labels",
+    "/parcels/labels",
+    "page",
+    [
+      "parcels.list_orders",
+      "parcels.print_labels"
+    ],
+    "Tandem Couriers",
+    "Farah Alam"
+  ],
+  [
+    "parcels/messages",
+    "/parcels/messages",
+    "page",
+    [
+      "parcels.list_messages",
+      "parcels.set_message",
+      "parcels.answer_customer"
+    ],
+    "Tandem Couriers",
+    "Farah Alam"
+  ],
+  [
+    "parcels/first-day",
+    "/parcels/orders",
+    "state",
+    [
+      "parcels.read_file",
+      "parcels.add_order",
+      "parcels.add_merchant"
+    ],
+    "Tandem Couriers",
+    "Farah Alam"
+  ],
+  [
+    "parcels/error-conflict",
+    "/parcels/orders/:id",
+    "state",
+    [
+      "parcels.track",
+      "parcels.change_order"
+    ],
+    "Tandem Couriers",
+    "Farah Alam"
+  ],
+  [
+    "parcels/confirm-send-runs",
+    "/parcels/runs",
+    "state",
+    [
+      "parcels.send_runs"
+    ],
+    "Tandem Couriers",
+    "Farah Alam"
+  ],
+  [
+    "parcels/phone-next-stop",
+    "/r/:token",
+    "phone",
+    [
+      "parcels.record_try"
+    ],
+    "",
+    ""
+  ],
+  [
+    "parcels/phone-could-not-deliver",
+    "/r/:token/stops/:id/failed",
+    "phone",
+    [
+      "parcels.record_try"
+    ],
+    "",
+    ""
+  ],
+  [
+    "parcels/phone-hand-in-cash",
+    "/r/:token/cash",
+    "phone",
+    [
+      "parcels.count_cash"
+    ],
+    "",
+    ""
+  ],
+  [
+    "parcels/phone-add-to-home",
+    "/r/:token/install",
+    "phone",
+    [],
+    "",
+    ""
+  ],
+  [
+    "parcels/phone-track",
+    "/t/:code",
+    "phone",
+    [
+      "parcels.track"
+    ],
+    "Tandem Couriers",
+    "nobody"
+  ],
+  [
+    "parcels/phone-pick-time",
+    "/t/:code/time",
+    "phone",
+    [
+      "parcels.pick_time"
+    ],
+    "Tandem Couriers",
+    "nobody"
+  ],
+  [
+    "pay/files",
+    "/pay/match",
+    "page",
+    [
+      "pay.list_statements",
+      "pay.match"
+    ],
+    "Noor Home",
+    "Bilal Noor"
+  ],
+  [
+    "pay/columns",
+    "/pay/match/:id/columns",
+    "page",
+    [
+      "pay.match"
+    ],
+    "Noor Home",
+    "Bilal Noor"
+  ],
+  [
+    "pay/match",
+    "/pay/match/:id/gaps",
+    "page",
+    [
+      "pay.gaps",
+      "pay.ignore_gap",
+      "pay.explain"
+    ],
+    "Noor Home",
+    "Hina Raza"
+  ],
+  [
+    "pay/claim",
+    "/pay/match/:id/claim",
+    "page",
+    [
+      "pay.gaps",
+      "pay.send_claim",
+      "pay.answer_claim",
+      "pay.close_claim"
+    ],
+    "Noor Home",
+    "Bilal Noor"
+  ],
+  [
+    "pay/runs",
+    "/pay/runs",
+    "page",
+    [
+      "pay.list_runs",
+      "pay.make_run",
+      "pay.came_back",
+      "pay.hold_line"
+    ],
+    "Tandem Couriers",
+    "Farah Alam"
+  ],
+  [
+    "pay/run",
+    "/pay/runs/:id",
+    "page",
+    [
+      "pay.list_runs",
+      "pay.explain",
+      "pay.hold_line",
+      "pay.payout_file"
+    ],
+    "Tandem Couriers",
+    "Farah Alam"
+  ],
+  [
+    "pay/merchant-payables",
+    "/pay/merchants",
+    "page",
+    [
+      "pay.list_payables",
+      "pay.explain",
+      "pay.hold_line",
+      "pay.make_run"
+    ],
+    "Tandem Couriers",
+    "Farah Alam"
+  ],
+  [
+    "pay/people",
+    "/pay/people",
+    "page",
+    [
+      "pay.list_people",
+      "pay.change_account"
+    ],
+    "Tandem Couriers",
+    "Peter Njoroge"
+  ],
+  [
+    "pay/on-hold",
+    "/pay/on-hold",
+    "page",
+    [
+      "pay.list_holds",
+      "pay.hold_line",
+      "pay.release_line"
+    ],
+    "Tandem Couriers",
+    "Peter Njoroge"
+  ],
+  [
+    "pay/ledger",
+    "/pay/ledger",
+    "page",
+    [
+      "pay.ledger",
+      "pay.add_correction",
+      "pay.close_month"
+    ],
+    "Tandem Couriers",
+    "Peter Njoroge"
+  ],
+  [
+    "pay/rates",
+    "/pay/rates",
+    "page",
+    [
+      "pay.rates",
+      "pay.try_rate",
+      "pay.draft_rates",
+      "pay.change_rate"
+    ],
+    "Tandem Couriers",
+    "Farah Alam"
+  ],
+  [
+    "pay/first-day",
+    "/pay/runs",
+    "state",
+    [
+      "pay.make_run",
+      "pay.draft_rates"
+    ],
+    "Tandem Couriers",
+    "Farah Alam"
+  ],
+  [
+    "pay/error-unreadable-file",
+    "/pay/match",
+    "state",
+    [
+      "pay.match"
+    ],
+    "Noor Home",
+    "Bilal Noor"
+  ],
+  [
+    "pay/confirm-approve",
+    "/pay/runs/:id",
+    "state",
+    [
+      "pay.approve_run",
+      "pay.send_back"
+    ],
+    "Tandem Couriers",
+    "Peter Njoroge"
+  ],
+  [
+    "visits/coverage",
+    "/visits/coverage",
+    "page",
+    [
+      "visits.coverage",
+      "visits.list_missed",
+      "visits.plan_route"
+    ],
+    "Santa Rosa Distribution",
+    "Carmela Uy"
+  ],
+  [
+    "visits/routes",
+    "/visits/routes",
+    "page",
+    [
+      "visits.list_routes",
+      "visits.change_route",
+      "visits.even_out"
+    ],
+    "Santa Rosa Distribution",
+    "Carmela Uy"
+  ],
+  [
+    "visits/catch-up",
+    "/visits/coverage/catch-up",
+    "page",
+    [
+      "visits.list_missed",
+      "visits.plan_route",
+      "visits.send_route"
+    ],
+    "Santa Rosa Distribution",
+    "Carmela Uy"
+  ],
+  [
+    "visits/shops",
+    "/visits/shops",
+    "page",
+    [
+      "visits.list_shops",
+      "visits.add_shop",
+      "visits.join_shops"
+    ],
+    "Santa Rosa Distribution",
+    "Carmela Uy"
+  ],
+  [
+    "visits/team",
+    "/visits/team",
+    "page",
+    [
+      "visits.team_today",
+      "visits.reject",
+      "visits.approve_leave"
+    ],
+    "Santa Rosa Distribution",
+    "Carmela Uy"
+  ],
+  [
+    "visits/leave",
+    "/visits/leave",
+    "page",
+    [
+      "visits.list_leave",
+      "visits.ask_leave",
+      "visits.approve_leave"
+    ],
+    "Santa Rosa Distribution",
+    "Carmela Uy"
+  ],
+  [
+    "visits/tickets",
+    "/visits/tickets",
+    "page",
+    [
+      "visits.list_tickets",
+      "visits.change_ticket"
+    ],
+    "Santa Rosa Distribution",
+    "Carmela Uy"
+  ],
+  [
+    "visits/steps-list",
+    "/visits/steps",
+    "page",
+    [
+      "visits.list_steps",
+      "visits.draft_steps"
+    ],
+    "Santa Rosa Distribution",
+    "Carmela Uy"
+  ],
+  [
+    "visits/steps-edit",
+    "/visits/steps/:id",
+    "page",
+    [
+      "visits.list_steps",
+      "visits.draft_steps",
+      "visits.publish"
+    ],
+    "Santa Rosa Distribution",
+    "Carmela Uy"
+  ],
+  [
+    "visits/photo-review",
+    "/visits/photos",
+    "page",
+    [
+      "visits.find_photos",
+      "visits.review_photo",
+      "visits.reject"
+    ],
+    "Santa Rosa Distribution",
+    "Carmela Uy"
+  ],
+  [
+    "visits/first-day",
+    "/visits/coverage",
+    "state",
+    [
+      "visits.add_shop",
+      "visits.draft_steps"
+    ],
+    "Santa Rosa Distribution",
+    "Carmela Uy"
+  ],
+  [
+    "visits/error-offline",
+    "/visits/coverage",
+    "state",
+    [
+      "visits.coverage"
+    ],
+    "Santa Rosa Distribution",
+    "Carmela Uy"
+  ],
+  [
+    "visits/confirm-publish",
+    "/visits/steps/:id",
+    "state",
+    [
+      "visits.publish"
+    ],
+    "Santa Rosa Distribution",
+    "Carmela Uy"
+  ],
+  [
+    "visits/phone-today",
+    "/v/:token",
+    "phone",
+    [
+      "visits.list_routes"
+    ],
+    "",
+    ""
+  ],
+  [
+    "visits/phone-check-in",
+    "/v/:token/shops/:id",
+    "phone",
+    [
+      "visits.check_in"
+    ],
+    "",
+    ""
+  ],
+  [
+    "visits/phone-photo",
+    "/v/:token/shops/:id/photo",
+    "phone",
+    [
+      "visits.save_visit",
+      "visits.review_photo"
+    ],
+    "",
+    ""
+  ],
+  [
+    "visits/phone-saved",
+    "/v/:token/waiting",
+    "phone",
+    [
+      "visits.save_visit",
+      "visits.ask_leave",
+      "visits.change_ticket"
+    ],
+    "",
+    ""
+  ],
+  [
+    "plan/reorder",
+    "/plan/reorder",
+    "page",
+    [
+      "plan.runs_out",
+      "plan.explain",
+      "plan.draft_orders",
+      "plan.change_line"
+    ],
+    "Santa Rosa Distribution",
+    "Ramil Ocampo"
+  ],
+  [
+    "plan/supplier-order",
+    "/plan/orders/:id",
+    "page",
+    [
+      "plan.list_orders",
+      "plan.change_line",
+      "plan.send_orders"
+    ],
+    "Santa Rosa Distribution",
+    "Ramil Ocampo"
+  ],
+  [
+    "plan/receive",
+    "/plan/orders/:id/receive",
+    "page",
+    [
+      "plan.receive",
+      "plan.take_in"
+    ],
+    "Santa Rosa Distribution",
+    "Nestor Lao"
+  ],
+  [
+    "plan/suppliers",
+    "/plan/suppliers",
+    "page",
+    [
+      "plan.list_suppliers",
+      "plan.change_supplier"
+    ],
+    "Santa Rosa Distribution",
+    "Ramil Ocampo"
+  ],
+  [
+    "plan/stock",
+    "/plan/stock",
+    "page",
+    [
+      "plan.stock",
+      "plan.move_stock",
+      "plan.start_count"
+    ],
+    "Santa Rosa Distribution",
+    "Ramil Ocampo"
+  ],
+  [
+    "plan/shop-orders",
+    "/plan/shops",
+    "page",
+    [
+      "plan.list_shop_orders",
+      "plan.suggest_shops",
+      "plan.send_suggestions",
+      "plan.accept_orders"
+    ],
+    "Santa Rosa Distribution",
+    "Ramil Ocampo"
+  ],
+  [
+    "plan/counts",
+    "/plan/counts",
+    "page",
+    [
+      "plan.list_counts",
+      "plan.start_count",
+      "plan.settle_count"
+    ],
+    "Santa Rosa Distribution",
+    "Nestor Lao"
+  ],
+  [
+    "plan/demand",
+    "/plan/demand",
+    "page",
+    [
+      "plan.demand",
+      "plan.set_demand",
+      "plan.add_event"
+    ],
+    "Santa Rosa Distribution",
+    "Ramil Ocampo"
+  ],
+  [
+    "plan/rules",
+    "/plan/rules",
+    "page",
+    [
+      "plan.rules",
+      "plan.change_rule"
+    ],
+    "Santa Rosa Distribution",
+    "Ramil Ocampo"
+  ],
+  [
+    "plan/first-day",
+    "/plan/reorder",
+    "state",
+    [
+      "plan.change_supplier"
+    ],
+    "Santa Rosa Distribution",
+    "Ramil Ocampo"
+  ],
+  [
+    "plan/error-order-not-sent",
+    "/plan/orders",
+    "state",
+    [
+      "plan.send_orders"
+    ],
+    "Santa Rosa Distribution",
+    "Ramil Ocampo"
+  ],
+  [
+    "plan/confirm-write-off",
+    "/plan/counts/:id",
+    "state",
+    [
+      "plan.write_off"
+    ],
+    "Santa Rosa Distribution",
+    "Nestor Lao"
+  ],
+  [
+    "plan/phone-shop-order",
+    "/o/:token",
+    "phone",
+    [
+      "plan.answer_order"
+    ],
+    "",
+    ""
+  ],
+  [
+    "plan/phone-order-coming",
+    "/o/:token/status",
+    "phone",
+    [
+      "plan.answer_order"
+    ],
+    "",
+    ""
+  ],
+  [
+    "plan/phone-count-shelf",
+    "/c/:token",
+    "phone",
+    [
+      "plan.save_count"
+    ],
+    "",
+    ""
+  ],
+  [
+    "checks/case",
+    "/checks/flagged/:id",
+    "page",
+    [
+      "checks.list_cases",
+      "checks.get_case",
+      "checks.tell_person",
+      "checks.hold_pay",
+      "checks.decide"
+    ],
+    "Tandem Couriers",
+    "Nadia Karim"
+  ],
+  [
+    "checks/decided",
+    "/checks/flagged/:id/decided",
+    "page",
+    [
+      "checks.get_case",
+      "checks.reopen"
+    ],
+    "Tandem Couriers",
+    "Nadia Karim"
+  ],
+  [
+    "checks/closed",
+    "/checks/closed",
+    "page",
+    [
+      "checks.list_cases",
+      "checks.reopen"
+    ],
+    "Tandem Couriers",
+    "Nadia Karim"
+  ],
+  [
+    "checks/scheduled",
+    "/checks/scheduled",
+    "page",
+    [
+      "checks.list_rules",
+      "checks.run_now",
+      "checks.turn_off"
+    ],
+    "Tandem Couriers",
+    "Nadia Karim"
+  ],
+  [
+    "checks/new",
+    "/checks/new",
+    "page",
+    [
+      "checks.draft_rule",
+      "checks.test_rule",
+      "checks.turn_on"
+    ],
+    "Tandem Couriers",
+    "Nadia Karim"
+  ],
+  [
+    "checks/results",
+    "/checks/results/:check",
+    "page",
+    [
+      "checks.accuracy",
+      "checks.turn_off"
+    ],
+    "Tandem Couriers",
+    "Nadia Karim"
+  ],
+  [
+    "checks/files",
+    "/checks/files",
+    "page",
+    [
+      "checks.list_files",
+      "checks.add_file"
+    ],
+    "Tandem Couriers",
+    "Nadia Karim"
+  ],
+  [
+    "checks/first-day",
+    "/checks/flagged",
+    "state",
+    [
+      "checks.draft_rule",
+      "checks.add_file"
+    ],
+    "Tandem Couriers",
+    "Nadia Karim"
+  ],
+  [
+    "checks/error-check-stopped",
+    "/checks/scheduled/:id",
+    "state",
+    [
+      "checks.list_rules",
+      "checks.draft_rule",
+      "checks.run_now",
+      "checks.turn_off"
+    ],
+    "Tandem Couriers",
+    "Nadia Karim"
+  ],
+  [
+    "checks/confirm-hold",
+    "/checks/flagged/:id",
+    "state",
+    [
+      "checks.hold_pay"
+    ],
+    "Tandem Couriers",
+    "Nadia Karim"
+  ],
+  [
+    "checks/phone-answer",
+    "/q/:token",
+    "phone",
+    [
+      "checks.answer"
+    ],
+    "",
+    ""
+  ],
+  [
+    "access/invite",
+    "/access/people/invite",
+    "page",
+    [
+      "access.invite"
+    ],
+    "Tandem Couriers",
+    "Farah Alam"
+  ],
+  [
+    "access/people",
+    "/access/people/:id",
+    "page",
+    [
+      "access.list_people",
+      "access.explain",
+      "access.change_person",
+      "access.invite"
+    ],
+    "Tandem Couriers",
+    "Farah Alam"
+  ],
+  [
+    "access/roles",
+    "/access/roles/:id",
+    "page",
+    [
+      "access.list_roles",
+      "access.draft_role",
+      "access.change_role",
+      "access.who_can"
+    ],
+    "Tandem Couriers",
+    "Farah Alam"
+  ],
+  [
+    "access/places",
+    "/access/places",
+    "page",
+    [
+      "access.list_places",
+      "access.change_place"
+    ],
+    "Tandem Couriers",
+    "Farah Alam"
+  ],
+  [
+    "access/approvals",
+    "/access/approvals",
+    "page",
+    [
+      "access.list_approvals",
+      "access.answer",
+      "access.take_back",
+      "access.set_limits"
+    ],
+    "Tandem Couriers",
+    "Farah Alam"
+  ],
+  [
+    "access/reviews",
+    "/access/reviews/:id",
+    "page",
+    [
+      "access.list_reviews",
+      "access.start_review",
+      "access.review"
+    ],
+    "Tandem Couriers",
+    "Farah Alam"
+  ],
+  [
+    "access/leaving",
+    "/access/people/:id/leaving",
+    "page",
+    [
+      "access.remove_person"
+    ],
+    "Tandem Couriers",
+    "Farah Alam"
+  ],
+  [
+    "access/assistants",
+    "/access/assistants",
+    "page",
+    [
+      "access.list_assistants",
+      "access.connect_assistant",
+      "access.stop_assistant",
+      "access.answer"
+    ],
+    "Tandem Couriers",
+    "Farah Alam"
+  ],
+  [
+    "access/actions",
+    "/access/actions/:name",
+    "page",
+    [
+      "access.list_actions"
+    ],
+    "Tandem Couriers",
+    "Farah Alam"
+  ],
+  [
+    "access/add-to-app",
+    "/access/add",
+    "page",
+    [
+      "access.who_can"
+    ],
+    "Tandem Couriers",
+    "Farah Alam"
+  ],
+  [
+    "access/first-day",
+    "/access/people",
+    "state",
+    [
+      "access.invite",
+      "access.connect_assistant"
+    ],
+    "Tandem Couriers",
+    "Farah Alam"
+  ],
+  [
+    "access/error-not-allowed",
+    "/access/error-not-allowed",
+    "state",
+    [
+      "access.ask"
+    ],
+    "Tandem Couriers",
+    "Rumana Chowdhury"
+  ],
+  [
+    "access/confirm-close",
+    "/access/people/:id/leaving",
+    "state",
+    [
+      "access.remove_person"
+    ],
+    "Tandem Couriers",
+    "Farah Alam"
+  ],
+  [
+    "shared/sign-in",
+    "/sign-in",
+    "page",
+    [],
+    "",
+    ""
+  ],
+  [
+    "shared/code",
+    "/sign-in/code",
+    "page",
+    [],
+    "",
+    ""
+  ],
+  [
+    "shared/log",
+    "/log",
+    "page",
+    [
+      "access.log",
+      "access.undo"
+    ],
+    "Tandem Couriers",
+    "Farah Alam"
+  ],
+  [
+    "setup/in-your-assistant",
+    "/setup/in-your-assistant",
+    "page",
+    [
+      "access.system_check"
+    ],
+    "",
+    ""
+  ],
+  [
+    "setup/system-check",
+    "/system-check",
+    "page",
+    [
+      "access.system_check",
+      "access.backup",
+      "access.restore"
+    ],
+    "Tandem Couriers",
+    "Farah Alam"
+  ],
+  [
+    "shared/phone-sign-in",
+    "/sign-in",
+    "phone",
+    [],
+    "",
+    ""
+  ],
+  [
+    "shared/phone-code",
+    "/sign-in/code",
+    "phone",
+    [],
+    "",
+    ""
+  ],
+  [
+    "shared/tool-menu",
+    "/shared/tool-menu",
+    "menu",
+    [],
+    "",
+    ""
+  ],
+  [
+    "parcels/merchant-pages",
+    "/parcels/merchants/pages",
+    "page",
+    [
+      "parcels.list_merchants",
+      "parcels.set_merchant_can",
+      "parcels.invite_merchant",
+      "parcels.shop_page",
+      "parcels.set_shop_page"
+    ],
+    "Tandem Couriers",
+    "Farah Alam"
+  ],
+  [
+    "merchant/today",
+    "/m/today",
+    "page",
+    [
+      "parcels.list_orders",
+      "parcels.list_problems",
+      "parcels.answer_problem",
+      "parcels.change_order",
+      "parcels.list_pickups",
+      "parcels.print_labels",
+      "pay.explain"
+    ],
+    "Tandem Couriers",
+    "Joyce Gathoni"
+  ],
+  [
+    "merchant/orders",
+    "/m/orders",
+    "page",
+    [
+      "parcels.list_orders",
+      "parcels.find_many",
+      "parcels.make_links",
+      "parcels.message_customers",
+      "parcels.print_labels",
+      "parcels.answer_problem"
+    ],
+    "Tandem Couriers",
+    "Joyce Gathoni"
+  ],
+  [
+    "merchant/add",
+    "/m/add",
+    "page",
+    [
+      "parcels.read_file",
+      "parcels.price_order",
+      "parcels.add_order",
+      "parcels.ask_pickup",
+      "parcels.undo_import"
+    ],
+    "Tandem Couriers",
+    "Joyce Gathoni"
+  ],
+  [
+    "merchant/confirm-placed",
+    "/m/add",
+    "state",
+    [
+      "parcels.add_order",
+      "parcels.undo_import",
+      "parcels.print_labels",
+      "parcels.make_links",
+      "parcels.ask_pickup"
+    ],
+    "Tandem Couriers",
+    "Joyce Gathoni"
+  ],
+  [
+    "merchant/order",
+    "/m/orders/:id",
+    "page",
+    [
+      "parcels.track",
+      "parcels.change_order",
+      "parcels.change_cash",
+      "parcels.answer_problem",
+      "parcels.make_links",
+      "parcels.print_labels"
+    ],
+    "Tandem Couriers",
+    "Joyce Gathoni"
+  ],
+  [
+    "merchant/needs-you",
+    "/m/needs-you",
+    "page",
+    [
+      "parcels.list_problems",
+      "parcels.answer_problem"
+    ],
+    "Tandem Couriers",
+    "Joyce Gathoni"
+  ],
+  [
+    "merchant/pickups",
+    "/m/pickups",
+    "page",
+    [
+      "parcels.list_pickups",
+      "parcels.ask_pickup",
+      "parcels.hand_over",
+      "parcels.print_labels"
+    ],
+    "Tandem Couriers",
+    "Joyce Gathoni"
+  ],
+  [
+    "merchant/money",
+    "/m/money",
+    "page",
+    [
+      "pay.explain",
+      "pay.ask_about_line",
+      "pay.ask_new_account",
+      "pay.ask_plan"
+    ],
+    "Tandem Couriers",
+    "Joyce Gathoni"
+  ],
+  [
+    "merchant/tracking-page",
+    "/m/tracking-page",
+    "page",
+    [
+      "parcels.shop_page",
+      "parcels.set_shop_page"
+    ],
+    "Tandem Couriers",
+    "Joyce Gathoni"
+  ],
+  [
+    "merchant/connect",
+    "/m/connect",
+    "page",
+    [
+      "parcels.shop_page",
+      "parcels.make_shop_key",
+      "parcels.stop_shop_key",
+      "parcels.set_shop_news",
+      "parcels.add_order"
+    ],
+    "Tandem Couriers",
+    "Joyce Gathoni"
+  ],
+  [
+    "merchant/people",
+    "/m/people",
+    "page",
+    [
+      "parcels.shop_page",
+      "parcels.set_shop_person",
+      "parcels.remove_shop_person",
+      "access.undo"
+    ],
+    "Tandem Couriers",
+    "Joyce Gathoni"
+  ],
+  [
+    "merchant/first-day",
+    "/m/today",
+    "state",
+    [
+      "parcels.price_order",
+      "pay.ask_new_account",
+      "parcels.ask_pickup",
+      "parcels.read_file"
+    ],
+    "Tandem Couriers",
+    "Halima Omar"
+  ],
+  [
+    "merchant/error-connection-dropped",
+    "/m/add",
+    "state",
+    [
+      "parcels.add_order"
+    ],
+    "Tandem Couriers",
+    "Joyce Gathoni"
+  ],
+  [
+    "merchant/phone-today",
+    "/m/today",
+    "phone",
+    [
+      "parcels.list_orders",
+      "parcels.list_problems",
+      "parcels.print_labels"
+    ],
+    "Tandem Couriers",
+    "Joyce Gathoni"
+  ],
+  [
+    "merchant/phone-add",
+    "/m/add/one",
+    "phone",
+    [
+      "parcels.price_order",
+      "parcels.add_order"
+    ],
+    "Tandem Couriers",
+    "Joyce Gathoni"
+  ],
+  [
+    "merchant/phone-answer",
+    "/m/needs-you/:id",
+    "phone",
+    [
+      "parcels.list_problems",
+      "parcels.answer_problem"
+    ],
+    "Tandem Couriers",
+    "Joyce Gathoni"
+  ],
+  [
+    "merchant/phone-hand-over",
+    "/m/pickups/:id",
+    "phone",
+    [
+      "parcels.hand_over"
+    ],
+    "Tandem Couriers",
+    "Joyce Gathoni"
+  ],
+  [
+    "track/find",
+    "/t",
+    "page",
+    [
+      "parcels.track_number",
+      "parcels.send_track_code",
+      "parcels.open_with_code"
+    ],
+    "Tandem Couriers",
+    "nobody"
+  ],
+  [
+    "track/many",
+    "/t?n=…",
+    "page",
+    [
+      "parcels.track_number"
+    ],
+    "Tandem Couriers",
+    "nobody"
+  ],
+  [
+    "track/number-only",
+    "/t/:number",
+    "page",
+    [
+      "parcels.track_number",
+      "parcels.send_track_code",
+      "parcels.open_with_code"
+    ],
+    "Tandem Couriers",
+    "nobody"
+  ],
+  [
+    "track/one",
+    "/t/:code",
+    "page",
+    [
+      "parcels.track",
+      "parcels.pick_time",
+      "parcels.ask_shop"
+    ],
+    "Tandem Couriers",
+    "nobody"
+  ],
+  [
+    "track/pick-time",
+    "/t/:code/time",
+    "page",
+    [
+      "parcels.pick_time"
+    ],
+    "Tandem Couriers",
+    "nobody"
+  ],
+  [
+    "track/delivered",
+    "/t/:code",
+    "page",
+    [
+      "parcels.track",
+      "parcels.say_how",
+      "parcels.ask_shop",
+      "parcels.ask_to_return",
+      "parcels.send_track_code"
+    ],
+    "Tandem Couriers",
+    "nobody"
+  ],
+  [
+    "track/error-not-found",
+    "/t/:number",
+    "state",
+    [
+      "parcels.track_number",
+      "parcels.send_track_code"
+    ],
+    "Tandem Couriers",
+    "nobody"
+  ],
+  [
+    "track/phone-find",
+    "/t",
+    "phone",
+    [
+      "parcels.track_number",
+      "parcels.send_track_code"
+    ],
+    "Tandem Couriers",
+    "nobody"
+  ],
+  [
+    "track/phone-number-only",
+    "/t/:number",
+    "phone",
+    [
+      "parcels.track_number",
+      "parcels.open_with_code"
+    ],
+    "Tandem Couriers",
+    "nobody"
+  ],
+  [
+    "track/phone-delivered",
+    "/t/:code",
+    "phone",
+    [
+      "parcels.track",
+      "parcels.say_how",
+      "parcels.ask_to_return",
+      "parcels.ask_shop"
+    ],
+    "Tandem Couriers",
+    "nobody"
+  ]
+]

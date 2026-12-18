@@ -5,3 +5,5 @@
 - Publish work directly on main in visitor-first increments. At the owner's request, testing and verification gates run after the full implementation, before release. Existing contracts remain in effect.
 - Use the temporary project name Inhouse. Point contact links to https://tanziro.com.
 - Paid help, passkeys and browser trial features stay off until enabled. Access needs outside review before being presented as ready.
+- The example statement supplies four numeric or identifying fields per row. They do not distinguish two different weight charges, a missing payout from a returned parcel, or a different city. Keep the extra example shipment facts in contracts/rules.json and supply them to the rule for that sample only. A real match uses the uploaded facts.
+- The website shows a release status on each tool and uses the supplied screen crops until the implemented demo can supply new pictures. It omits sign-in options and languages that are unavailable in the first version.
