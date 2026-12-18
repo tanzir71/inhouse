@@ -12,3 +12,5 @@
 - A customer with just a link does not have a parcel number to pass into parcels.track. Add parcels.open_tracking_link to resolve only the parcel represented by the link.
 
 A pickup scan uses the existing parcels.scan permission and a new optional pickup id. Only the courier records scans. The merchant confirms a count separately. The shop statement shows the supplied weekly totals and identifies its smaller list as recent parcels. The 24-row example uses the amounts and fields from the supplied business examples and the recipients, items and streets from the sheet design. Direct previews of partial and complete placement use isolated copies of the demo so opening a preview never places orders in the visitor’s normal workspace.
+
+Each installed SQLite database holds one company. The three-company switcher belongs to the browser demo. Install the supplied relational schema first, then apply server/lib/extensions.sql for additional fields and lookup indexes. Permission checks use the account, the current grant and a record filter. Log snapshots and stored replies use authenticated encryption. Public links are looked up by hash.

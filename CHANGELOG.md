@@ -2,6 +2,7 @@
 
 ## In development
 
+- Started the PHP server with SQLite transactions, role and place checks, approval requests, encrypted log snapshots and a PHP version of the example rules.
 - Added courier settings, shop contacts and keys, tracking page preferences, a separate customer entry and a tracking box for shops.
 - Added a merchant order sheet, multi-order lookup, delivery answers, pickup reconciliation and a weekly statement to the demo.
 - Opened the Parcels demo with label printing, hub and bag scans, pickups, message settings and a customer tracking flow. Testing is scheduled after implementation.
