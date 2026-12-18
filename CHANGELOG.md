@@ -2,6 +2,7 @@
 
 ## In development
 
+- Added server-side staff access, approvals and reviews, plus an installation report that works on a private copy. No server release has been verified.
 - Added server-side Parcels, merchant operations, tracking links and codes, pickup scans, staff and rider counts, scheduled messages, shared sheets and callbacks. These are still awaiting verification.
 - Started the PHP server with SQLite transactions, role and place checks, approval requests, encrypted log snapshots and a PHP version of the example rules.
 - Added courier settings, shop contacts and keys, tracking page preferences, a separate customer entry and a tracking box for shops.

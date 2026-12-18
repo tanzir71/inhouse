@@ -36,6 +36,7 @@ function install(string $data,array $config):array {
     if(!in_array($config['zone'],\DateTimeZone::listIdentifiers(),true))bad('Choose a time zone.','zone');
     if(!preg_match('/^[A-Z]{3}$/D',$config['currency']))bad('Use a three-letter currency code.');
     if(!preg_match('/^\+[1-9][0-9]{7,14}$/D',phone($config['phone'])))bad('Use the full phone number including country code.');
+    if(!empty($config['url'])&&(!filter_var($config['url'],FILTER_VALIDATE_URL)||parse_url($config['url'],PHP_URL_SCHEME)!=='https'||strpbrk($config['url'],'?#')!==false))bad('Use the public HTTPS address of the installation.');
     $tools=$config['tools']??['parcels','access'];
     if(!is_array($tools)||!$tools||array_diff($tools,['access','parcels','pay','visits','plan','checks']))bad('Choose the tools to install.');
     foreach(['','/files','/backups','/outgoing'] as $suffix)if(!is_dir($data.$suffix)&&!mkdir($data.$suffix,0700,true))throw new \RuntimeException('Private storage is not writable.');
@@ -71,6 +72,7 @@ function install(string $data,array $config):array {
             $db->add('rate_version',['version'=>1,'card'=>encode(contract('rules')),'plans'=>'{}','extras'=>'{}','rider'=>'{}','state'=>'live','from_on'=>gmdate('Y-m-d')]);
             $db->set('default_place',$place);
             $db->set('owner',$owner);
+            if(!empty($config['url']))$db->set('public_url',rtrim($config['url'],'/'));
             $db->set('areas',contract('areas'));
             foreach(['made','picked_up','at_hub','on_the_way','failed','delivered','returning'] as $step){
                 $db->add('message_rule',['step'=>$step,'is_on'=>0,'text'=>'Your parcel status changed.','channels'=>'["SMS"]','quiet_from'=>'21:00','quiet_to'=>'07:00']);

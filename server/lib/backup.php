@@ -10,11 +10,12 @@ function databaseCounts(Database $db):array {
     }
     return $result;
 }
-function backup(Database $db):array {
+function backup(Database $db,bool $insideAction=false):array {
     $id=uid();$folder=$db->data.'/backups/'.$id;
     if(!mkdir($folder,0700)||!mkdir($folder.'/files',0700))throw new \RuntimeException('Could not create the backup folder.');
     $file=$folder.'/inhouse.sqlite';
-    $db->sql('VACUUM INTO ?',[$file]);
+    $source=$insideAction?new Database($db->data):$db;
+    $source->sql('VACUUM INTO ?',[$file]);
     $snapshot=new Database($db->data,false,$file);
     if($snapshot->value('PRAGMA quick_check')!=='ok'||!intact($snapshot))throw new \RuntimeException('Backup integrity check failed.');
     $counts=databaseCounts($snapshot);

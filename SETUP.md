@@ -1,15 +1,33 @@
-# Setup guide
+# Set up Inhouse
 
-Inhouse is being built in the open. The server has no verified release yet. Wait for a release before installing it with real records.
+This development version has no verified release. Use made-up information only. Hosting the static site on GitHub Pages gives you a browser demo. The instructions below are for a separate PHP host.
 
-## What to prepare
+## Before making changes
 
-Decide which tool to start with, how many places you run and who should approve changes. Describe the columns in your files. Keep actual customer files, passwords and keys out of chat.
+Ask the owner which tool to start with, who will use it, who will approve money, what should be backed up, the country, currency, time zone, public address and first workplace. Ask about file columns without asking to see customer data. Never ask for passwords, codes, keys or customer files in chat. The owner enters private values on the host.
 
-## Where it will live
+Show the owner the proposed folder, public address, tools, owner role, other roles, backup destination and what will change. Run `php server/inhouse plan --json` from the unpacked folder to inspect requirements without changing anything. Wait for the owner’s yes before installing. Keep a separate backup of existing work.
 
-The target is a PHP 8.1 or later host with SQLite, a private data directory and an HTTPS address. The project website on GitHub Pages cannot store your business records.
+## Install a private trial
 
-## First use
+Use PHP 8.1 or later on a 64-bit HTTPS host with PDO SQLite, Sodium and Fileinfo. Enable GD for photos and cURL for public sheets, gateways and connection checks. Use the release archive and verify the files against its SHA256SUMS. Point the document root at `server/public`. Keep `server/data` private and writable by the PHP account. On Apache, allow the supplied rewrite rules. If the host exposes the whole installation folder, use the top-level .htaccess as well and check that private files are blocked.
 
-The first install should use made-up data. Review the proposed steps with the person who owns the server and wait for their permission. Check the installation before anyone enters a real record.
+With a file manager, upload and unpack the archive. Open the address. Read the setup code inside `server/data/setup-code.txt` in the private file manager. Enter it on the setup page. Fill in the three sections and install. Installation locks after the first owner is created.
+
+With a terminal, the owner can use the following example with their own values in the private terminal.
+
+```sh
+php server/inhouse install --company="Sample Courier" --owner="Trial Owner" --phone="+254712555000" --country=Kenya --currency=KES --zone=Africa/Nairobi --place="Trial hub" --tools=parcels,access --url=https://courier.example/
+```
+
+Running install a second time leaves the existing company intact. Save the one-time starter password in a password manager. Use it at sign-in and choose a replacement. Configure the sender in the private `server/data/secrets.php` file, preserving the encryption keys. The initial `show` sender writes messages to `server/data/outgoing/setup-messages.txt` for setup. Choose `email` for people with verified email addresses or `http` with a public HTTPS gateway URL and token. Keep the sender credentials on the host. Run `php server/worker.php` once a minute through the host’s scheduler for queued messages, reminders, hourly sheets and callbacks.
+
+## Check, then decide
+
+Use System check or `php server/inhouse check --json`. Only that report decides whether installation succeeded. Set up a separate payment approver. Ask the owner to confirm their off-site backup. An assistant cannot complete these personal steps. Run through a made-up order, a delivery and a cash count. If a check fails, keep real records out, read the failed item, fix its cause and repeat the check. Record the failed item and a redacted error if help is needed.
+
+## Recover
+
+Use `php server/inhouse backup` to create a private snapshot with files and a signed manifest. Keep a separate recoverable copy of `secrets.php`. Keep both away from the public folder and store the keys separately from the backup.
+
+Use `php server/inhouse restore --from=/private/backup-folder --keys=/private/keys/secrets.php --to=/private/new-data`. Restore only from your own trusted backup and keys. Restore compares counts and file hashes, and turns off old links, sessions, keys and outgoing messages. Run `php server/inhouse check --data=/private/new-data --json` before switching folders. Have the owner approve the switch and issue fresh credentials. For one recent reversible change, use the Log or `php server/inhouse undo --entry=123 --why="Duplicate order"`.

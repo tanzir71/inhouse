@@ -131,7 +131,7 @@ function can(array $who,array $action,?array $row=null,?string $place=null,int $
     if(isset($who['key'])){
         if(!in_array($permission,$rules['shop_keys']['may_have'],true)||!in_array($permission,$who['key']['can'],true)||in_array($name,['parcels.make_links','parcels.mark_paid'],true))return $no;
     }
-    $conflict=['pay.approve_run'=>'made_by','pay.release_line'=>'held_by','pay.change_account'=>'entered_by','access.answer'=>'asked_by','checks.decide'=>'about_id'];
+    $conflict=['pay.approve_run'=>'made_by','pay.release_line'=>'held_by','pay.change_account'=>'typed_by','access.answer'=>'asked_by','checks.decide'=>'about_id'];
     if($row&&isset($conflict[$name])&&($row[$conflict[$name]]??null)===$who['id'])return $no;
     $place=$row['place_id']??$row['hub_id']??$place;
     $held=false;$scope=false;

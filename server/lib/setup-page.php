@@ -33,6 +33,7 @@ input:not([type=checkbox]){width:100%;box-sizing:border-box}button{background:#1
 <form method="post"><label>Setup code<input type="password" autocomplete="off" required name="code"></label>
 <h2>2. Name the business and owner</h2>
 <label>Company<input name="company" required></label><label>Owner<input name="owner" required></label>
+<label>Public address<input name="url" type="url" placeholder="https://courier.example/" required></label>
 <label>Owner phone with country code<input name="phone" type="tel" placeholder="+254…" required></label>
 <label>Country<input name="country" value="Kenya" required></label><label>Currency<input name="currency" value="KES" required></label>
 <label>Time zone<input name="zone" value="Africa/Nairobi" required></label><label>First workplace<input name="place" required></label>

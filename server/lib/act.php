@@ -20,6 +20,7 @@ final class Context {
         $this->guard();
         if($this->action['asks_a_person']&&!$approver&&empty($options['confirm']))$this->waiting??='Review and confirm this action.';
         if($name==='access.answer'&&isAssistant($who,$this->via))denied('A person must answer this request.');
+        if($name==='access.answer'&&empty($options['confirm']))bad('Confirm the decision before submitting it.');
     }
     public function may(string $name,?array $record=null):bool {
         $action=catalog()[$name]??null;

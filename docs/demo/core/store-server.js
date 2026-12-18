@@ -8,7 +8,7 @@ function number(data){
 function encodeSheet(rows){
   return rows.map(row=>row.map(cell=>'"'+String(cell??'').replaceAll('"','""')+'"').join(',')).join('\r\n')
 }
-const fileFields={file:'orders',file_id:'orders',orders_file:'statement',statement_file:'statement'}
+const fileFields={file:'orders',file_id:'orders',orders_file:'statement',statement_file:'statement',orders:'statement',statement:'statement'}
 export async function serverClient(config,contracts,tracking=false){
   const files=new Map()
   const anonymous=tracking||/^#\/(?:r|v|q|o|c)\//.test(location.hash)
@@ -62,7 +62,7 @@ export async function serverClient(config,contracts,tracking=false){
     if(input.hub==='kilimani'&&client.firms[0]?.default_place)input.hub=client.firms[0].default_place
     for(const [field,defaultPurpose] of Object.entries(fileFields)){
       const ref=input[field]
-      if(!ref||!files.has(ref))continue
+      if(!ref||typeof ref!=='string'||!files.has(ref))continue
       const purpose=name.startsWith('checks.')?'checks':name.startsWith('pay.')?'statement':defaultPurpose
       const contents=encodeSheet(files.get(ref))
       const cached=files.get(ref+':server')
