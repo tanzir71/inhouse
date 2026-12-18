@@ -5,6 +5,9 @@ import {demoTime} from './core/clock.js'
 import {signIn} from './tools/shared/sign-in.js'
 import {logPage} from './tools/shared/log.js'
 import {systemCheck} from './tools/shared/check.js'
+import {orders} from './tools/parcels/orders.js'
+import {orderPage} from './tools/parcels/edit.js'
+import {importPage} from './tools/parcels/import.js'
 
 const target=document.getElementById('app')
 const json=async url=>{
@@ -13,6 +16,8 @@ const json=async url=>{
   return response.json()
 }
 const views={
+  'parcels/orders':orders,'parcels/first-day':orders,'parcels/order':orderPage,'parcels/error-conflict':orderPage,
+  'parcels/import':importPage,
   'shared/sign-in':signIn,'shared/code':signIn,'shared/phone-sign-in':signIn,'shared/phone-code':signIn,
   'shared/log':logPage,'setup/system-check':systemCheck,
   'access/error-not-allowed':ctx=>denied({...ctx,tool:'pay'},'pay.list_runs','Hub managers don’t see what riders are paid.')
@@ -21,9 +26,11 @@ async function demoClient(config,contracts){
   const [{DemoStore},{createActions},{accessActions},data]=await Promise.all([
     import('./core/store-demo.js'),import('./core/act.js'),import('./tools/access/actions.js'),json('data/seed.json')])
   const store=new DemoStore(data)
-  const handlers={...accessActions}
+  const files=new Map([['sample',structuredClone(data.sample)]])
+  const {parcelActions}=await import('./tools/parcels/actions.js')
+  const handlers={...accessActions,...parcelActions(files)}
   const act=createActions({store,contracts,handlers})
-  return {act,store,handlers,...data}
+  return {act,store,handlers,files,...data}
 }
 function routeTool(route){
   if(route.tool==='shared')return route.key==='shared/log'?'parcels':'shared'
@@ -57,7 +64,7 @@ async function run(){
   async function refresh(){
     const generation=++revision
     for(const dialog of document.querySelectorAll('dialog[open]'))dialog.close()
-    const route=routing.resolve(location.hash||(!config.tools.includes('parcels')?'#/log':''))
+    const route=routing.resolve(location.hash)
     if(!route){
       render(html`<main class="empty-page"><h1>That page isn’t here</h1><a href="#/log">Go to the log</a></main>`,target)
       return
@@ -75,7 +82,7 @@ async function run(){
     const firm=app.firms.find(f=>f.id===user?.company)??app.firms[0]
     const ctx={config,demo,words,icons,route,firm,tool,contracts,action,user,actor,now:demo?demoTime:new Date().toISOString(),
       shopName:user?.merchant==='pwani'?'Pwani Spices':'Mwezi Cosmetics',
-      directory:app.directory,tools:config.tools,refresh,switchTool,authenticate:app.authenticate,
+      directory:app.directory,files:app.files,tools:config.tools,refresh,switchTool,authenticate:app.authenticate,
       roleName:id=>roles.roles.find(r=>r.id===id)?.name??id,
       act:(name,input={},opts={})=>app.act(name,input,actor,opts),
       as:person=>{
@@ -86,7 +93,7 @@ async function run(){
         else refresh()
         notify('Now viewing as '+person.name)
       },
-      reset:async()=>{await app.store.reset();sessionStorage.removeItem('inhouse-person');await refresh();notify('Started over with made-up data.')},
+      reset:async()=>{await app.store.reset();app.files.clear();app.files.set('sample',structuredClone(app.sample));sessionStorage.removeItem('inhouse-person');await refresh();notify('Started over with made-up data.')},
       signOut:async()=>{if(!demo)await app.signOut();else sessionStorage.removeItem('inhouse-person');go('/sign-in')}
     }
     const extra=route.key==='shared/tool-menu'

@@ -1,0 +1,99 @@
+import {html,nothing,notify,button,jump,line,badge} from '../../ui/view.js'
+import {shell,denied} from '../../ui/shell.js'
+import {dialog} from '../../ui/dialog.js'
+import {go} from '../../router.js'
+import {cents,money} from '../../core/money.js'
+import {timeAt} from '../../core/clock.js'
+import {areas,stages,statusOf} from './fields.js'
+
+const labels={recipient:'Recipient',address:'Address',phone:'Phone',area:'Area',note:'Note for the rider',their_number:'Their order number',cash:'Cash to collect',weight_g:'Weight, g',contents:'What’s inside'}
+export const printSelection=ids=>go('/parcels/labels?ids='+encodeURIComponent(ids.join(',')))
+function field(key,p){
+  return html`<label class="field"><span>${labels[key]}</span>${key==='area'?html`<select name="area" required>${Object.keys(areas).map(v=>html`<option ?selected=${p.area===v}>${v}</option>`)}</select>`:
+    html`<input name=${key} ?required=${!['note','contents'].includes(key)} type=${['cash','weight_g'].includes(key)?'number':key==='phone'?'tel':'text'}
+    min=${key==='cash'?0:1} step=${key==='cash'?'.01':'1'} .value=${String(p[key]??'')}>`}</label>`
+}
+export async function newOrder(ctx,merchant){
+  const shops=merchant?null:await ctx.act('parcels.list_merchants')
+  const result=await dialog({title:'New order',body:html`<p>${ctx.demo?'Use made-up customer details for this demo.':''}</p><div class="form-grid">
+    ${shops?.ok?html`<label class="field">Merchant<select name="merchant">${shops.result.map(m=>html`<option value=${m.id}>${m.name}</option>`)}</select></label>`:nothing}
+    ${Object.keys(labels).map(k=>field(k,{weight_g:1000,cash:0}))}</div>`,yes:'Add order',
+    submit:async data=>{
+      const row=Object.fromEntries(data)
+      row.cash=cents(row.cash);row.weight_g=Number(row.weight_g);row.merchant=merchant??row.merchant??'mwezi'
+      const reply=await ctx.act('parcels.add_order',{orders:[row]},{once:crypto.randomUUID()})
+      if(!reply.ok)return reply
+      if(reply.result.already_here.length)throw Error('This shop already has that order number.')
+      if(reply.result.fix.length)throw Error('Check the '+reply.result.fix[0].field+'.')
+      return reply.result.added[0].id
+    }})
+  if(result){notify('Added '+result);go((merchant?'/m':'/parcels')+'/orders/'+result)}
+}
+export function conflict(ctx,parcel,reply){
+  const {theirs,yours}=reply
+  const names=Object.keys(yours).filter(k=>yours[k]!==theirs[k])
+  return dialog({title:'Someone changed this parcel while you had it open',yes:'Save these lines',back:'Keep theirs',
+    body:html`<p>Nothing is lost. Choose which value to keep on each line.</p>
+    ${names.map(k=>html`<fieldset><legend>${labels[k]??k}</legend>
+      <label><input type="radio" name=${k} value="theirs" checked> Theirs · ${theirs[k]}</label>
+      <label><input type="radio" name=${k} value="mine"> Mine · ${yours[k]}</label></fieldset>`)}`,
+    submit:data=>ctx.act('parcels.change_order',{parcel,seen_version:theirs.version,changes:Object.fromEntries(names.map(k=>[k,data.get(k)==='mine'?yours[k]:theirs[k]]))})})
+}
+export async function changeStatus(ctx,rows){
+  const allowed=ctx.contracts.card.parcel_states[rows[0].status]?.filter(status=>['picked_up','at_hub','between_hubs','cancelled'].includes(status)&&rows.every(p=>ctx.contracts.card.parcel_states[p.status]?.includes(status)))
+  if(!allowed?.length){notify('Use the run or bag page to record the next step for these parcels.');return}
+  const done=await dialog({title:'Change status',body:html`<p>${rows.length} parcels selected</p><label class="field">Move to<select name="status">${allowed.map(v=>html`<option value=${v}>${stages[v]}</option>`)}</select></label>`,
+    yes:'Save status',submit:async data=>{
+      for(const row of rows){
+        const result=await ctx.act('parcels.change_order',{parcel:row.id,changes:{status:data.get('status')},seen_version:row.version})
+        if(!result.ok)return result
+      }
+      return true
+    }})
+  if(done)ctx.refresh()
+}
+async function returnParcel(ctx,p){
+  const ok=await dialog({title:'Return '+p.id+'?',body:html`<p>The return costs KES 140. The shop will see the reason.</p>
+    <label class="field">Why<textarea name="why" required></textarea></label>`,yes:'Return parcel',
+    submit:form=>ctx.act('parcels.return_parcel',{parcel:p.id,why:form.get('why')},{confirm:true})})
+  if(ok)ctx.refresh()
+}
+export async function orderPage(ctx){
+  const id=ctx.route.params.id
+  const reply=await ctx.act('parcels.track',{parcel:id,show:'history'})
+  if(!reply.ok)return denied(ctx,'parcels.track',reply.say)
+  const {parcel:p,history}=reply.result
+  const msg=await ctx.act('parcels.list_messages',{parcel:id})
+  const messages=msg.result?.messages??[]
+  const save=async event=>{
+    event.preventDefault()
+    const changes=Object.fromEntries(new FormData(event.target))
+    changes.weight_g=Number(changes.weight_g)
+    for(const k in changes)if(changes[k]===(p[k]??''))delete changes[k]
+    if(!Object.keys(changes).length){notify('Nothing changed.');return}
+    let out=await ctx.act('parcels.change_order',{parcel:id,changes,seen_version:p.version})
+    if(out.code==='conflict')out=await conflict(ctx,id,out)
+    if(out?.ok){notify('Parcel saved.');ctx.refresh()}
+    else if(out)notify(out.say)
+  }
+  if(ctx.route.key==='parcels/error-conflict')setTimeout(()=>conflict(ctx,id,{theirs:p,yours:{address:'House 14, Riara Rd',note:'Call from the gate'}}),0)
+  return shell(ctx,{title:p.id,hint:statusOf(p)+' · '+p.merchant_name+' · '+p.their_number,selected:'/parcels/orders',
+    actions:[jump('/parcels/orders','Orders','bt n'),button('Print label',()=>printSelection([id]),'','print'),
+      button('Change status',()=>changeStatus(ctx,[p])),button('Return it',()=>returnParcel(ctx,p),'bad'),html`<button form="order-edit" class="bt p">Save</button>`],
+    body:html`<div class="scroll order-detail">
+    <section><div class="bh"><b>Who has it</b><span class="sp"></span>${badge(statusOf(p),'mv')}</div>
+      <div class="pad"><h2>${p.held_by}</h2><p>${p.run?jump('/parcels/runs?run='+p.run,p.run):p.area}</p>
+      <div class="history">${history.map((entry,i)=>html`<div><b>${entry.holder}</b><small>${stages[entry.status]} · ${timeAt(entry.at)}</small>
+        <div class="pb"><i style=${'width:'+Math.min(100,Math.max(1,(Date.parse(history[i+1]?.at??ctx.now)-Date.parse(entry.at))/360000))+'%'}></i></div></div>`)}</div>
+      ${line('From',p.merchant_name)}${line('Shop number',p.their_number)}${line('Tries used',p.tries+' of 3')}</div>
+      <div class="bh"><b>Cash to collect</b><span class="sp"></span><b>KES ${money(p.cash)}</b></div>
+      <div class="pad">${line('To '+p.merchant_name,money(p.cash-p.price))}${line('Delivery, weight and cash fee',money(p.price,true))}${line('Return fee','KES 140')}</div></section>
+    <section><div class="bh"><b>To the customer</b></div>
+    <form id="order-edit" class="pad" @submit=${save}>${['recipient','phone','address','area','note','contents','weight_g'].map(k=>field(k,p))}</form>
+    ${p.items?html`<table><thead><tr><th>Item</th><th>Qty</th><th>Price</th></tr></thead><tbody>${p.items.map(row=>html`<tr>${row.map(v=>html`<td>${v}</td>`)}</tr>`)}</tbody></table>`:nothing}</section>
+    <section><div class="bh"><b>Messages to the customer</b></div>
+    <div class="pad">${messages.length?messages.map(m=>html`<p>${m.text} <small>${m.state}</small></p>`):'No messages yet.'}</div>
+    <div class="bh"><b>Log</b><span class="sp"></span>${jump('/log?q='+id,'Open the log')}</div>
+    <div class="pad history">${[...history].reverse().map(e=>html`<div>${e.event||stages[e.status]}<small>${e.holder} · ${timeAt(e.at)}</small></div>`)}</div>
+    </section></div>`})
+}

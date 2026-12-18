@@ -1,0 +1,870 @@
+{
+ "import": {
+  "bar": ["Bring in orders", "mwezi-18-dec.xlsx, 64 rows, from Mwezi Cosmetics", "Choose another file", "Remember these columns"],
+  "tables": [
+   {
+    "columns": ["Number", "Recipient", "Phone", "Area", "Inside", "Collect"],
+    "rows": [
+     ["MW-2231", "Joyce Nduku", "0712 555 180", "Kilimani", "Face cream x2", "2,450"],
+     ["MW-2232", "Hellen Atieno", "0733 555 411", "Westlands", "Shea butter", "1,240"],
+     ["MW-2233", "Peris Wangui", "0700 555 936", "Ruaka", "Hair oil x3", "3,120"]
+    ]
+   }
+  ],
+  "pairs": [
+   ["Cash to collect", "KES 148,900"],
+   ["Delivery charges", "KES 17,360"],
+   ["Pick up from", "Moi Avenue, today by 6:30 pm"]
+  ]
+ },
+ "orders": {
+  "bar": ["Orders", "Kilimani hub", "267 open, KES 684,300 to collect", "Paste orders", "Upload a file", "New order"],
+  "numbers": [
+   ["To pick up", "42", "6 late"],
+   ["Picked up", "31"],
+   ["At sorting", "58", "4 over a day"],
+   ["On the road", "27", "3 trucks"],
+   ["At last hub", "38", "KES 141,200"],
+   ["Out", "84", "9 runs"],
+   ["Couldn’t deliver", "16", "5 need a decision"],
+   ["Returning", "11", "KES 38,900"]
+  ],
+  "tables": [
+   {
+    "columns": [true, "Parcel", "Age", "From", "To", "Address", "Hubs", "Collect", "Charge", "Status", "Run and rider", ""],
+    "rows": [
+     [
+      false,
+      ["TC-60481", "MW-2214"],
+      "2 h",
+      ["Mwezi Cosmetics", "Moi Avenue"],
+      ["Wanjiru Kamau", "0712 555 014"],
+      ["Apt 4C, Argwings Kodhek Rd", "Kilimani, by the petrol station"],
+      ["Westlands", "Embakasi", "Kilimani"],
+      ["3,480", "COD"],
+      "280",
+      ["Second try", "Nobody home at 6:12 pm"],
+      ["R-118", "Brian Otieno"],
+      "(drawn)"
+     ],
+     [
+      true,
+      ["TC-60482", "SG-0911"],
+      "2 h",
+      ["Soko Gadgets", "Luthuli"],
+      ["Dennis Kiptoo", "0733 555 208"],
+      ["House 14, Muringa Rd", "Kilimani, green gate"],
+      ["Westlands", "Embakasi", "Kilimani"],
+      ["12,900", "COD"],
+      "320",
+      ["At last hub", "Arrived 2:04 pm"],
+      "Not assigned",
+      "(drawn)"
+     ],
+     [
+      true,
+      ["TC-60485", "MW-2216"],
+      "3 h",
+      ["Mwezi Cosmetics", "Moi Avenue"],
+      ["Grace Muthoni", "0722 555 640"],
+      ["Office 9, Ngong Rd", "Upper Hill, reception"],
+      ["Westlands", "Embakasi", "Kilimani"],
+      ["2,115", "COD"],
+      "280",
+      ["At last hub", "Arrived 1:40 pm"],
+      "Not assigned",
+      "(drawn)"
+     ],
+     [
+      true,
+      ["TC-60486", "AS-5530"],
+      "3 h",
+      ["Acacia Shoes", "Online only"],
+      ["Samuel Kariuki", "0701 555 377"],
+      ["Flat 2, Lenana Rd", "Kilimani, 2nd floor"],
+      ["Westlands", "Embakasi", "Kilimani"],
+      ["4,750", "COD"],
+      "280",
+      ["At last hub", "Arrived 1:40 pm"],
+      "Not assigned",
+      "(drawn)"
+     ],
+     [
+      true,
+      ["TC-60490", "PB-1188"],
+      "4 h",
+      ["Pamoja Books", "Tom Mboya St"],
+      ["Mercy Achieng", "0745 555 119"],
+      ["Strathmore gate B", "Madaraka, security desk"],
+      ["Westlands", "Embakasi", "Kilimani"],
+      ["0", "Prepaid"],
+      "250",
+      ["At last hub", "Arrived 12:52 pm"],
+      "Not assigned",
+      "(drawn)"
+     ],
+     [
+      false,
+      ["TC-60477", "SG-0902"],
+      "1 d",
+      ["Soko Gadgets", "Luthuli"],
+      ["Kevin Mwangi", "0718 555 903"],
+      ["House 88, Riara Rd", "Kilimani, opposite school"],
+      ["Westlands", "Embakasi", "Kilimani"],
+      ["8,200", "COD"],
+      "320",
+      ["On a run", "Stop 2 of 9"],
+      ["R-118", "Brian Otieno"],
+      "(drawn)"
+     ],
+     [
+      false,
+      ["TC-60470", "TB-0347"],
+      "1 d",
+      ["Tumaini Baby", "Westgate"],
+      ["Amina Hassan", "0790 555 482"],
+      ["Plot 21, Juja Rd", "Eastleigh, above pharmacy"],
+      ["Westlands", "Embakasi", "Kasarani"],
+      ["1,930", "COD"],
+      "280",
+      ["Out for delivery", "Stop 4 of 12"],
+      ["R-117", "Faith Njeri"],
+      "(drawn)"
+     ],
+     [
+      false,
+      ["TC-60468", "AS-5521"],
+      "1 d",
+      ["Acacia Shoes", "Online only"],
+      ["Peter Ochieng", "0711 555 056"],
+      ["Block D, Thika Rd", "Roysambu, shop 3"],
+      ["Westlands", "Embakasi", "Kasarani"],
+      ["5,400", "COD"],
+      "280",
+      ["Delivered", "4:48 pm, mobile money"],
+      ["R-117", "Faith Njeri"],
+      "(drawn)"
+     ],
+     [
+      false,
+      ["TC-60461", "MW-2198"],
+      "1 d",
+      ["Mwezi Cosmetics", "Moi Avenue"],
+      ["Lilian Chebet", "0728 555 731"],
+      ["House 5, Kiambu Rd", "Runda, gate 2"],
+      ["Westlands", "Embakasi", "Kasarani"],
+      ["2,640", "COD"],
+      "320",
+      ["Couldn’t deliver", "Wrong phone number"],
+      ["R-117", "Faith Njeri"],
+      "(drawn)"
+     ],
+     [
+      false,
+      ["TC-60455", "SG-0888"],
+      "2 d",
+      ["Soko Gadgets", "Luthuli"],
+      ["Joseph Barasa", "0704 555 265"],
+      ["Section 58", "Nakuru, stage"],
+      ["Westlands", "Embakasi", "Nakuru"],
+      ["15,750", "COD"],
+      "450",
+      ["On the road", "Left 11:20 am, 14 of 14 scanned"],
+      ["L-031", "Line haul"],
+      "(drawn)"
+     ],
+     [
+      false,
+      ["TC-60452", "PB-1171"],
+      "2 d",
+      ["Pamoja Books", "Tom Mboya St"],
+      ["Esther Nduta", "0735 555 884"],
+      ["Makongeni phase 9", "Thika, near market"],
+      ["Westlands", "Embakasi", "Thika"],
+      ["0", "Prepaid"],
+      "300",
+      ["On the road", "Left 10:05 am"],
+      ["L-029", "Line haul"],
+      "(drawn)"
+     ],
+     [
+      false,
+      ["TC-60449", "KH-7702"],
+      "2 d",
+      ["Kanga House", "Biashara St"],
+      ["Omar Said", "0756 555 340"],
+      ["Links Rd, shop 12", "Nyali, Mombasa"],
+      ["Westlands", "Embakasi", "Mombasa"],
+      ["6,300", "COD"],
+      "520",
+      ["Sorted", "Waits for tonight’s truck"],
+      ["L-033", "Line haul"],
+      "(drawn)"
+     ],
+     [
+      false,
+      ["TC-60447", "KH-7699"],
+      "3 d",
+      ["Kanga House", "Biashara St"],
+      ["Zainab Ali", "0740 555 918"],
+      ["Likoni, ferry side", "Mombasa"],
+      ["Westlands", "Embakasi", "Mombasa"],
+      ["3,980", "COD"],
+      "520",
+      ["Returning", "Refused, size too small"],
+      ["L-030", "Line haul"],
+      "(drawn)"
+     ],
+     [
+      false,
+      ["TC-60441", "TB-0339"],
+      "3 d",
+      ["Tumaini Baby", "Westgate"],
+      ["Ruth Wambui", "0715 555 427"],
+      ["Kahawa West, plot 7", "Kasarani, blue shop"],
+      ["Westlands", "Embakasi", "Kasarani"],
+      ["2,200", "COD"],
+      "280",
+      ["Third try failed", "Phone off, 3 of 3 tries"],
+      "Needs a decision",
+      "(drawn)"
+     ]
+    ],
+    "selected": 1
+   }
+  ]
+ },
+ "order": {
+  "bar": ["TC-60481", "Second try", "Made 16 Dec, 1:02 pm from Mwezi Cosmetics’ file", "Print label", "Change status", "Return it", "Save"],
+  "tables": [
+   {
+    "columns": ["Item", "Qty", "Price"],
+    "rows": [
+     ["Shea butter 250 ml", "2", "1,240"],
+     ["Lip balm, set of 4", "1", "760"],
+     ["Hair oil 100 ml", "1", "240"]
+    ]
+   }
+  ],
+  "pairs": [
+   ["To Mwezi Cosmetics", "3,153"],
+   ["Delivery, next day", "280"],
+   ["Weight and cash fee, less 10%", "47"]
+  ]
+ },
+ "runs": {
+  "bar": ["Runs", "Tonight, 18 Dec", "From", "Kilimani hub", "3 ready, 6 on the road", "Route areas", "Plan again", "Send 3 runs"],
+  "tables": [
+   {
+    "columns": ["Run", "Rider", "Stops", "Collect", "Load", "Back by"],
+    "rows": [
+     ["R-118", "Brian Otieno", "9", "41,660", "(drawn)", "8:40 pm"],
+     ["R-119", "Faith Njeri", "12", "36,120", "(drawn)", "9:05 pm"],
+     ["R-120", "Kevin Mwangi", "7", "22,900", "(drawn)", "8:20 pm"],
+     ["R-117", "Faith Njeri", "12", "28,410", "(drawn)", "8 of 12"],
+     ["R-116", "Amina Hassan", "10", "31,050", "(drawn)", "9 of 10"],
+     ["R-115", "Samuel Kariuki", "11", "19,700", "(drawn)", "5 of 11"],
+     ["R-114", "Grace Muthoni", "9", "24,880", "(drawn)", "Late, 3 of 9"],
+     ["R-113", "Dennis Kiptoo", "14", "47,300", "(drawn)", "11 of 14"],
+     ["R-112", "Joseph Barasa", "8", "12,640", "(drawn)", "Back, cash in"]
+    ],
+    "selected": 0
+   },
+   {
+    "columns": ["Parcel", "Area", "Why", "Collect"],
+    "rows": [
+     ["TC-60502", "Karen", "11 km past the last stop", "6,900"],
+     ["TC-60507", "Karen", "11 km past the last stop", "2,350"],
+     ["TC-60511", "Langata", "After 9 pm", "3,100"],
+     ["TC-60513", "Kilimani", "Too big for a bike", "18,500"],
+     ["TC-60516", "Upper Hill", "Office is closed", "0"],
+     ["TC-60519", "Kileleshwa", "No pin or landmark", "1,780"]
+    ]
+   },
+   {
+    "columns": ["Rider", "Vehicle", "Until", "First try"],
+    "rows": [
+     ["Peter Ochieng", "Motorbike", "9 pm", "87%"],
+     ["Esther Nduta", "Bicycle", "7 pm", "90%"],
+     ["Omar Said", "Van, 48 parcels", "10 pm", "83%"],
+     ["Ruth Wambui", "Motorbike", "On call", "79%"]
+    ]
+   },
+   {
+    "columns": ["", "Stop", "By", "Collect"],
+    "rows": [
+     ["1", "Argwings Kodhek", "5:20", "3,480"],
+     ["2", "Riara Rd", "5:34", "8,200"],
+     ["3", "Muringa Rd", "5:47", "12,900"],
+     ["4", "Lenana Rd", "6:02", "4,750"],
+     ["5", "Ngong Rd", "6:20", "2,115"],
+     ["6", "Madaraka", "6:41", "0"],
+     ["7", "Hurlingham", "6:58", "4,215"],
+     ["8", "Yaya", "7:15", "3,700"],
+     ["9", "Woodley", "7:38", "2,300"]
+    ]
+   }
+  ],
+  "pairs": [
+   ["Delivered first time", "91%", ", hub is 84%"],
+   ["Vehicle", "Motorbike, 20 parcels"],
+   ["Work", "Full time, until 9 pm"],
+   ["Holding now", "KES 0 of 60,000"]
+  ]
+ },
+ "runs-assistant": {
+  "bar": ["Runs", "Tonight, 18 Dec", "From", "Kilimani hub", "3 planned, not sent", "Assistant is on this page", "Take over"],
+  "tables": [
+   {
+    "columns": ["Parcel", "Area", "From", "To"],
+    "rows": [
+     ["TC-60477", "Riara Rd", "R-118", "R-120"],
+     ["TC-60494", "Ngong Rd", "R-119", "R-120"],
+     ["TC-60495", "Woodley", "R-119", "R-120"],
+     ["TC-60498", "Yaya", "R-119", "R-120"]
+    ]
+   }
+  ]
+ },
+ "hubs": {
+  "bar": ["Hubs", "5 hubs, 2 partner counters", "Now, 5:42 pm", "Receive a bag", "Cities, zones and areas", "Add a hub"],
+  "tables": [
+   {
+    "columns": ["Hub", "Here", "Over a day", "First try", "Riders", "Cash held, KES", "Parcels in, last 14 days", "Manager"],
+    "rows": [
+     ["Westlands", "96", "2", "", "4 of 5", "84,200", "(drawn)", "Lilian Chebet"],
+     ["Embakasi", "214", "4", "", "4 trucks", "0", "(drawn)", "Dennis Kiptoo"],
+     ["Kilimani", "38", "1", "84%", "9 of 9", "312,400", "(drawn)", "Farah Alam"],
+     ["Kasarani", "57", "9", "71%", "7 of 9", "188,650", "(drawn)", "Mercy Achieng"],
+     ["Nakuru", "22", "0", "88%", "4 of 4", "61,900", "(drawn)", "Joseph Barasa"],
+     ["Mombasa", "9", "0", "90%", "Partner", "24,100", "(drawn)", "Coast Parcel Point"],
+     ["Kisumu", "0", "0", "86%", "Partner", "11,300", "(drawn)", "Lakeside Counter"]
+    ],
+    "selected": 2
+   },
+   {
+    "columns": ["Time", "Parcel", "What happened"],
+    "rows": [
+     ["5:41 pm", "TC-60490", "Put on run R-120"],
+     ["5:38 pm", "TC-60441", "Third try failed, phone off"],
+     ["5:36 pm", "TC-60468", "Delivered, paid by mobile money"],
+     ["5:30 pm", "R-112", "Back, cash 12,640 counted"],
+     ["5:22 pm", "TC-60481", "On its way, message sent"],
+     ["5:15 pm", "TC-60433", "Missing from bag B-212"],
+     ["5:02 pm", "B-211", "Received, 15 of 15"],
+     ["4:48 pm", "TC-60461", "Wrong number, merchant asked"],
+     ["4:02 pm", "TC-60502", "Moved to Saturday morning"]
+    ]
+   }
+  ]
+ },
+ "bag": {
+  "bar": ["Bag B-216", "From Embakasi, sealed by Dennis Kiptoo at 4:55 pm", "Seal is broken", "Finish later", "Close the bag"],
+  "tables": [
+   {
+    "columns": ["Time", "Parcel", "From", "Area", "Said, kg", "Weighs", "Put it on", "What we saw"],
+    "rows": [
+     ["5:41 pm", "TC-60520", "Nyota Kids", "Kilimani", "1.0", "1.4", "KIL 3", "Heavier, label changed"],
+     ["5:41 pm", "TC-60517", "Mwezi Cosmetics", "Upper Hill", "0.5", "0.5", "KIL 5", "Fine"],
+     ["5:41 pm", "TC-60514", "Jirani Pharmacy", "Kilimani", "0.3", "0.3", "KIL 3", "Fine"],
+     ["5:40 pm", "TC-60511", "Soko Gadgets", "Langata", "2.0", "2.1", "KIL 6", "Fine"],
+     ["5:40 pm", "TC-60508", "Acacia Shoes", "Madaraka", "1.2", "1.2", "KIL 5", "Fine"],
+     ["5:40 pm", "TC-60399", "Zawadi Gifts", "Kasarani", "0.8", "0.8", "Return bag", "Not on this list"],
+     ["5:40 pm", "TC-60505", "Pamoja Books", "Kilimani", "3.0", "3.0", "KIL 1", "Corner is wet, photo"],
+     ["5:39 pm", "TC-60502", "Tumaini Baby", "Karen", "1.6", "1.6", "KAR 1", "Fine"],
+     ["5:39 pm", "TC-60499", "Rafiki Phones", "Kilimani", "0.4", "0.4", "KIL 3", "Fine"],
+     ["5:39 pm", "TC-60496", "Uzuri Home", "Ngong Rd", "4.2", "4.2", "KIL 4", "Fine"],
+     ["5:39 pm", "TC-60493", "Mwezi Cosmetics", "Upper Hill", "0.7", "0.7", "KIL 5", "Fine"],
+     ["5:38 pm", "TC-60490", "Pamoja Books", "Madaraka", "0.9", "0.9", "KIL 5", "Fine"],
+     ["5:38 pm", "TC-60487", "Simba Sports", "Kileleshwa", "2.4", "2.4", "KIL 2", "Fine"],
+     ["5:38 pm", "TC-60484", "Acacia Shoes", "Kilimani", "1.1", "1.1", "KIL 3", "Fine"]
+    ],
+    "selected": 0
+   }
+  ],
+  "pairs": [
+   ["To", "Sarah Wanja, Kilimani"],
+   ["Asked for", "Saturday morning"],
+   ["Take in cash", "KES 1,860"],
+   ["Goes out on", "R-121, tomorrow 9 am"]
+  ]
+ },
+ "riders": {
+  "bar": ["Riders", "31 riders, 27 working today", "Shifts", "Cash limits", "Invite a rider"],
+  "tables": [
+   {
+    "columns": ["Rider", "Hub", "Vehicle", "Doing now", "Cash on hand, of limit", "First try", "Parcels, 14 days", "State"],
+    "rows": [
+     ["Brian Otieno", "Kilimani", "Motorbike", "R-118, ready", "0", "91%", "(drawn)", "Ready"],
+     ["Faith Njeri", "Kasarani", "Motorbike", "R-117, 8 of 12", "18,930", "91%", "(drawn)", "Out"],
+     ["Amina Hassan", "Kasarani", "Motorbike", "R-116, 9 of 10", "28,150", "86%", "(drawn)", "Owes 6,120"],
+     ["Samuel Kariuki", "Westlands", "Motorbike", "R-115, 5 of 11", "9,200", "90%", "(drawn)", "Out"],
+     ["Grace Muthoni", "Kilimani", "Motorbike", "R-114, 3 of 9", "8,310", "74%", "(drawn)", "Late"],
+     ["Dennis Kiptoo", "Embakasi", "Van", "R-113, 11 of 14", "36,800", "97%", "(drawn)", "Out"],
+     ["Joseph Barasa", "Nakuru", "Motorbike", "R-112, back", "0", "93%", "(drawn)", "Back"],
+     ["Peter Ochieng", "Westlands", "Motorbike", "Pickups, 3 shops", "0", "92%", "(drawn)", "Out"],
+     ["Esther Nduta", "Kilimani", "Bicycle", "Pickups, 2 shops", "0", "90%", "(drawn)", "Out"],
+     ["Omar Said", "Mombasa", "Van", "Pickups, 4 shops", "0", "88%", "(drawn)", "Out"],
+     ["Ruth Wambui", "Kasarani", "Motorbike", "On call", "0", "85%", "(drawn)", "Free"],
+     ["Lilian Chebet", "Westlands", "Motorbike", "R-110, back", "0", "94%", "(drawn)", "Back"],
+     ["Kevin Mwangi", "Kilimani", "Motorbike", "R-120, ready", "0", "89%", "(drawn)", "Ready"],
+     ["Alice Wairimu", "Kilimani", "Motorbike", "Back, cash in", "0", "87%", "(drawn)", "Back"],
+     ["John Maina", "Westlands", "Motorbike", "R-107, back", "0", "95%", "(drawn)", "Back"],
+     ["Beatrice Akinyi", "Kasarani", "Bicycle", "Off today", "0", "86%", "(drawn)", "Off"],
+     ["Hassan Juma", "Mombasa", "Motorbike", "Off today", "0", "92%", "(drawn)", "Off"],
+     ["David Kimani", "Nakuru", "Motorbike", "R-106, back", "0", "89%", "(drawn)", "Back"],
+     ["Isaac Rono", "Nakuru", "Motorbike", "R-105, back", "0", "90%", "(drawn)", "Back"],
+     ["Collins Wekesa", "Embakasi", "Van", "Night truck, 9 pm", "0", "94%", "(drawn)", "Later"]
+    ],
+    "selected": 4
+   }
+  ],
+  "pairs": [
+   ["Phone", "0711 555 902"],
+   ["Cash limit", "KES 60,000"],
+   ["Parcels at once", "20"],
+   ["Days", "Mon to Sat, 9 to 9"],
+   ["Signs in with", "Phone and a code"]
+  ]
+ },
+ "pickups": {
+  "bar": ["Pickups", "Friday, 18 Dec, 5:42 pm", "Pickup hours", "Print seals", "Add a pickup"],
+  "numbers": [
+   ["To pick up", "42", "11 shops"],
+   ["Late", "6", "Soko Gadgets"],
+   ["Picked up today", "31", "8 shops"],
+   ["Counted short", "2", "Kanga House, 14 Dec"],
+   ["Not packed", "1", "shop, asked for 7 pm"],
+   ["Riders out", "3", "27 free places"]
+  ],
+  "tables": [
+   {
+    "columns": ["Shop", "Parcels", "(drawn)", "Rider", "State"],
+    "rows": [
+     [
+      ["Soko Gadgets", "Luthuli Ave, shop 14"],
+      "6",
+      "(drawn)",
+      "Nobody yet",
+      "42 min late"
+     ],
+     [
+      ["Mwezi Cosmetics", "Moi Avenue, 2nd floor"],
+      "9",
+      "(drawn)",
+      "Peter Ochieng",
+      "On the way"
+     ],
+     [
+      ["Acacia Shoes", "Kilimani, house 12"],
+      "5",
+      "(drawn)",
+      "Peter Ochieng",
+      "Next"
+     ],
+     [
+      ["Pamoja Books", "Tom Mboya St"],
+      "4",
+      "(drawn)",
+      "Omar Said",
+      "On the way"
+     ],
+     [
+      ["Jirani Pharmacy", "Westlands, Mpaka Rd"],
+      "4",
+      "(drawn)",
+      "Omar Said",
+      "Planned"
+     ],
+     [
+      ["Kanga House", "River Road, godown 3"],
+      "3",
+      "(drawn)",
+      "Esther Nduta",
+      "Waiting for the seal"
+     ],
+     [
+      ["Rafiki Phones", "Luthuli Ave, shop 31"],
+      "3",
+      "(drawn)",
+      "Esther Nduta",
+      "Planned"
+     ],
+     [
+      ["Nyota Kids", "Westgate, 1st floor"],
+      "3",
+      "(drawn)",
+      "Omar Said",
+      "Planned"
+     ],
+     [
+      ["Tumaini Baby", "Westgate, kiosk 8"],
+      "2",
+      "(drawn)",
+      "Omar Said",
+      "Planned"
+     ],
+     [
+      ["Zawadi Gifts", "Sarit Centre"],
+      "2",
+      "(drawn)",
+      "Peter Ochieng",
+      "Planned"
+     ],
+     [
+      ["Mlima Outdoor", "Ngong Road, gate B"],
+      "1",
+      "(drawn)",
+      "Not assigned",
+      "Not packed yet"
+     ]
+    ],
+    "selected": 0
+   },
+   {
+    "columns": ["Shop", "Parcels", "When", "Rider", "Took", "State"],
+    "rows": [
+     ["Uzuri Home", "9", "3:12 pm", "Peter Ochieng", "4 min", "9 of 9, sealed"],
+     ["Mwezi Cosmetics", "6", "1:02 pm", "Peter Ochieng", "6 min", "6 of 6, sealed"],
+     ["Simba Sports", "5", "12:20 pm", "Omar Said", "3 min", "5 of 5, sealed"],
+     ["Bidii Tools", "4", "11:45 am", "Omar Said", "11 min", "Waited for packing"],
+     ["Karibu Crafts", "3", "10:58 am", "Esther Nduta", "2 min", "3 of 3, sealed"]
+    ]
+   }
+  ],
+  "pairs": [
+   ["TC-60530 to 60535", "6 parcels"],
+   ["Cash on delivery", "KES 58,200"],
+   ["Largest", "3.1 kg, fits a bike"],
+   ["Last pickup", "17 Dec, 11 of 11"]
+  ]
+ },
+ "merchants": {
+  "bar": ["Merchants", "84 active, 3 waiting to start", "Rate plans", "Their page", "Add a merchant"],
+  "tables": [
+   {
+    "columns": ["Merchant", "Owner", "This week", "8 weeks", "Sent back", "First try", "Paid", "Sends by", "State"],
+    "rows": [
+     ["Mwezi Cosmetics", "Joyce Gathoni", "412", "(drawn)", "3%", "94%", "Weekly", "Shop link", "Active"],
+     ["Pamoja Books", "Rose Atieno", "544", "(drawn)", "1%", "96%", "Monthly", "File", "Active"],
+     ["Acacia Shoes", "Ali Hussein", "231", "(drawn)", "12%", "88%", "Weekly", "Shop link", "Sending less"],
+     ["Jirani Pharmacy", "Paul Mutua", "203", "(drawn)", "2%", "95%", "Weekly", "Form", "Active"],
+     ["Soko Gadgets", "Jane Wairimu", "186", "(drawn)", "6%", "90%", "Twice a week", "Shop link", "Active"],
+     ["Tumaini Baby", "Lucy Chege", "158", "(drawn)", "5%", "91%", "Weekly", "WhatsApp", "Pay on hold"],
+     ["Nyota Kids", "Faith Wambui", "142", "(drawn)", "4%", "92%", "Weekly", "Form", "Active"],
+     ["Zawadi Gifts", "Joy Nyambura", "121", "(drawn)", "3%", "93%", "Weekly", "Shop link", "Growing"],
+     ["Uzuri Home", "Nadia Yusuf", "109", "(drawn)", "7%", "87%", "Weekly", "File", "Active"],
+     ["Kanga House", "Said Bakari", "97", "(drawn)", "8%", "85%", "Weekly", "File", "Paid late"],
+     ["Lulu Traders", "Musa Abdi", "66", "(drawn)", "62%", "51%", "Weekly", "Form", "Being checked"],
+     ["Pwani Spices", "Halima Omar", "0", "(drawn)", "", "", "Not set", "Form", "Signed up today"],
+     ["Simba Sports", "Victor Odhiambo", "81", "(drawn)", "4%", "91%", "Every 2 weeks", "File", "Active"],
+     ["Bidii Tools", "Tom Were", "73", "(drawn)", "2%", "93%", "Weekly", "Form", "Active"],
+     ["Mlima Outdoor", "Eric Kimutai", "64", "(drawn)", "5%", "89%", "Every 2 weeks", "Form", "Active"],
+     ["Karibu Crafts", "Leah Nekesa", "52", "(drawn)", "1%", "96%", "Weekly", "WhatsApp", "Growing"],
+     ["Rafiki Phones", "Sam Oduya", "88", "(drawn)", "3%", "90%", "Twice a week", "Shop link", "Active"],
+     ["Delta Pack", "Issa Noor", "31", "(drawn)", "9%", "84%", "Weekly", "Form", "Being checked"],
+     ["Mama Njeri Foods", "Grace Njeri", "28", "(drawn)", "0%", "97%", "Weekly", "WhatsApp", "Active"],
+     ["Savanna Optics", "Peter Kuria", "24", "(drawn)", "4%", "94%", "Weekly", "Shop link", "Active"]
+    ],
+    "selected": 2
+   }
+  ],
+  "pairs": [
+   ["Rate plan", "Small shop, 10% off"],
+   ["Owed on Sunday", "KES 897,492"],
+   ["Looked after by", "Dennis Kariuki"],
+   ["Picked up", "Kilimani, 4 to 7 pm"],
+   ["Can see", "Own parcels and money"]
+  ]
+ },
+ "cash": {
+  "bar": ["Cash", "KES 1,200,000 not in the bank yet", "Bank slips", "Limits", "Count a run"],
+  "tables": [
+   {
+    "columns": ["Run", "Rider", "Hub", "When", "Should be", "Counted", "Gap", "Counted by", "State"],
+    "rows": [
+     ["R-112", "Joseph Barasa", "Kilimani", "5:30 pm", "12,640", "12,640", "0", "Mercy Achieng", "Counted"],
+     ["R-110", "Lilian Chebet", "Westlands", "4:52 pm", "36,480", "36,480", "0", "Janet Moraa", "Counted"],
+     ["R-109", "Peter Ochieng", "Westlands", "3:40 pm", "31,200", "30,260", "−940", "Janet Moraa", "He signed for it"],
+     ["R-108", "Samuel Kariuki", "Westlands", "2:15 pm", "44,900", "42,590", "−2,310", "Janet Moraa", "Says he paid fuel"],
+     ["R-107", "John Maina", "Westlands", "2:02 pm", "27,350", "27,000", "−350", "Janet Moraa", "He signed for it"],
+     ["R-106", "David Kimani", "Nakuru", "1:48 pm", "15,900", "15,900", "0", "Joseph Barasa", "Counted"],
+     ["R-105", "Isaac Rono", "Nakuru", "1:20 pm", "18,420", "18,000", "−420", "Joseph Barasa", "He signed for it"],
+     ["R-104", "Ruth Wambui", "Kasarani", "12:35 pm", "22,780", "22,000", "−780", "Mercy Achieng", "She signed for it"],
+     ["R-098", "Amina Hassan", "Kasarani", "16 Dec", "6,120", "None", "−6,120", "", "Not handed in"]
+    ],
+    "selected": 3
+   },
+   {
+    "columns": ["Run", "Rider", "Hub", "Back by", "Has now", "Of the limit", "Cash, parcels left"],
+    "rows": [
+     ["R-113", "Dennis Kiptoo", "Embakasi", "6:40 pm", "36,800", "(drawn)", "10,500 in 3"],
+     ["R-116", "Amina Hassan", "Kasarani", "6:10 pm", "28,150", "(drawn)", "2,900 in 1"],
+     ["R-117", "Faith Njeri", "Kasarani", "7:00 pm", "18,930", "(drawn)", "9,480 in 4"],
+     ["R-115", "Samuel Kariuki", "Westlands", "7:30 pm", "9,200", "(drawn)", "10,500 in 6"],
+     ["R-114", "Grace Muthoni", "Kilimani", "Late, was 5:30", "8,310", "(drawn)", "16,570 in 6"]
+    ]
+   }
+  ]
+ },
+ "cash-count": {
+  "bar": ["Count R-118", "Brian Otieno, back at 8:38 pm, two minutes early", "Print a slip", "Ask someone else to count"],
+  "tables": [
+   {
+    "columns": ["", "Stop", "Customer", "Collect", "Paid by", "Checked"],
+    "rows": [
+     ["1", "Argwings Kodhek", "Wanjiru Kamau", "3,480", "Cash", "In this count"],
+     ["2", "Riara Rd", "Kevin Mwangi", "8,200", "Cash", "In this count"],
+     ["3", "Muringa Rd", "Dennis Kiptoo", "12,900", "Came back", "Parcel on shelf K-3"],
+     ["4", "Lenana Rd", "Samuel Kariuki", "4,750", "Cash", "In this count"],
+     ["5", "Ngong Rd", "Grace Muthoni", "2,115", "Mobile", "In the account"],
+     ["6", "Madaraka", "Mercy Achieng", "0", "Prepaid", "Nothing to take"],
+     ["7", "Hurlingham", "Ann Njoki", "4,215", "Cash", "In this count"],
+     ["8", "Yaya", "Paul Maina", "3,700", "Mobile", "In the account"],
+     ["9", "Woodley", "Rose Auma", "2,300", "Cash", "In this count"]
+    ]
+   }
+  ],
+  "pairs": [
+   ["Safe holds", "312,400 of 300,000"],
+   ["With this", "335,345"],
+   ["Limit", "Over. Van is booked"]
+  ]
+ },
+ "labels": {
+  "bar": ["Labels and scans", "Kilimani, 2 printers, 6 scanners", "Find a parcel by scan", "Test print", "Save this label"],
+  "tables": [
+   {
+    "columns": ["", "Parcel", "To", "Area", "Shelf", "Why", "Printer", "Asked by"],
+    "rows": [
+     [true, "TC-60530", "6 parcels", "Soko Gadgets", "", "New pickup", "Pickup printer", "Peter Ochieng"],
+     [true, "TC-60481", "Wanjiru Kamau", "Kilimani", "KIL 3", "Second label, weight changed", "Kilimani 1", "Farah Alam"],
+     [true, "TC-60507", "Moses Kibet", "Karen", "KAR 1", "Area changed from Langata", "Kilimani 1", "Dennis Kiptoo"],
+     [true, "TC-60511", "Ivy Atieno", "Langata", "KIL 6", "Torn", "Kilimani 1", "Mercy Achieng"],
+     [true, "TC-60519", "James Mbugua", "Kileleshwa", "KIL 2", "No pin on the first one", "Kilimani 2", "Mercy Achieng"],
+     [true, "TC-60541", "Sarah Wanja", "Kilimani", "KIL 3", "New order", "Kilimani 2", "Shop website"],
+     [true, "TC-60542", "John Kiptum", "Upper Hill", "KIL 5", "New order", "Kilimani 2", "Shop website"],
+     [true, "TC-60543", "Agnes Muli", "Kilimani", "KIL 3", "New order", "Kilimani 2", "Shop website"],
+     [true, "TC-60544", "Tom Kariithi", "Madaraka", "KIL 5", "New order", "Kilimani 2", "Form"],
+     [true, "TC-60545", "Lucy Wangari", "Kileleshwa", "KIL 2", "New order", "Kilimani 2", "Form"],
+     [true, "TC-60546", "Ben Otiende", "Ngong Rd", "KIL 4", "New order", "Kilimani 2", "Form"],
+     [true, "TC-60547", "Asha Ali", "Kilimani", "KIL 3", "New order", "Kilimani 2", "Form"]
+    ]
+   }
+  ]
+ },
+ "messages": {
+  "bar": ["Tracking messages", "What customers hear from you, last 30 days", "Languages, 3", "Send a test to me", "Save"]
+ },
+ "first-day": {
+  "bar": ["Orders", "Tandem Couriers, first day"],
+  "tables": [
+   {
+    "columns": ["Parcel", "From", "To", "Address", "Hubs", "Collect", "Status"],
+    "rows": [
+     ["(drawn)", "(drawn)", "(drawn)", "(drawn)", "(drawn)", "(drawn)", "(drawn)"],
+     ["(drawn)", "(drawn)", "(drawn)", "(drawn)", "(drawn)", "(drawn)", "(drawn)"],
+     ["(drawn)", "(drawn)", "(drawn)", "(drawn)", "(drawn)", "(drawn)", "(drawn)"],
+     ["(drawn)", "(drawn)", "(drawn)", "(drawn)", "(drawn)", "(drawn)", "(drawn)"],
+     ["(drawn)", "(drawn)", "(drawn)", "(drawn)", "(drawn)", "(drawn)", "(drawn)"],
+     ["(drawn)", "(drawn)", "(drawn)", "(drawn)", "(drawn)", "(drawn)", "(drawn)"],
+     ["(drawn)", "(drawn)", "(drawn)", "(drawn)", "(drawn)", "(drawn)", "(drawn)"],
+     ["(drawn)", "(drawn)", "(drawn)", "(drawn)", "(drawn)", "(drawn)", "(drawn)"],
+     ["(drawn)", "(drawn)", "(drawn)", "(drawn)", "(drawn)", "(drawn)", "(drawn)"],
+     ["(drawn)", "(drawn)", "(drawn)", "(drawn)", "(drawn)", "(drawn)", "(drawn)"],
+     ["(drawn)", "(drawn)", "(drawn)", "(drawn)", "(drawn)", "(drawn)", "(drawn)"],
+     ["(drawn)", "(drawn)", "(drawn)", "(drawn)", "(drawn)", "(drawn)", "(drawn)"],
+     ["(drawn)", "(drawn)", "(drawn)", "(drawn)", "(drawn)", "(drawn)", "(drawn)"]
+    ]
+   }
+  ]
+ },
+ "error-conflict": {
+  "bar": ["TC-60481", "Second try", "Made 16 Dec, 1:02 pm from Mwezi Cosmetics’ file", "Print label", "Change status", "Return it", "Save"],
+  "tables": [
+   {
+    "columns": ["Item", "Qty", "Price"],
+    "rows": [
+     ["Shea butter 250 ml", "2", "1,240"],
+     ["Lip balm, set of 4", "1", "760"],
+     ["Hair oil 100 ml", "1", "240"]
+    ]
+   }
+  ],
+  "pairs": [
+   ["To Mwezi Cosmetics", "3,153"],
+   ["Delivery, next day", "280"],
+   ["Weight and cash fee, less 10%", "47"]
+  ]
+ },
+ "confirm-send-runs": {
+  "bar": ["Runs", "Tonight, 18 Dec", "From", "Kilimani hub", "3 ready, 6 on the road", "Route areas", "Plan again", "Send 3 runs"],
+  "tables": [
+   {
+    "columns": ["Run", "Rider", "Stops", "Collect", "Load", "Back by"],
+    "rows": [
+     ["R-118", "Brian Otieno", "9", "41,660", "(drawn)", "8:40 pm"],
+     ["R-119", "Faith Njeri", "12", "36,120", "(drawn)", "9:05 pm"],
+     ["R-120", "Kevin Mwangi", "7", "22,900", "(drawn)", "8:20 pm"],
+     ["R-117", "Faith Njeri", "12", "28,410", "(drawn)", "8 of 12"],
+     ["R-116", "Amina Hassan", "10", "31,050", "(drawn)", "9 of 10"],
+     ["R-115", "Samuel Kariuki", "11", "19,700", "(drawn)", "5 of 11"],
+     ["R-114", "Grace Muthoni", "9", "24,880", "(drawn)", "Late, 3 of 9"],
+     ["R-113", "Dennis Kiptoo", "14", "47,300", "(drawn)", "11 of 14"],
+     ["R-112", "Joseph Barasa", "8", "12,640", "(drawn)", "Back, cash in"]
+    ],
+    "selected": 0
+   },
+   {
+    "columns": ["Parcel", "Area", "Why", "Collect"],
+    "rows": [
+     ["TC-60502", "Karen", "11 km past the last stop", "6,900"],
+     ["TC-60507", "Karen", "11 km past the last stop", "2,350"],
+     ["TC-60511", "Langata", "After 9 pm", "3,100"],
+     ["TC-60513", "Kilimani", "Too big for a bike", "18,500"],
+     ["TC-60516", "Upper Hill", "Office is closed", "0"],
+     ["TC-60519", "Kileleshwa", "No pin or landmark", "1,780"]
+    ]
+   },
+   {
+    "columns": ["Rider", "Vehicle", "Until", "First try"],
+    "rows": [
+     ["Peter Ochieng", "Motorbike", "9 pm", "87%"],
+     ["Esther Nduta", "Bicycle", "7 pm", "90%"],
+     ["Omar Said", "Van, 48 parcels", "10 pm", "83%"],
+     ["Ruth Wambui", "Motorbike", "On call", "79%"]
+    ]
+   },
+   {
+    "columns": ["", "Stop", "By", "Collect"],
+    "rows": [
+     ["1", "Argwings Kodhek", "5:20", "3,480"],
+     ["2", "Riara Rd", "5:34", "8,200"],
+     ["3", "Muringa Rd", "5:47", "12,900"],
+     ["4", "Lenana Rd", "6:02", "4,750"],
+     ["5", "Ngong Rd", "6:20", "2,115"],
+     ["6", "Madaraka", "6:41", "0"],
+     ["7", "Hurlingham", "6:58", "4,215"],
+     ["8", "Yaya", "7:15", "3,700"],
+     ["9", "Woodley", "7:38", "2,300"]
+    ]
+   }
+  ],
+  "pairs": [
+   ["Delivered first time", "91%", ", hub is 84%"],
+   ["Vehicle", "Motorbike, 20 parcels"],
+   ["Work", "Full time, until 9 pm"],
+   ["Holding now", "KES 0 of 60,000"]
+  ]
+ },
+ "merchant-pages": {
+  "bar": ["Merchant pages", "What merchants see when they sign in", "See one as they do", "Invite 14 more", "Save"],
+  "tables": [
+   {
+    "columns": ["Merchant", "People", "Parcels this week", "Added by themselves", "Last here", "State", ""],
+    "rows": [
+     [
+      ["Pamoja Books", "tandem.example/pamoja"],
+      "3",
+      "544",
+      "91%",
+      "Today, 5:20 pm",
+      "Every week",
+      "See their page"
+     ],
+     [
+      ["Mwezi Cosmetics", "tandem.example/mwezi"],
+      "4",
+      "412",
+      "96%",
+      "Today, 5:42 pm",
+      "Every week",
+      "See their page"
+     ],
+     [
+      ["Acacia Shoes", "tandem.example/acacia"],
+      "2",
+      "231",
+      "88%",
+      "Today, 4:10 pm",
+      "Every week",
+      "See their page"
+     ],
+     [
+      ["Jirani Pharmacy", "tandem.example/jirani"],
+      "2",
+      "203",
+      "100%",
+      "Today, 3:55 pm",
+      "Every week",
+      "See their page"
+     ],
+     [
+      ["Soko Gadgets", "tandem.example/soko"],
+      "1",
+      "186",
+      "94%",
+      "Today, 2:31 pm",
+      "Every week",
+      "See their page"
+     ],
+     [
+      ["Tumaini Baby", "tandem.example/tumaini"],
+      "1",
+      "158",
+      "12%",
+      "9 Dec",
+      "Sends by WhatsApp",
+      "See their page"
+     ],
+     [
+      ["Nyota Kids", "tandem.example/nyota"],
+      "2",
+      "142",
+      "97%",
+      "Today, 1:06 pm",
+      "Every week",
+      "See their page"
+     ],
+     [
+      ["Zawadi Gifts", "tandem.example/zawadi"],
+      "1",
+      "121",
+      "90%",
+      "Yesterday",
+      "Every week",
+      "See their page"
+     ],
+     [
+      ["Uzuri Home", "tandem.example/uzuri"],
+      "1",
+      "109",
+      "0%",
+      "Never",
+      "Invite not opened",
+      "Send again"
+     ],
+     [
+      ["Kanga House", "tandem.example/kanga"],
+      "1",
+      "97",
+      "44%",
+      "11 Dec",
+      "Sometimes",
+      "See their page"
+     ],
+     [
+      ["Pwani Spices", "tandem.example/pwani"],
+      "1",
+      "0",
+      "Nothing yet",
+      "Today, 5:31 pm",
+      "First day",
+      "See their page"
+     ]
+    ],
+    "selected": 1
+   }
+  ]
+ }
+}

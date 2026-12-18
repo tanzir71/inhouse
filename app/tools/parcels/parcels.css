@@ -1,0 +1,62 @@
+.parcel-stages button{display:block;width:100%;text-align:left}
+.parcel-stages button:hover{color:var(--deep)}
+.hub-chain{font-size:10px;color:var(--ink-2);display:flex;gap:3px}
+.hub-chain span{padding:1px 3px;background:var(--line-2);border-radius:3px}
+.hub-chain span:last-child{background:var(--soft);color:var(--deep)}
+.fl select{max-width:164px}
+.records:has(.hub-chain) .interactive{table-layout:fixed}
+.records:has(.hub-chain) .interactive :is(td,th){overflow:hidden;text-overflow:ellipsis}
+.records:has(.hub-chain) .interactive small{text-overflow:ellipsis;overflow:hidden}
+.records:has(.hub-chain) th:nth-child(2){width:90px}
+.records:has(.hub-chain) th:nth-child(3){width:48px}
+.records:has(.hub-chain) th:nth-child(6){width:17%}
+.records:has(.hub-chain) th:nth-child(7){width:105px}
+.records:has(.hub-chain) th:nth-child(8),.records:has(.hub-chain) th:nth-child(9){width:74px}
+.records:has(.hub-chain) th:nth-child(10){width:15%}
+.records:has(.hub-chain) th:last-child{width:40px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.form-grid .field{margin-block:5px}
+fieldset{padding:10px;border:1px solid var(--line);margin-bottom:12px}
+fieldset label{display:block;margin:5px 0}
+.steps-bar{gap:20px}
+.review{border-left:1px solid var(--line);max-width:42%}
+.review>.scroll{padding:16px}
+.review h2,.order-detail h2{font-size:17px;line-height:22px;font-weight:600}
+.mapping{padding:8px 16px}
+.mapping label{display:grid;grid-template-columns:1fr 1.4fr 1fr 1.5fr;align-items:center;gap:6px;height:33px}
+.mapping small{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.mapping select{min-width:0;border:1px solid var(--edge);border-radius:4px;padding:3px 6px}
+.mapping i{height:1px;background:#94b2ce}
+.decision{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 16px;background:var(--soft)}
+.decision div{flex:1;min-width:150px}
+.preview-table{overflow:auto}
+.row-chart{display:flex;flex-wrap:wrap;gap:3px;margin:14px 0 10px}
+.row-chart i{border-radius:2px;width:11px;height:11px;background:var(--deep)}
+.row-chart .problem{background:var(--bad)}
+.row-chart .dup{background:var(--line)}
+.legend{display:flex;gap:18px;color:var(--ink-2);font-size:11.5px}
+.review .bh{padding:0;margin-top:12px}
+.issue{display:grid;grid-template-columns:55px 1fr 1fr 1.7fr auto;gap:5px;width:100%;background:white;text-align:left;align-items:center;padding:10px 0;border-top:1px solid var(--line-2)}
+.issue span{overflow-wrap:anywhere}
+.issue b{text-transform:capitalize}
+.import-summary{border-top:1px solid var(--line);padding:8px 16px 0}
+.import-summary .dialog-actions{padding:12px 0;border:none}
+.order-detail{display:grid;grid-template-columns:1fr 1.25fr 1fr}
+.order-detail section+section{border-left:1px solid var(--line)}
+.pad{padding:12px 16px}
+.history>div{padding:9px 0;border-bottom:1px solid var(--line-2)}
+.history .pb{margin-top:6px}
+.history small,.order-detail p{display:block;margin:5px 0}
+@media(max-width:899px){
+  .workspace.parcel-import{display:block;overflow:auto}
+  .parcel-import .review{max-width:100%;border:none}
+  .mapping label{grid-template-columns:1fr 1fr 1.2fr}
+  .mapping i{display:none}
+  .order-detail{display:block}
+  .sb{height:auto;min-height:38px;flex-wrap:wrap;padding:8px 12px}
+  .sb .bt{min-height:30px}
+  .form-grid{grid-template-columns:1fr}
+  .issue{grid-template-columns:40px 1fr 1fr 1fr auto}
+  .steps-bar{gap:10px}
+  .interactive tr:has(td.pick) td:not(.pick){max-width:100%}
+}

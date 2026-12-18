@@ -1,0 +1,698 @@
+{
+ "today": {
+  "bar": ["Today", "Friday, 18 December, 5:42 pm", "Upload a file", "Paste from a sheet", "Add an order"],
+  "tables": [
+   {
+    "columns": ["Customer", "What happened", "Answer by", "What to do", ""],
+    "rows": [
+     [
+      ["Lilian Chebet", "MW-2198, Runda"],
+      "Wrong phone number",
+      "Today, 8 pm",
+      "Correct number",
+      "Save"
+     ],
+     [
+      ["Moses Wekesa", "MW-2209, Ruaka"],
+      "Nobody home, 2 times",
+      "Today, 8 pm",
+      "Try tomorrow",
+      "Do it"
+     ],
+     [
+      ["Nancy Chebii", "MW-2194, Thika"],
+      "Nobody home, 2 times",
+      "Today, 8 pm",
+      "Let her choose",
+      "Do it"
+     ],
+     [
+      ["Phyllis Mwende", "MW-2205, Langata"],
+      "Doesn’t have the money",
+      "Today, 8 pm",
+      "Try tomorrow",
+      "Do it"
+     ],
+     [
+      ["Gloria Atieno", "MW-2212, Donholm"],
+      "Address not found",
+      "Today, 8 pm",
+      "Ask her for a pin",
+      "Do it"
+     ],
+     [
+      ["Beatrice Wafula", "MW-2201, Kasarani"],
+      "Wants to open it first",
+      "Tomorrow, noon",
+      "Yes, let her",
+      "Do it"
+     ],
+     [
+      ["Caren Jebet", "MW-2207, Nakuru"],
+      "Moved to Eldoret",
+      "Tomorrow, noon",
+      "Bring it back",
+      "Do it"
+     ],
+     [
+      ["Violet Okoth", "MW-2211, Westlands"],
+      "Nobody home, 1 time",
+      "Tomorrow, noon",
+      "Try tomorrow",
+      "Do it"
+     ]
+    ]
+   }
+  ],
+  "pairs": [
+   ["Cash we collected for you", "1,204,300"],
+   ["Delivery, fees and returns", "−139,663"]
+  ]
+ },
+ "orders": {
+  "bar": ["Orders", "44 open", "Upload a file", "Paste from a sheet", "Add an order"],
+  "numbers": [
+   ["Open", "44", "KES 112,260 to collect"],
+   ["To pick up", "9", "Tonight"],
+   ["Between hubs", "14", "3 arrive tonight"],
+   ["With a rider", "11", "KES 26,480"],
+   ["Needs you", "8", "5 before 8 pm"],
+   ["Coming back", "2", "Tuesday"],
+   ["Delivered", "400", "This week"]
+  ],
+  "tables": [
+   {
+    "columns": [true, "Order", "Customer", "Going to", "Where it is", "", "Expected", "Tries", "To collect", "You get", ""],
+    "rows": [
+     [
+      true,
+      ["MW-2214", "TC-60481"],
+      ["Wanjiru Kamau", "0712 555 014"],
+      ["Kilimani", "Apt 4C, Argwings Kodhek Rd"],
+      "(drawn)",
+      ["Out now", "Second try"],
+      "5 to 6 pm today",
+      "1 of 3",
+      "3,480",
+      "3,153",
+      "(drawn)"
+     ],
+     [
+      true,
+      ["MW-2221", "TC-60493"],
+      ["Janet Achola", "0720 555 318"],
+      ["Westlands", "Muthithi Rd, Block 2"],
+      "(drawn)",
+      ["Out now", "Stop 7 of 12"],
+      "Before 7 pm",
+      "0",
+      "1,850",
+      "1,553",
+      "(drawn)"
+     ],
+     [
+      true,
+      ["MW-2225", "TC-60499"],
+      ["Susan Atieno", "0711 555 290"],
+      ["Lavington", "James Gichuru Rd, gate 5"],
+      "(drawn)",
+      ["Out now", "Stop 9 of 12"],
+      "Before 8 pm",
+      "0",
+      "2,990",
+      "2,683",
+      "(drawn)"
+     ],
+     [
+      false,
+      ["MW-2198", "TC-60461"],
+      ["Lilian Chebet", "0728 555 731"],
+      ["Runda", "House 5, Kiambu Rd"],
+      "(drawn)",
+      ["Needs you", "Wrong phone number"],
+      "Waits for you",
+      "1 of 3",
+      "2,640",
+      "2,321",
+      "(drawn)"
+     ],
+     [
+      false,
+      ["MW-2209", "TC-60473"],
+      ["Moses Wekesa", "0733 555 164"],
+      ["Ruaka", "Two Rivers Rd, flat 11"],
+      "(drawn)",
+      ["Needs you", "Nobody home, 2 times"],
+      "Waits for you",
+      "2 of 3",
+      "4,200",
+      "3,812",
+      "(drawn)"
+     ],
+     [
+      true,
+      ["MW-2216", "TC-60485"],
+      ["Grace Muthoni", "0722 555 640"],
+      ["Upper Hill", "Office 9, Ngong Rd"],
+      "(drawn)",
+      ["At Kilimani", "Arrived 1:40 pm"],
+      "Tomorrow",
+      "0",
+      "2,115",
+      "1,816",
+      "(drawn)"
+     ],
+     [
+      true,
+      ["MW-2188", "TC-60437"],
+      ["Faith Nyokabi", "0701 555 826"],
+      ["Nakuru", "Section 58, plot 12"],
+      "(drawn)",
+      ["On the road", "Left Embakasi 11:20 am"],
+      "Mon 21 Dec",
+      "0",
+      "5,600",
+      "5,010",
+      "(drawn)"
+     ],
+     [
+      false,
+      ["MW-2296", "TC-60561"],
+      ["Diana Kerubo", "0745 555 071"],
+      ["Kileleshwa", "Othaya Rd, house 3"],
+      "(drawn)",
+      ["To pick up", "Peter, at about 5:57 pm"],
+      "Tomorrow",
+      "0",
+      "3,300",
+      "2,990",
+      "(drawn)"
+     ],
+     [
+      false,
+      ["MW-2299", "TC-60564"],
+      ["Alice Wambui", "0798 555 443"],
+      ["Thika", "Kenyatta Ave, shop 6"],
+      "(drawn)",
+      ["To pick up", "Label not printed"],
+      "Mon 21 Dec",
+      "0",
+      "1,975",
+      "1,607",
+      "(drawn)"
+     ],
+     [
+      false,
+      ["MW-2218", "TC-60488"],
+      ["Ruth Nafula", "0723 555 987"],
+      ["Kasarani", "Mwiki Rd, gate B"],
+      "(drawn)",
+      ["Delivered", "2:36 pm, cash"],
+      "Done",
+      "0",
+      "1,420",
+      "1,127",
+      "(drawn)"
+     ],
+     [
+      false,
+      ["MW-2179", "TC-60422"],
+      ["Caroline Mueni", "0706 555 259"],
+      ["Mombasa", "Links Rd, apt 8"],
+      "(drawn)",
+      ["Delivered", "11:20 am, mobile money"],
+      "Done",
+      "0",
+      "3,750",
+      "3,211",
+      "(drawn)"
+     ],
+     [
+      false,
+      ["MW-2203", "TC-60466"],
+      ["Esther Wairimu", "0715 555 602"],
+      ["Karen", "Dagoretti Rd, house 40"],
+      "(drawn)",
+      ["Delivered", "17 Dec, already paid"],
+      "Done",
+      "0",
+      "Paid",
+      "−311",
+      "(drawn)"
+     ],
+     [
+      false,
+      ["MW-2171", "TC-60409"],
+      ["Beatrice Jepkemoi", "0727 555 135"],
+      ["Kisumu", "Oginga Odinga St"],
+      "(drawn)",
+      ["Coming back", "Refused, wrong shade"],
+      "With you Tue 22",
+      "1 of 3",
+      "2,300",
+      "−641",
+      "(drawn)"
+     ]
+    ],
+    "selected": 0
+   }
+  ]
+ },
+ "add": {
+  "bar": ["Add orders", "24 rows, pasted from a sheet", "Our sheet to fill in", "Upload a file", "Start again"],
+  "pairs": [
+   ["Cash to collect", "KES 52,325"],
+   ["Delivery, weight and cash fee", "−7,338"],
+   ["You get, if all are delivered", "KES 44,987"]
+  ]
+ },
+ "confirm-placed": {
+  "bar": ["Add orders", "24 rows, pasted from a sheet", "Our sheet to fill in", "Upload a file", "Start again"],
+  "pairs": [
+   ["Cash to collect", "KES 52,325"],
+   ["Delivery, weight and cash fee", "−7,338"],
+   ["You get, if all are delivered", "KES 44,987"]
+  ]
+ },
+ "order": {
+  "bar": ["MW-2214", "TC-60481, made 16 Dec, 1:02 pm", "Print label", "Bring it back", "Copy tracking link"],
+  "pairs": [
+   ["Shea butter 250 ml", "2"],
+   ["Lip balm, set of 4", "1"],
+   ["Hair oil 100 ml", "1"],
+   ["Cash to collect", "3,480"],
+   ["Delivery, next day", "−280"],
+   ["Weight and cash fee", "−47"]
+  ]
+ },
+ "needs-you": {
+  "bar": ["Needs you", "8 parcels, KES 25,315 to collect", "Rules for next time", "Export"],
+  "tables": [
+   {
+    "columns": ["", "Customer", "Area", "What the rider found", "Tries", "To collect", "Answer by", ""],
+    "rows": [
+     [
+      ["Nobody home", "3"]
+     ],
+     [
+      true,
+      ["Moses Wekesa", "MW-2209"],
+      "Ruaka",
+      "Called 2 times, 9 m from the pin",
+      "(drawn)",
+      "4,200",
+      "Today, 8 pm",
+      "(drawn)"
+     ],
+     [
+      true,
+      ["Nancy Chebii", "MW-2194"],
+      "Thika",
+      "Called 3 times, no answer",
+      "(drawn)",
+      "1,975",
+      "Today, 8 pm",
+      "(drawn)"
+     ],
+     [
+      true,
+      ["Violet Okoth", "MW-2211"],
+      "Westlands",
+      "Guard said after 6 pm",
+      "(drawn)",
+      "2,450",
+      "Tomorrow, noon",
+      "(drawn)"
+     ],
+     [
+      ["Can’t reach them", "2"]
+     ],
+     [
+      false,
+      ["Lilian Chebet", "MW-2198"],
+      "Runda",
+      "0728 555 731 is someone else",
+      "(drawn)",
+      "2,640",
+      "Today, 8 pm",
+      "(drawn)"
+     ],
+     [
+      false,
+      ["Gloria Atieno", "MW-2212"],
+      "Donholm",
+      "No house 14 on that road",
+      "(drawn)",
+      "3,300",
+      "Today, 8 pm",
+      "(drawn)"
+     ],
+     [
+      ["They asked for something", "3"]
+     ],
+     [
+      false,
+      ["Phyllis Mwende", "MW-2205"],
+      "Langata",
+      "Will have the money on Saturday",
+      "(drawn)",
+      "6,400",
+      "Today, 8 pm",
+      "(drawn)"
+     ],
+     [
+      false,
+      ["Beatrice Wafula", "MW-2201"],
+      "Kasarani",
+      "Wants to open it before paying",
+      "(drawn)",
+      "2,900",
+      "Tomorrow, noon",
+      "(drawn)"
+     ],
+     [
+      false,
+      ["Caren Jebet", "MW-2207"],
+      "Nakuru",
+      "Moved to Eldoret",
+      "(drawn)",
+      "1,450",
+      "Tomorrow, noon",
+      "(drawn)"
+     ]
+    ],
+    "selected": 1
+   }
+  ]
+ },
+ "pickups": {
+  "bar": ["Pickups", "Moi Avenue, 2nd floor. Regular, Monday to Saturday", "Change the regular time", "Another address", "Book a pickup"],
+  "tables": [
+   {
+    "columns": [false, "Order", "Customer", "Area", "Kg", "To collect", "Label", "Packed"],
+    "rows": [
+     [false, "MW-2296", "Diana Kerubo", "Kileleshwa", "0.9", "3,300", "Printed, 2:10 pm", true],
+     [false, "MW-2297", "Stella Nyambura", "Kilimani", "0.4", "1,450", "Printed, 2:10 pm", true],
+     [false, "MW-2298", "Judith Awuor", "Embakasi", "1.1", "2,900", "Printed, 2:10 pm", true],
+     [false, "MW-2300", "Emily Chepngetich", "Nakuru", "0.6", "3,675", "Printed, 2:10 pm", true],
+     [false, "MW-2301", "Lucy Nyaguthii", "Westlands", "1.8", "6,400", "Printed, 2:10 pm", true],
+     [false, "MW-2303", "Anne Kemunto", "South B", "0.5", "1,240", "Printed, 2:10 pm", true],
+     [false, "MW-2299", "Alice Wambui", "Thika", "0.5", "1,975", "Not printed", false],
+     [false, "MW-2302", "Peninah Wambura", "Karen", "0.7", "2,750", "Not printed", false],
+     [false, "MW-2304", "Josephine Mbula", "Donholm", "0.3", "760", "Not printed", false]
+    ]
+   },
+   {
+    "columns": ["When", "Rider", "You counted", "We counted", "Took", "Signed by", "State"],
+    "rows": [
+     ["Today, 1:02 pm", "Peter Ochieng", "6", "6", "6 min", "Achieng Odera", "Sealed"],
+     ["Thu 17 Dec, 5:40 pm", "Peter Ochieng", "31", "31", "9 min", "Achieng Odera", "Sealed"],
+     ["Wed 16 Dec, 4:18 pm", "Peter Ochieng", "22", "22", "7 min", "Joyce Gathoni", "Sealed"],
+     ["Tue 15 Dec, 5:05 pm", "Omar Said", "28", "27", "12 min", "Achieng Odera", "One was left behind, sent Wednesday"]
+    ]
+   }
+  ],
+  "pairs": [
+   ["Printer", "Any, or a label printer"],
+   ["On a page", "1, 4 or 8 labels"],
+   ["Your logo", "On"]
+  ]
+ },
+ "money": {
+  "bar": ["Money", "Paid every Sunday to Acacia Bank 2210", "Change where you’re paid", "Email it to my accountant", "Download the statement"],
+  "tables": [
+   {
+    "columns": ["Order", "Customer", "What happened", "Collected", "Delivery", "Weight", "Cash fee", "Extras", "You get", ""],
+    "rows": [
+     [
+      ["MW-2218", "TC-60488"],
+      "Ruth Nafula",
+      "Delivered today",
+      "1,420",
+      "−280",
+      "",
+      "−12.8",
+      "",
+      "1,127",
+      "(drawn)"
+     ],
+     [
+      ["MW-2179", "TC-60422"],
+      "Caroline Mueni",
+      "Delivered today",
+      "3,750",
+      "−480",
+      "−24.8",
+      "−33.8",
+      "",
+      "3,211",
+      "(drawn)"
+     ],
+     [
+      ["MW-2186", "TC-60435"],
+      "Agatha Wanjiku",
+      "Delivered today",
+      "2,900",
+      "−280",
+      "",
+      "−26.1",
+      "",
+      "2,594",
+      "(drawn)"
+     ],
+     [
+      ["MW-2203", "TC-60466"],
+      "Esther Wairimu",
+      "Delivered 17 Dec",
+      "Paid",
+      "−280",
+      "−30.6",
+      "",
+      "",
+      "−311",
+      "(drawn)"
+     ],
+     [
+      ["MW-2192", "TC-60446"],
+      "Leah Kamene",
+      "Delivered 17 Dec",
+      "6,400",
+      "−280",
+      "−30.6",
+      "−57.6",
+      "−80",
+      "5,952",
+      "(drawn)"
+     ],
+     [
+      ["MW-2166", "TC-60401"],
+      "Jacinta Mumbi",
+      "Came back 17 Dec",
+      "0",
+      "−350",
+      "",
+      "",
+      "−140",
+      "−490",
+      "(drawn)"
+     ],
+     [
+      ["MW-2183", "TC-60430"],
+      "Eunice Cherop",
+      "Delivered 17 Dec",
+      "3,120",
+      "−450",
+      "−22.5",
+      "−28.1",
+      "",
+      "2,619",
+      "(drawn)"
+     ],
+     [
+      ["MW-2177", "TC-60419"],
+      "Rachel Anyango",
+      "Delivered 16 Dec",
+      "1,240",
+      "−280",
+      "",
+      "−11.2",
+      "",
+      "949",
+      "(drawn)"
+     ],
+     [
+      ["MW-2168", "TC-60404"],
+      "Judith Kerubo",
+      "Delivered 16 Dec",
+      "2,450",
+      "−280",
+      "",
+      "−22.0",
+      "",
+      "2,148",
+      "(drawn)"
+     ],
+     [
+      ["MW-2163", "TC-60396"],
+      "Alice Cherotich",
+      "Delivered 16 Dec",
+      "1,650",
+      "−450",
+      "",
+      "−14.8",
+      "",
+      "1,185",
+      "(drawn)"
+     ],
+     [
+      ["MW-2160", "TC-60390"],
+      "Nelly Wambui",
+      "Delivered 15 Dec",
+      "6,400",
+      "−350",
+      "−36.0",
+      "−57.6",
+      "",
+      "5,956",
+      "(drawn)"
+     ]
+    ],
+    "selected": 4
+   }
+  ],
+  "pairs": [
+   ["Next day in the city, first kilo", "280.00"],
+   ["0.8 kg more", "34.00"],
+   ["Cash fee, 1% of 6,400", "64.00"],
+   ["Small shop, 10% off the last two", "−9.80"],
+   ["Hand carried, fragile", "80.00"],
+   ["We keep", "KES 448"]
+  ]
+ },
+ "tracking-page": {
+  "bar": ["Tracking page", "What your customers see", "Open it", "Send me a test", "Save"]
+ },
+ "connect": {
+  "bar": ["Connect your shop", "Orders come in by themselves, and you always know where they are", "Guide", "New key"],
+  "tables": [
+   {
+    "columns": ["Connection", "Last used", "Orders today", "State", ""],
+    "rows": [
+     [
+      ["Your website", "Adds orders by itself, shows tracking"],
+      "Today, 5:38 pm",
+      "38",
+      "Working",
+      "Open"
+     ],
+     [
+      ["Order sheet", "Read every hour, rows added once"],
+      "Today, 5:00 pm",
+      "14",
+      "Working",
+      "Open"
+     ],
+     [
+      ["Joyce’s assistant", "Can add and track. Can’t touch money"],
+      "Today, 3:12 pm",
+      "6",
+      "Until 31 Jan",
+      "Open"
+     ],
+     [
+      ["Old website", "Key not used for 60 days"],
+      "19 Oct",
+      "0",
+      "Turn it off?",
+      "Turn off"
+     ]
+    ],
+    "selected": 0
+   }
+  ]
+ },
+ "people": {
+  "bar": ["People", "4 people from your shop can sign in", "See what changed", "Invite someone"],
+  "tables": [
+   {
+    "columns": ["Name", "Phone", "Can do", "Last here", ""],
+    "rows": [
+     [
+      ["JG", "Joyce Gathoni", "Owner"],
+      "0722 555 018",
+      "Everything",
+      "Today, 5:42 pm",
+      "(drawn)"
+     ],
+     [
+      ["AO", "Achieng Odera", "Packing"],
+      "0711 555 390",
+      "Orders and pickups",
+      "Today, 5:31 pm",
+      "(drawn)"
+     ],
+     [
+      ["FM", "Faith Muthoni", "Customers"],
+      "0724 555 806",
+      "Orders and problems",
+      "Today, 4:48 pm",
+      "(drawn)"
+     ],
+     [
+      ["JK", "Joseph Karanja", "Accountant"],
+      "0733 555 247",
+      "Money only, can’t change it",
+      "13 Dec",
+      "(drawn)"
+     ]
+    ],
+    "selected": 1
+   },
+   {
+    "columns": ["", "Joyce", "Achieng", "Faith", "Joseph", "Website key", "Assistant"],
+    "rows": [
+     ["Add orders", "(drawn)", "(drawn)", "(drawn)", "(drawn)", "(drawn)", "(drawn)"],
+     ["See orders", "(drawn)", "(drawn)", "(drawn)", "(drawn)", "(drawn)", "(drawn)"],
+     ["Answer problems", "(drawn)", "(drawn)", "(drawn)", "(drawn)", "(drawn)", "(drawn)"],
+     ["Pickups", "(drawn)", "(drawn)", "(drawn)", "(drawn)", "(drawn)", "(drawn)"],
+     ["See money", "(drawn)", "(drawn)", "(drawn)", "(drawn)", "(drawn)", "(drawn)"],
+     ["Change the bank", "(drawn)", "(drawn)", "(drawn)", "(drawn)", "(drawn)", "(drawn)"]
+    ]
+   },
+   {
+    "columns": ["When", "Who", "What", "", ""],
+    "rows": [
+     ["Today, 5:42 pm", "Joyce", "Opened a sheet with 24 rows", "21 ready", ""],
+     ["Today, 3:02 pm", "Faith", "Changed the phone on MW-2212", "0734 555 120", "Undo"],
+     ["Today, 2:10 pm", "Achieng", "Printed 6 labels", "For tonight", ""],
+     ["Yesterday, 6:20 pm", "Joyce", "Gave Faith “Answer problems”", "", "Undo"],
+     ["Yesterday, 5:38 pm", "Achieng", "Handed over 31 parcels", "Both counted 31", ""],
+     ["Yesterday, 11:02 am", "Website key", "Added 22 orders", "", ""],
+     ["16 Dec, 1:02 pm", "Joyce", "Placed 22 orders from a file", "mwezi-16-dec.xlsx", ""],
+     ["13 Dec, 9:14 am", "Joseph", "Downloaded the statement", "13 December", ""],
+     ["11 Dec, 4:40 pm", "Faith", "Asked for 3 parcels back", "MW-2088 and 2 more", ""]
+    ]
+   }
+  ],
+  "pairs": [
+   ["Shop phone, Moi Avenue", "Here now"],
+   ["Her own phone", "Yesterday"]
+  ]
+ },
+ "first-day": {
+  "bar": ["Welcome, Halima", "3 things left before your first pickup", "Skip to the pages", "Call Tandem"],
+  "pairs": [
+   ["If nobody is home", "2 tries free, 100 for a third"],
+   ["If it comes back", "140"],
+   ["Cash fee", "1%"]
+  ]
+ },
+ "error-connection-dropped": {
+  "bar": ["Add orders", "24 rows, pasted from a sheet", "Our sheet to fill in", "Upload a file", "Start again"],
+  "pairs": [
+   ["Cash to collect", "KES 52,325"],
+   ["Delivery, weight and cash fee", "−7,338"],
+   ["You get, if all are delivered", "KES 44,987"]
+  ]
+ }
+}
