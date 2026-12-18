@@ -29,11 +29,12 @@ export async function importPage(ctx){
   const cells=ctx.files.get(file)
   if(!cells)return shell(ctx,{title:'Bring in orders',body:html`<div class="empty-page"><p>Choose the file again. It was only kept in this tab.</p>${button('Choose a file',()=>pickSheet(ctx),'p')}</div>`})
   const headers=cells[0]
-  const merchant=ctx.route.query.get('shop')??'mwezi'
-  const saved='mapping:'+merchant+':'+JSON.stringify(headers)
-  const mapping=ctx.files.get(file+':columns')??JSON.parse(localStorage.getItem(saved)??'null')??guessColumns(headers)
   const merchants=await ctx.act('parcels.list_merchants')
   const shops=merchants.ok?merchants.result:[]
+  const merchant=ctx.route.query.get('shop')??ctx.user?.merchant??(ctx.demo?'mwezi':shops[0]?.id)
+  if(!merchant)return shell(ctx,{title:'Bring in orders',body:html`<div class="empty-page">Add a merchant before bringing in orders. ${button('Open merchants',()=>go('/parcels/merchants'))}</div>`})
+  const saved='mapping:'+merchant+':'+JSON.stringify(headers)
+  const mapping=ctx.files.get(file+':columns')??JSON.parse(localStorage.getItem(saved)??'null')??guessColumns(headers)
   const reply=await ctx.act('parcels.read_file',{file,columns:{...mapping,merchant}})
   if(!reply.ok)return denied(ctx,'parcels.read_file',reply.say)
   const mapped=reply.result

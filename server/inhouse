@@ -1,0 +1,45 @@
+#!/usr/bin/env php
+<?php
+declare(strict_types=1);
+namespace Inhouse;
+
+if(PHP_SAPI!=='cli')exit;
+require_once __DIR__.'/lib/bootstrap.php';
+$args=[];$command=$argv[1]??'plan';
+foreach(array_slice($argv,2) as $flag){
+    if(!str_starts_with($flag,'--')){$args['part']=$flag;continue;}
+    [$name,$value]=array_pad(explode('=',substr($flag,2),2),2,true);
+    $args[$name]=$value;
+}
+$data=$args['data']??__DIR__.'/data';
+function command(string $name,array $args,string $data):array {
+    if($name==='plan')return installationPlan($data);
+    if($name==='install'){
+        if(isset($args['tools']))$args['tools']=explode(',',$args['tools']);
+        return install($data,$args);
+    }
+    if($name==='restore'){
+        if(empty($args['from'])||empty($args['to']))bad('Give --from=backup-directory and --to=empty-data-directory.');
+        return restore($args['from'],$args['keys']??$data.'/secrets.php',$args['to']);
+    }
+    $db=new Database($data);
+    if($name==='check')return systemCheck($db,$args['part']??null);
+    if($name==='backup')return backup($db);
+    if($name==='undo'){
+        if(empty($args['entry'])||empty($args['why']))bad('Give --entry=log-number and --why=reason.');
+        $auth=['internal_person'=>$db->setting('owner')];
+        return act($db,'access.undo',fields($args,['entry','why']),$auth,['via'=>'cli','confirm'=>true,'why'=>$args['why']]);
+    }
+    bad('Choose plan, install, check, backup, restore or undo.');
+}
+try{
+    $result=command($command,$args,$data);
+    if(!empty($args['json']))echo encode($result)."\n";
+    else echo json_encode($result,JSON_FLAGS|JSON_PRETTY_PRINT)."\n";
+    if(($result['ok']??true)===false||!empty($result['failed']))exit(1);
+}catch(\Throwable $error){
+    $text=$error instanceof ActionError?$error->getMessage():'The command stopped. Check the data location, host requirements and private log.';
+    fwrite(STDERR,encode(['ok'=>false,'say'=>$text])."\n");
+    if(!$error instanceof ActionError)error_log(get_class($error).' in '.basename($error->getFile()).' line '.$error->getLine());
+    exit(1);
+}

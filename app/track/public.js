@@ -30,7 +30,7 @@ async function start(){
     for(const modal of document.querySelectorAll('dialog[open]'))modal.close()
     const route=resolve()
     const actor={id:'visitor-tandem',link:route.params.code}
-    const ctx={route,actor,firm:client.firm??client.firms[0],demo:config.demo,refresh,now:client.now??new Date().toISOString(),
+    const ctx={route,actor,firm:client.firm??client.firms[0],demo:config.demo,refresh,readFile:client.readFile,now:client.now??new Date().toISOString(),
       act:(name,input={},opts={})=>client.act(name,input,actor,opts)}
     const slug=route.query.get('shop')
     if(slug)ctx.shop=await client.branding?.(slug)

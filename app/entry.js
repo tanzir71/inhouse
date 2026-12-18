@@ -2,6 +2,8 @@ function tracking(){
   return /^#\/(?:t(?:$|[/?])|see\/(?:track\/|parcels\/phone-(?:track|pick-time)))/.test(location.hash)
 }
 const publicPage=tracking()
+const linked=()=>/^#\/(?:r|v|q|o|c)\//.test(location.hash)
+const initialLink=linked()
 const styles=publicPage?['tokens.css','track/track.css']:['fonts/fonts.css','tokens.css','ui/base.css','app.css','tools/parcels/parcels.css','tools/parcels/dispatch.css','tools/parcels/labels.css','merchant/merchant.css']
 function style(file){
   return new Promise(resolve=>{
@@ -12,7 +14,7 @@ function style(file){
   })
 }
 window.addEventListener('hashchange',e=>{
-  if(publicPage!==tracking()){
+  if(publicPage!==tracking()||initialLink!==linked()){
     e.stopImmediatePropagation()
     location.reload()
   }

@@ -1,0 +1,6 @@
+Options -Indexes -MultiViews
+DirectoryIndex server/public/index.php
+RewriteEngine On
+RewriteRule ^server/public/index\.php$ - [L]
+RewriteRule ^(?:server|lib|data|handover|docs|tests|release|node_modules|site|tools|\.)(?:/|$) - [F,L,NC]
+RewriteRule ^ server/public/index.php [QSA,L]

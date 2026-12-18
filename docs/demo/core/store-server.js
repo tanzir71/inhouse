@@ -1,0 +1,118 @@
+import {go} from '../router.js'
+import {cachedPage,savePage,forgetPage} from './outbox.js'
+
+function number(data){
+  const phone=String(data.get('phone')??'').replace(/[\s()-]/g,'')
+  return phone.startsWith('+')?phone:String(data.get('prefix'))+phone.replace(/^0/,'')
+}
+function encodeSheet(rows){
+  return rows.map(row=>row.map(cell=>'"'+String(cell??'').replaceAll('"','""')+'"').join(',')).join('\r\n')
+}
+const fileFields={file:'orders',file_id:'orders',orders_file:'statement',statement_file:'statement'}
+export async function serverClient(config,contracts,tracking=false){
+  const files=new Map()
+  const anonymous=tracking||/^#\/(?:r|v|q|o|c)\//.test(location.hash)
+  const credentials=anonymous?'omit':'same-origin'
+  const context=async(query='')=>{
+    const response=await fetch('api/context'+query,{credentials,cache:'no-store'})
+    const data=await response.json()
+    if(!data.ok)throw Error(data.say)
+    return data
+  }
+  let init
+  try{
+    init=await context()
+    if(anonymous&&!tracking)await savePage('visitor-company',{firms:init.firms})
+  }catch(error){
+    if(!anonymous||tracking)throw error
+    init=await cachedPage('visitor-company')
+    if(!init)throw error
+  }
+  const client={...init,files,directory:[],act,authenticate,signOut,upload,
+    branding:async slug=>(await context('?shop='+encodeURIComponent(slug))).shop,
+    readFile:async(id,link)=>{
+      const response=await fetch('api/file/'+encodeURIComponent(id),{credentials,headers:link?{'X-Inhouse-Link':link}:{}})
+      if(!response.ok)throw Error('The file is no longer available.')
+      return response.blob()
+    }}
+  async function post(path,body,link){
+    if(!client.csrf)client.csrf=(await context()).csrf
+    const form=body instanceof FormData
+    const headers={'X-Inhouse-CSRF':client.csrf}
+    if(link)headers['X-Inhouse-Link']=link
+    if(!form)headers['Content-Type']='application/json'
+    const res=await fetch('api/'+path,{method:'POST',headers,body:form?body:JSON.stringify(body),credentials,cache:'no-store'})
+    const answer=await res.json()
+    if(answer.code==='not_allowed'&&answer.say?.startsWith('Sign in again')&&!anonymous){
+      client.user=null
+      go('/sign-in')
+    }
+    return answer
+  }
+  async function upload(file,purpose,link){
+    const form=new FormData()
+    form.append('file',file,file.name??'photo.jpg')
+    form.append('purpose',purpose)
+    const answer=await post('upload',form,link)
+    if(!answer.ok)throw Error(answer.say)
+    return answer.result.id
+  }
+  async function act(name,args={},actor={},options={}){
+    const input={...args}
+    if(input.hub==='kilimani'&&client.firms[0]?.default_place)input.hub=client.firms[0].default_place
+    for(const [field,defaultPurpose] of Object.entries(fileFields)){
+      const ref=input[field]
+      if(!ref||!files.has(ref))continue
+      const purpose=name.startsWith('checks.')?'checks':name.startsWith('pay.')?'statement':defaultPurpose
+      const contents=encodeSheet(files.get(ref))
+      const cached=files.get(ref+':server')
+      if(cached?.contents!==contents){
+        const file=new File([contents],'orders.csv',{type:'text/csv'})
+        files.set(ref+':server',{contents,id:await upload(file,purpose,actor.link)})
+      }
+      input[field]=files.get(ref+':server').id
+    }
+    const photoId=input.photo
+    if(photoId){
+      const photo=await cachedPage('photo:'+photoId)
+      if(photo){
+        const key='upload:'+photoId
+        const purpose=name.startsWith('visits.')?'visit':name.startsWith('plan.')?'count':name==='parcels.scan'?'scan':'delivery'
+        input.photo=await cachedPage(key)??await upload(photo,purpose,actor.link)
+        await savePage(key,input.photo)
+      }
+    }
+    const reply=await post('act',{action:name,input,...options},actor.link)
+    if(reply.ok&&photoId&&!options.dry_run){await forgetPage('photo:'+photoId);await forgetPage('upload:'+photoId)}
+    return reply
+  }
+  async function authenticate(data){
+    const password=data.get('password')
+    if(!data.has('code')&&!password){
+      const phone=number(data)
+      const result=await post('send',{phone})
+      if(result.ok){sessionStorage.setItem('inhouse-login-phone',phone);go('/sign-in/code')}
+      return result
+    }
+    const body=password?{phone:number(data),...data.get('replacement')?{starter:password,replacement:data.get('replacement')}:{password}}:
+      {phone:sessionStorage.getItem('inhouse-login-phone'),code:data.get('code')}
+    const result=await post('sign-in',{...body,shared:data.has('shared')})
+    if(result.ok){
+      sessionStorage.removeItem('inhouse-login-phone')
+      Object.assign(client,await context())
+      go(client.user?.merchant?'/m/today':client.user?.role==='owner'?'/system-check':'/parcels/orders')
+    }
+    return result
+  }
+  async function signOut(){
+    const reply=await post('sign-out',{})
+    if(reply.ok){
+      files.clear()
+      for(const key of Object.keys(sessionStorage))if(key.startsWith('inhouse-'))sessionStorage.removeItem(key)
+      for(const key of Object.keys(localStorage))if(key.startsWith('inhouse-sheet.')&&key.endsWith('.server'))localStorage.removeItem(key)
+      client.user=null
+      Object.assign(client,await context())
+    }
+  }
+  return client
+}

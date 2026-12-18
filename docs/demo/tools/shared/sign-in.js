@@ -3,6 +3,7 @@ import {go} from '../../router.js'
 const examplePhone='712 555 480'
 export function signIn(ctx){
   const sent=ctx.route.key.endsWith('code')
+  const mode=ctx.demo?'':ctx.route.query.get('method')
   const resubmit=()=>go('/sign-in')
   const error=(label)=>{document.querySelector('.auth [role=alert]').textContent=label}
   async function submit(e){
@@ -35,7 +36,10 @@ export function signIn(ctx){
         <p>${ctx.demo?'Try signing in with the made-up phone number.':'Sign in with the phone number you work with.'}</p>
         <label class="field"><span>Phone number</span><span class="phone-input"><select name="prefix" aria-label="Country code"><option>+254</option>${ctx.demo?nothing:html`<option>+63</option><option>+92</option>`}</select>
         <input type="tel" required name="phone" .value=${ctx.demo?examplePhone:''} autocomplete=${ctx.demo?'off':'tel-national'}></span></label>
-        <button class="bt p ct" type="submit">Send me a code</button>
+        ${mode?html`<label class="field">${mode==='starter'?'Starter password':'Owner password'}<input type="password" name="password" required autocomplete="current-password"></label>
+        ${mode==='starter'?html`<label class="field">Choose a new password<input type="password" name="replacement" minlength="14" maxlength="72" required autocomplete="new-password"></label>`:nothing}
+        <button class="bt p ct" type="submit">Sign in</button><a href="#/sign-in">Use a phone code</a>`:html`<button class="bt p ct" type="submit">Send me a code</button>
+        ${ctx.demo?nothing:html`<p><a href="#/sign-in?method=starter">Use a starter password</a> · <a href="#/sign-in?method=owner">Owner sign-in</a></p>`}`}
         <p class="new-here">New here? Ask the person who runs your hub to send you a link. You can’t make an account by yourself.</p>`}
       <p role="alert" class="bad"></p>
     </form><div class="login-foot"><span>English</span>${ctx.demo?'Made-up data':ctx.firm.name}</div>

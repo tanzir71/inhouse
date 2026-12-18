@@ -124,6 +124,10 @@ async function run(){
       return
     }
     const tool=routeTool(route)
+    if(!demo&&!app.user&&!/^\/(?:r|v|q|o|c)\//.test(route.path)&&!route.path.startsWith('/sign-in')){
+      go('/sign-in')
+      return
+    }
     if(demo&&route.seeing&&route.key==='parcels/bag')route.params.id='B-216'
     if(demo&&route.seeing&&route.key==='parcels/phone-hand-in-cash')route.params.token='example-return'
     if(demo&&route.seeing&&route.key==='parcels/phone-could-not-deliver')route.params.id='TC-60482'
@@ -145,9 +149,10 @@ async function run(){
         else sessionStorage.removeItem('inhouse-person')
       }
     }
+    if(!demo&&route.params.token)actor.link=route.params.token
     const firm=app.firms.find(f=>f.id===user?.company)??app.firms[0]
     const ctx={config,demo,words,icons,route,firm,tool,contracts,action,user,actor,now:demo?demoTime:new Date().toISOString(),
-      shopName:user?.merchant==='pwani'?'Pwani Spices':'Mwezi Cosmetics',
+      shopName:user?.shop_name??(user?.merchant==='pwani'?'Pwani Spices':'Mwezi Cosmetics'),upload:app.upload,readFile:app.readFile,
       directory:app.directory,files:app.files,tools:config.tools,refresh,switchTool,authenticate:app.authenticate,merchantSample:app.merchantSample,
       roleName:id=>roles.roles.find(r=>r.id===id)?.name??id,
       act:(name,input={},opts={})=>app.act(name,input,actor,opts),

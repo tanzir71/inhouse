@@ -126,7 +126,13 @@ function one(ctx,row,base){
       <section><h2>${delivered?'Receipt':'Have ready'}</h2>${row.to_pay!=null?html`<strong>KES ${money(row.to_pay)}</strong>`:nothing}<p>${delivered?'Recorded at the door.':'Cash or mobile money, at the door.'}</p>
         ${row.contents?line('Inside',row.contents):nothing}
         ${row.signature?line('Signed by',row.signature):nothing}
-        ${row.photo?html`<a class="bt" href=${'api/file/'+encodeURIComponent(row.photo)} rel="noreferrer">Open proof</a>`:nothing}
+        ${row.photo&&ctx.readFile?button('Open proof',async()=>{
+          try{
+            const url=URL.createObjectURL(await ctx.readFile(row.photo,ctx.actor.link))
+            await dialog({title:'Delivery proof',body:html`<img style="max-width:100%" alt="Photo at delivery" src=${url}>`})
+            URL.revokeObjectURL(url)
+          }catch(error){notify(error.message)}
+        }):nothing}
         ${delivered&&!row.signature&&!row.photo?button('See proof with a code',()=>codeFor(ctx,row.number)):nothing}</section>
       <section><h2>Where it’s going</h2><b>${row.first_name}, ${row.street||row.area}</b>
         <p>Your flat, full name and phone are hidden.</p>${line('Where it is',row.place)}${line('Area',row.area)}</section>
