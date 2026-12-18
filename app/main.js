@@ -19,6 +19,7 @@ import {courierSettings,shopSettings} from './merchant/settings.js'
 import {addOrders} from './merchant/sheet.js'
 import {merchantOrders,merchantOrder,today,needsYou} from './merchant/orders.js'
 import {pickups,moneyPage} from './merchant/settlement.js'
+import {statements} from './tools/pay/statements.js'
 
 const target=document.getElementById('app')
 const json=async url=>{
@@ -27,6 +28,7 @@ const json=async url=>{
   return response.json()
 }
 const views={
+  'pay/files':statements,'pay/columns':statements,'pay/match':statements,'pay/claim':statements,'pay/error-unreadable-file':statements,
   'parcels/merchant-pages':courierSettings,'merchant/tracking-page':shopSettings,'merchant/people':shopSettings,'merchant/connect':shopSettings,
   'merchant/pickups':pickups,'merchant/phone-hand-over':pickups,'merchant/money':moneyPage,
   'merchant/orders':merchantOrders,'merchant/order':merchantOrder,'merchant/today':today,'merchant/phone-today':today,'merchant/first-day':today,
@@ -47,13 +49,16 @@ const views={
 async function demoClient(config,contracts){
   const [{DemoStore},{createActions},{accessActions},data]=await Promise.all([
     import('./core/store-demo.js'),import('./core/act.js'),import('./tools/access/actions.js'),json('data/seed.json')])
+  const parts=await Promise.all(data.chunks.map(([name])=>json('data/'+name+'.json')))
+  data.chunks.forEach(([,table],i)=>(data.tables[table]??=[]).push(...parts[i]))
   const store=new DemoStore(data)
   const files=new Map([['sample',structuredClone(data.sample)]])
   const {parcelActions}=await import('./tools/parcels/actions.js')
   const {dispatchActions}=await import('./tools/parcels/dispatch.js')
   const {trackingActions}=await import('./track/actions.js')
   const {merchantActions}=await import('./merchant/actions.js')
-  const handlers={...accessActions,...parcelActions(files),...dispatchActions,...trackingActions,...merchantActions}
+  const {matchingActions}=await import('./tools/pay/matching.js')
+  const handlers={...accessActions,...parcelActions(files),...dispatchActions,...trackingActions,...merchantActions,...matchingActions(files)}
   const act=createActions({store,contracts,handlers})
   function phoneExample(done){
     const snapshot=structuredClone(data)
@@ -84,7 +89,20 @@ async function demoClient(config,contracts){
     if(!previews.has(actor.link))previews.set(actor.link,phoneExample(actor.link==='example-return'))
     return previews.get(actor.link)(name,input,actor,options)
   }
-  return {act:dispatch,store,handlers,files,...data}
+  function privateMatch(actor){
+    const key='matched-'+actor.id
+    if(!files.has(key)){
+      const state={now:data.now,log:[],sequence:0,receipts:{},approvals:{},tables:{}}
+      const temporary={transaction:change=>store.transaction(current=>{
+        for(const t of ['person','limits','role'])state.tables[t]=current.tables[t]??[]
+        return change(state)
+      },{readOnly:true})}
+      const local=createActions({store:temporary,contracts,handlers:matchingActions(files)})
+      files.set(key,(name,input,opts)=>local(name,input,actor,opts))
+    }
+    return files.get(key)
+  }
+  return {act:dispatch,privateMatch,store,handlers,files,...data}
 }
 function routeTool(route){
   if(route.tool==='shared')return route.key==='shared/log'?'parcels':'shared'
@@ -134,7 +152,11 @@ async function run(){
     let user=app.user,actor={}
     if(demo){
       if(route.tool==='parcels'&&route.query.get('as')==='courier')sessionStorage.removeItem('inhouse-person')
-      const chosen=route.seeing?app.directory.find(p=>p.name===route.person):app.directory.find(p=>p.id===pinned())
+      let chosen=route.seeing?app.directory.find(p=>p.name===route.person):app.directory.find(p=>p.id===pinned())
+      if(!route.seeing&&route.tool==='pay'&&chosen&&chosen.company!==app.directory.find(p=>p.id===defaultPerson(route)).company){
+        chosen=null
+        sessionStorage.removeItem('inhouse-person')
+      }
       user=chosen??app.directory.find(p=>p.id===defaultPerson(route))
       actor={id:user.id}
       if(route.tool==='merchant'&&!user.merchant){
@@ -156,6 +178,7 @@ async function run(){
       directory:app.directory,files:app.files,tools:config.tools,refresh,switchTool,authenticate:app.authenticate,merchantSample:app.merchantSample,
       roleName:id=>roles.roles.find(r=>r.id===id)?.name??id,
       act:(name,input={},opts={})=>app.act(name,input,actor,opts),
+      privateMatch:()=>app.privateMatch(actor),
       as:person=>{
         sessionStorage.setItem('inhouse-person',person.id)
         if(person.merchant)go('/m/today')

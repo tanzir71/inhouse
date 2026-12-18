@@ -4,7 +4,7 @@ function tracking(){
 const publicPage=tracking()
 const linked=()=>/^#\/(?:r|v|q|o|c)\//.test(location.hash)
 const initialLink=linked()
-const styles=publicPage?['tokens.css','track/track.css']:['fonts/fonts.css','tokens.css','ui/base.css','app.css','tools/parcels/parcels.css','tools/parcels/dispatch.css','tools/parcels/labels.css','merchant/merchant.css']
+const styles=publicPage?['tokens.css','track/track.css']:['fonts/fonts.css','tokens.css','ui/base.css','app.css','tools/parcels/parcels.css','tools/parcels/dispatch.css','tools/parcels/labels.css','merchant/merchant.css','tools/pay/pay.css']
 function style(file){
   return new Promise(resolve=>{
     const link=document.createElement('link')

@@ -19,6 +19,7 @@ export function router(data,demo){
           {code:screen.key.endsWith('delivered')?'sample-delivered-link-for-demo':examples.code}:{}
       }
       if(screen.tool==='visits')params.token='example-visit'
+      if(screen.tool==='pay')params.id=screen.key==='pay/claim'?'claim-november':screen.path.startsWith('/pay/runs')?'week-50':'november'
       return {...screen,query,params,seeing:true}
     }
     const requested=parts(path)

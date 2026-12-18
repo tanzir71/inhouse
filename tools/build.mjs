@@ -27,9 +27,22 @@ copy('app/fonts', 'fonts')
 pages({status, write, copy, json})
 copy('app','demo',file=>file!=='app/demo')
 for(const file of ['actions','roles','rules'])write('demo/contracts/'+file+'.json',fs.readFileSync('contracts/'+file+'.json'))
-const examples=seed()
-write('demo/data/seed.json',JSON.stringify(examples))
+const {paySample,...examples}=seed()
+write('demo/data/noor.json',JSON.stringify(paySample))
 write('demo/data/tracking.json',JSON.stringify(trackingData(examples)))
+examples.chunks=[]
+for(const [table,rows] of Object.entries(examples.tables)){
+  const size=Buffer.byteLength(JSON.stringify(rows))
+  if(size<55000)continue
+  const piece=Math.max(1,Math.floor(700000*rows.length/size))
+  for(let start=0;start<rows.length;start+=piece){
+    const name=table+'-'+start
+    examples.chunks.push([name,table])
+    write('demo/data/'+name+'.json',JSON.stringify(rows.slice(start,start+piece)))
+  }
+  delete examples.tables[table]
+}
+write('demo/data/seed.json',JSON.stringify(examples))
 write('demo/config.json',JSON.stringify({demo:true,tools:Object.keys(status.tools).filter(t=>status.tools[t]!=='planned')}))
 write('demo/mark.svg',fs.readFileSync('site/mark.svg'))
 const precache=[...files.keys()].filter(name=>name.startsWith('demo/')&&!name.endsWith('/sw.js'))

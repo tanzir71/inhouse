@@ -2,6 +2,7 @@ import fs from 'node:fs'
 import {demoTime} from '../core/clock.js'
 import {parcelData} from './parcels.mjs'
 import {sampleSheet} from './import.mjs'
+import {payData} from './pay.mjs'
 const read=file=>JSON.parse(fs.readFileSync(new URL('./data/'+file+'.json',import.meta.url),'utf8'))
 const firms=[
   {id:'tandem',name:'Tandem Couriers',city:'Nairobi',currency:'KES',zone:'Africa/Nairobi'},
@@ -60,6 +61,7 @@ export function seed(extensions=[]){
   const random=()=>((state=Math.imul(state,1664525)+1013904223>>>0)/4294967296)
   const card=JSON.parse(fs.readFileSync('contracts/rules.json','utf8'))
   for(const extend of [parcelData,...extensions])extend({tables,random,read,now:demoTime,card})
+  const paySample=payData({tables,read,card})
   const directory=people.filter(p=>!p.rider&&!p.guest).map(({id,name,company,merchant,grants})=>({id,name,company,merchant,role:grants[0].role}))
-  return {revision:2,contentVersion:4,example:true,firms,directory,tables,now:demoTime,log:history(),sequence:4012,sample:sampleSheet(read),merchantSample:read('mwezi').orders}
+  return {revision:2,contentVersion:5,example:true,firms,directory,tables,now:demoTime,log:history(),sequence:4012,sample:sampleSheet(read),merchantSample:read('mwezi').orders,paySample}
 }

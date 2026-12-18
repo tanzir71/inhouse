@@ -1,0 +1,1714 @@
+{
+ "files": [
+  [
+   [
+    "1",
+    "Order",
+    "Customer",
+    "City",
+    "Placed",
+    "Amount",
+    "Kilos",
+    "State"
+   ],
+   [
+    "2",
+    "NH-20838",
+    "Bilal Aslam",
+    "Lahore",
+    "1/11/26",
+    "2,180",
+    "1",
+    "Delivered"
+   ],
+   [
+    "3",
+    "NH-20839",
+    "Hira Saeed",
+    "Karachi",
+    "1/11/26",
+    "5,400",
+    "2",
+    "Delivered"
+   ],
+   [
+    "4",
+    "NH-20840",
+    "Usman Tariq",
+    "Multan",
+    "1/11/26",
+    "990",
+    "1",
+    "Returned"
+   ],
+   [
+    "5",
+    "NH-20841",
+    "Ayesha Malik",
+    "Lahore",
+    "1/11/26",
+    "4,950",
+    "1",
+    "Delivered"
+   ],
+   [
+    "6",
+    "NH-20842",
+    "Sana Rauf",
+    "Lahore",
+    "1/11/26",
+    "1,310",
+    "1",
+    "Delivered"
+   ],
+   [
+    "7",
+    "NH-20843",
+    "Danish Ali",
+    "Quetta",
+    "2/11/26",
+    "3,725",
+    "2",
+    "Delivered"
+   ]
+  ],
+  [
+   [
+    "4",
+    "CN",
+    "Ref",
+    "Dest",
+    "Dlv date",
+    "COD",
+    "Wt",
+    "Chrg",
+    "Net",
+    "Inv"
+   ],
+   [
+    "5",
+    "77120431",
+    "NH20838",
+    "LHE",
+    "03-Nov",
+    "2180",
+    "1",
+    "272",
+    "1908",
+    "P-441"
+   ],
+   [
+    "6",
+    "77120432",
+    "NH20839",
+    "KHI",
+    "04-Nov",
+    "5400",
+    "2",
+    "364",
+    "5036",
+    "P-441"
+   ],
+   [
+    "7",
+    "77120434",
+    "NH20842",
+    "LHE",
+    "03-Nov",
+    "1310",
+    "1",
+    "263",
+    "1047",
+    "P-441"
+   ],
+   [
+    "8",
+    "77120435",
+    "NH20843",
+    "UET",
+    "06-Nov",
+    "3725",
+    "2",
+    "347",
+    "3378",
+    "P-441"
+   ],
+   [
+    "9",
+    "77120440",
+    "NH20844",
+    "LHE",
+    "04-Nov",
+    "2890",
+    "1",
+    "279",
+    "2611",
+    "P-441"
+   ],
+   [
+    "10",
+    "77120441",
+    "NH20845",
+    "ISB",
+    "05-Nov",
+    "1150",
+    "1",
+    "262",
+    "888",
+    "P-441"
+   ]
+  ]
+ ],
+ "match": [
+  [
+   [
+    true,
+    "NH-20841",
+    "Lahore",
+    "3 Nov",
+    "4,950",
+    "4,650",
+    "0",
+    "(drawn)",
+    "4,650",
+    "None",
+    "Delivered, never in a payout"
+   ],
+   [
+    true,
+    "NH-20902",
+    "Karachi",
+    "4 Nov",
+    "3,300",
+    "3,017",
+    "2,957",
+    "(drawn)",
+    "60",
+    "P-441",
+    "Charged for 3 kg, yours says 1 kg"
+   ],
+   [
+    true,
+    "NH-20917",
+    "Lahore",
+    "5 Nov",
+    "1,980",
+    "1,710",
+    "1,460",
+    "(drawn)",
+    "250",
+    "P-441",
+    "Delivery fee taken twice"
+   ],
+   [
+    true,
+    "NH-20960",
+    "Lahore",
+    "6 Nov",
+    "6,400",
+    "6,086",
+    "5,966",
+    "(drawn)",
+    "120",
+    "P-441",
+    "Other-city fee, address is in Lahore"
+   ],
+   [
+    true,
+    "NH-21011",
+    "Multan",
+    "8 Nov",
+    "2,240",
+    "1,968",
+    "0",
+    "(drawn)",
+    "1,968",
+    "None",
+    "Marked returned, customer has it"
+   ],
+   [
+    true,
+    "NH-21034",
+    "Faisalabad",
+    "9 Nov",
+    "1,520",
+    "1,255",
+    "1,005",
+    "(drawn)",
+    "250",
+    "P-441",
+    "Delivery fee taken twice"
+   ],
+   [
+    true,
+    "NH-21078",
+    "Lahore",
+    "10 Nov",
+    "4,100",
+    "3,809",
+    "3,689",
+    "(drawn)",
+    "120",
+    "P-441",
+    "Other-city fee, address is in Lahore"
+   ],
+   [
+    true,
+    "NH-21102",
+    "Islamabad",
+    "11 Nov",
+    "1,080",
+    "819",
+    "569",
+    "(drawn)",
+    "250",
+    "P-452",
+    "Delivery fee taken twice"
+   ],
+   [
+    true,
+    "NH-21155",
+    "Sialkot",
+    "13 Nov",
+    "3,750",
+    "3,462",
+    "0",
+    "(drawn)",
+    "3,462",
+    "None",
+    "Delivered, never in a payout"
+   ],
+   [
+    true,
+    "NH-21190",
+    "Karachi",
+    "14 Nov",
+    "2,660",
+    "2,383",
+    "2,258",
+    "(drawn)",
+    "125",
+    "P-452",
+    "Return fee on a delivered order"
+   ],
+   [
+    true,
+    "NH-21204",
+    "Lahore",
+    "15 Nov",
+    "1,720",
+    "1,453",
+    "1,333",
+    "(drawn)",
+    "120",
+    "P-452",
+    "Other-city fee, address is in Lahore"
+   ],
+   [
+    true,
+    "NH-21217",
+    "Peshawar",
+    "15 Nov",
+    "3,000",
+    "2,720",
+    "2,470",
+    "(drawn)",
+    "250",
+    "P-452",
+    "Delivery fee taken twice"
+   ],
+   [
+    true,
+    "NH-21240",
+    "Lahore",
+    "17 Nov",
+    "1,248",
+    "986",
+    "861",
+    "(drawn)",
+    "125",
+    "P-460",
+    "Return fee on a delivered order"
+   ],
+   [
+    true,
+    "NH-21266",
+    "Lahore",
+    "18 Nov",
+    "1,960",
+    "1,690",
+    "1,570",
+    "(drawn)",
+    "120",
+    "P-460",
+    "Other-city fee, address is in Lahore"
+   ],
+   [
+    true,
+    "NH-21301",
+    "Quetta",
+    "20 Nov",
+    "5,600",
+    "5,294",
+    "5,044",
+    "(drawn)",
+    "250",
+    "P-460",
+    "Delivery fee taken twice"
+   ],
+   [
+    true,
+    "NH-21318",
+    "Karachi",
+    "21 Nov",
+    "890",
+    "631",
+    "506",
+    "(drawn)",
+    "125",
+    "P-460",
+    "Return fee on a delivered order"
+   ],
+   [
+    true,
+    "NH-21340",
+    "Lahore",
+    "22 Nov",
+    "2,450",
+    "2,175",
+    "2,115",
+    "(drawn)",
+    "60",
+    "P-460",
+    "Charged for 2 kg, yours says 1 kg"
+   ],
+   [
+    true,
+    "NH-21377",
+    "Gujranwala",
+    "24 Nov",
+    "3,120",
+    "2,839",
+    "2,589",
+    "(drawn)",
+    "250",
+    "P-460",
+    "Delivery fee taken twice"
+   ],
+   [
+    true,
+    "NH-21402",
+    "Lahore",
+    "25 Nov",
+    "2,890",
+    "2,611",
+    "2,491",
+    "(drawn)",
+    "120",
+    "P-460",
+    "Other-city fee, address is in Lahore"
+   ],
+   [
+    true,
+    "NH-21418",
+    "Hyderabad",
+    "26 Nov",
+    "1,640",
+    "1,374",
+    "1,249",
+    "(drawn)",
+    "125",
+    "P-460",
+    "Return fee on a delivered order"
+   ]
+  ]
+ ],
+ "claim": [
+  [
+   [
+    false,
+    "NH-20841",
+    "Never paid",
+    "4,650",
+    "Will pay",
+    "P-471",
+    "Check the payout on 21 Dec"
+   ],
+   [
+    false,
+    "NH-21155",
+    "Never paid",
+    "3,462",
+    "Will pay",
+    "P-471",
+    "Check the payout on 21 Dec"
+   ],
+   [
+    true,
+    "NH-21011",
+    "Never paid",
+    "1,968",
+    "Says it came back",
+    "None",
+    "Send the signed slip"
+   ],
+   [
+    false,
+    "NH-20917",
+    "Charged twice",
+    "250",
+    "Will pay",
+    "P-471",
+    "Check the payout on 21 Dec"
+   ],
+   [
+    false,
+    "NH-21034",
+    "Charged twice",
+    "250",
+    "Will pay",
+    "P-471",
+    "Check the payout on 21 Dec"
+   ],
+   [
+    false,
+    "NH-21102",
+    "Charged twice",
+    "250",
+    "Will pay",
+    "P-471",
+    "Check the payout on 21 Dec"
+   ],
+   [
+    false,
+    "NH-21190",
+    "Return fee",
+    "125",
+    "Will pay",
+    "P-471",
+    "Check the payout on 21 Dec"
+   ],
+   [
+    false,
+    "NH-21240",
+    "Return fee",
+    "125",
+    "Will pay",
+    "P-471",
+    "Check the payout on 21 Dec"
+   ],
+   [
+    true,
+    "NH-20960",
+    "Other-city fee",
+    "120",
+    "Says address is outside",
+    "None",
+    "Send the signed slip"
+   ],
+   [
+    true,
+    "NH-21078",
+    "Other-city fee",
+    "120",
+    "Says address is outside",
+    "None",
+    "Send the signed slip"
+   ],
+   [
+    false,
+    "NH-21204",
+    "Other-city fee",
+    "120",
+    "Looking",
+    "None",
+    "Wait until 22 Dec"
+   ],
+   [
+    false,
+    "NH-21266",
+    "Other-city fee",
+    "120",
+    "Looking",
+    "None",
+    "Wait until 22 Dec"
+   ],
+   [
+    false,
+    "NH-20902",
+    "Weight",
+    "60",
+    "Sent a scale photo",
+    "None",
+    "Accept, 3 kg is right"
+   ],
+   [
+    false,
+    "NH-21340",
+    "Weight",
+    "60",
+    "Sent a scale photo",
+    "None",
+    "Accept, 3 kg is right"
+   ]
+  ]
+ ],
+ "runs": [
+  [
+   [
+    "Riders, 4 to 10 Dec",
+    "30",
+    "372,920",
+    "Farah Alam",
+    "Peter Njoroge",
+    "5 h",
+    "12 Dec",
+    "All"
+   ],
+   [
+    "Merchants, 5 to 11 Dec",
+    "30",
+    "1,904,880",
+    "Dennis Kariuki",
+    "Peter Njoroge",
+    "18 min",
+    "15 Dec",
+    "29 of 30"
+   ],
+   [
+    "Riders, 27 Nov to 3 Dec",
+    "29",
+    "366,410",
+    "Farah Alam",
+    "Peter Njoroge",
+    "3 h",
+    "5 Dec",
+    "All"
+   ],
+   [
+    "Merchants, 28 Nov to 4 Dec",
+    "28",
+    "1,961,300",
+    "Dennis Kariuki",
+    "Peter Njoroge",
+    "1 h",
+    "8 Dec",
+    "All"
+   ],
+   [
+    "Partners, November",
+    "3",
+    "74,350",
+    "Dennis Kariuki",
+    "Peter Njoroge",
+    "26 min",
+    "30 Nov",
+    "All"
+   ],
+   [
+    "Riders, 20 to 26 Nov",
+    "30",
+    "378,640",
+    "Farah Alam",
+    "Peter Njoroge",
+    "7 h",
+    "28 Nov",
+    "All"
+   ],
+   [
+    "Merchants, 21 to 27 Nov",
+    "29",
+    "1,876,240",
+    "Dennis Kariuki",
+    "Peter Njoroge",
+    "2 h",
+    "1 Dec",
+    "All"
+   ],
+   [
+    "Riders, 13 to 19 Nov",
+    "29",
+    "371,905",
+    "Farah Alam",
+    "Peter Njoroge",
+    "4 h",
+    "21 Nov",
+    "28 of 29"
+   ],
+   [
+    "Merchants, 14 to 20 Nov",
+    "27",
+    "1,902,115",
+    "Dennis Kariuki",
+    "Peter Njoroge",
+    "44 min",
+    "24 Nov",
+    "All"
+   ],
+   [
+    "Riders, 6 to 12 Nov",
+    "29",
+    "364,220",
+    "Farah Alam",
+    "Peter Njoroge",
+    "2 h",
+    "14 Nov",
+    "All"
+   ],
+   [
+    "Merchants, 7 to 13 Nov",
+    "28",
+    "1,869,470",
+    "Dennis Kariuki",
+    "Peter Njoroge",
+    "51 min",
+    "17 Nov",
+    "All"
+   ],
+   [
+    "Partners, October",
+    "3",
+    "71,900",
+    "Dennis Kariuki",
+    "Peter Njoroge",
+    "14 min",
+    "31 Oct",
+    "All"
+   ]
+  ]
+ ],
+ "run": [
+  [
+   [
+    "Brian Otieno",
+    "Kilimani",
+    "112",
+    "91%",
+    "(drawn)",
+    "2,496",
+    "1,500",
+    "0",
+    "17,436",
+    "Ready"
+   ],
+   [
+    "Faith Njeri",
+    "Kasarani",
+    "131",
+    "91%",
+    "(drawn)",
+    "3,216",
+    "1,500",
+    "−1,800",
+    "18,636",
+    "Ready"
+   ],
+   [
+    "Kevin Mwangi",
+    "Kilimani",
+    "98",
+    "89%",
+    "(drawn)",
+    "2,304",
+    "1,000",
+    "0",
+    "15,064",
+    "Ready"
+   ],
+   [
+    "Grace Muthoni",
+    "Kilimani",
+    "87",
+    "74%",
+    "(drawn)",
+    "2,440",
+    "0",
+    "0",
+    "12,880",
+    "On hold"
+   ],
+   [
+    "Samuel Kariuki",
+    "Westlands",
+    "104",
+    "90%",
+    "(drawn)",
+    "2,208",
+    "1,000",
+    "−2,310",
+    "13,378",
+    "Ready"
+   ],
+   [
+    "Amina Hassan",
+    "Kasarani",
+    "93",
+    "86%",
+    "(drawn)",
+    "1,928",
+    "0",
+    "−6,120",
+    "6,968",
+    "Ready"
+   ],
+   [
+    "Dennis Kiptoo",
+    "Embakasi",
+    "140",
+    "97%",
+    "(drawn)",
+    "960",
+    "2,000",
+    "0",
+    "18,360",
+    "Ready"
+   ],
+   [
+    "Joseph Barasa",
+    "Nakuru",
+    "88",
+    "93%",
+    "(drawn)",
+    "4,096",
+    "1,000",
+    "0",
+    "15,656",
+    "Ready"
+   ],
+   [
+    "Peter Ochieng",
+    "Westlands",
+    "116",
+    "92%",
+    "(drawn)",
+    "2,664",
+    "1,500",
+    "−940",
+    "17,144",
+    "Ready"
+   ],
+   [
+    "Omar Said",
+    "Mombasa",
+    "79",
+    "88%",
+    "(drawn)",
+    "2,320",
+    "0",
+    "0",
+    "12,590",
+    "Ready"
+   ],
+   [
+    "Esther Nduta",
+    "Kilimani",
+    "64",
+    "90%",
+    "(drawn)",
+    "768",
+    "0",
+    "0",
+    "7,808",
+    "Ready"
+   ],
+   [
+    "Ruth Wambui",
+    "Kasarani",
+    "72",
+    "85%",
+    "(drawn)",
+    "1,680",
+    "0",
+    "−780",
+    "9,540",
+    "Ready"
+   ],
+   [
+    "Lilian Chebet",
+    "Westlands",
+    "101",
+    "94%",
+    "(drawn)",
+    "1,504",
+    "1,000",
+    "0",
+    "14,624",
+    "Ready"
+   ],
+   [
+    "Mercy Achieng",
+    "Kasarani",
+    "95",
+    "90%",
+    "(drawn)",
+    "1,632",
+    "1,000",
+    "0",
+    "14,032",
+    "On hold"
+   ],
+   [
+    "John Maina",
+    "Westlands",
+    "110",
+    "95%",
+    "(drawn)",
+    "2,408",
+    "1,500",
+    "−350",
+    "16,758",
+    "Ready"
+   ],
+   [
+    "Alice Wairimu",
+    "Kilimani",
+    "83",
+    "87%",
+    "(drawn)",
+    "1,856",
+    "0",
+    "0",
+    "11,816",
+    "Ready"
+   ],
+   [
+    "David Kimani",
+    "Nakuru",
+    "77",
+    "89%",
+    "(drawn)",
+    "3,728",
+    "0",
+    "0",
+    "12,968",
+    "Ready"
+   ],
+   [
+    "Hassan Juma",
+    "Mombasa",
+    "106",
+    "92%",
+    "(drawn)",
+    "2,032",
+    "1,000",
+    "0",
+    "16,812",
+    "Ready"
+   ],
+   [
+    "Janet Moraa",
+    "Westlands",
+    "91",
+    "88%",
+    "(drawn)",
+    "1,776",
+    "0",
+    "0",
+    "12,696",
+    "Ready"
+   ],
+   [
+    "Isaac Rono",
+    "Nakuru",
+    "84",
+    "90%",
+    "(drawn)",
+    "3,448",
+    "0",
+    "−420",
+    "13,108",
+    "Ready"
+   ],
+   [
+    "Beatrice Akinyi",
+    "Kasarani",
+    "68",
+    "86%",
+    "(drawn)",
+    "832",
+    "0",
+    "0",
+    "8,312",
+    "Ready"
+   ],
+   [
+    "Collins Wekesa",
+    "Embakasi",
+    "122",
+    "94%",
+    "(drawn)",
+    "1,120",
+    "1,500",
+    "0",
+    "16,040",
+    "Ready"
+   ]
+  ]
+ ],
+ "merchant-payables": [
+  [
+   [
+    false,
+    "Mwezi Cosmetics",
+    "Joyce Gathoni",
+    "Weekly, Sunday",
+    "20 Dec",
+    "412",
+    "1,204,300",
+    "(drawn)",
+    "139,663",
+    "1,064,637",
+    "Bank, Acacia Bank 2210",
+    "Ready"
+   ],
+   [
+    false,
+    "Soko Gadgets",
+    "Jane Wairimu",
+    "Twice a week",
+    "18 Dec",
+    "186",
+    "1,962,400",
+    "(drawn)",
+    "88,224",
+    "1,874,176",
+    "Mobile money 208",
+    "Due today"
+   ],
+   [
+    false,
+    "Acacia Shoes",
+    "Ali Hussein",
+    "Weekly, Sunday",
+    "20 Dec",
+    "231",
+    "988,750",
+    "(drawn)",
+    "91,258",
+    "897,492",
+    "Bank, Savanna Trust 118",
+    "Ready"
+   ],
+   [
+    false,
+    "Pamoja Books",
+    "Rose Atieno",
+    "Monthly, 1st",
+    "1 Jan",
+    "544",
+    "96,400",
+    "(drawn)",
+    "145,864",
+    "−49,464",
+    "They owe you",
+    "Send invoice"
+   ],
+   [
+    false,
+    "Kanga House",
+    "Said Bakari",
+    "Weekly, Sunday",
+    "13 Dec",
+    "97",
+    "421,900",
+    "(drawn)",
+    "74,139",
+    "347,761",
+    "Bank, Coast Bank 774",
+    "Late, 5 days"
+   ],
+   [
+    false,
+    "Tumaini Baby",
+    "Lucy Chege",
+    "Weekly, Sunday",
+    "20 Dec",
+    "158",
+    "372,100",
+    "(drawn)",
+    "55,031",
+    "317,069",
+    "Mobile money 482",
+    "On hold"
+   ],
+   [
+    false,
+    "Jirani Pharmacy",
+    "Paul Mutua",
+    "Weekly, Sunday",
+    "20 Dec",
+    "203",
+    "514,800",
+    "(drawn)",
+    "64,188",
+    "450,612",
+    "Bank, Acacia Bank 9051",
+    "Ready"
+   ],
+   [
+    false,
+    "Rafiki Phones",
+    "Sam Oduya",
+    "Twice a week",
+    "18 Dec",
+    "88",
+    "1,431,000",
+    "(drawn)",
+    "50,370",
+    "1,380,630",
+    "Mobile money 377",
+    "Due today"
+   ],
+   [
+    false,
+    "Zawadi Gifts",
+    "Joy Nyambura",
+    "Weekly, Sunday",
+    "20 Dec",
+    "121",
+    "208,600",
+    "(drawn)",
+    "41,066",
+    "167,534",
+    "Mobile money 903",
+    "Ready"
+   ],
+   [
+    false,
+    "Mlima Outdoor",
+    "Eric Kimutai",
+    "Every 2 weeks",
+    "27 Dec",
+    "64",
+    "318,900",
+    "(drawn)",
+    "23,589",
+    "295,311",
+    "Bank, Rift Bank 610",
+    "Ready"
+   ],
+   [
+    false,
+    "Nyota Kids",
+    "Faith Wambui",
+    "Weekly, Sunday",
+    "20 Dec",
+    "142",
+    "264,700",
+    "(drawn)",
+    "51,207",
+    "213,493",
+    "Mobile money 140",
+    "Ready"
+   ],
+   [
+    false,
+    "Bidii Tools",
+    "Tom Were",
+    "Weekly, Sunday",
+    "20 Dec",
+    "73",
+    "402,150",
+    "(drawn)",
+    "31,762",
+    "370,388",
+    "Bank, Savanna Trust 552",
+    "Ready"
+   ],
+   [
+    false,
+    "Uzuri Home",
+    "Nadia Yusuf",
+    "Weekly, Sunday",
+    "20 Dec",
+    "109",
+    "587,300",
+    "(drawn)",
+    "52,153",
+    "535,147",
+    "Bank, Coast Bank 331",
+    "Ready"
+   ],
+   [
+    false,
+    "Karibu Crafts",
+    "Leah Nekesa",
+    "Weekly, Sunday",
+    "20 Dec",
+    "52",
+    "143,900",
+    "(drawn)",
+    "18,299",
+    "125,601",
+    "Mobile money 265",
+    "Ready"
+   ],
+   [
+    false,
+    "Simba Sports",
+    "Victor Odhiambo",
+    "Every 2 weeks",
+    "27 Dec",
+    "81",
+    "356,200",
+    "(drawn)",
+    "34,562",
+    "321,638",
+    "Bank, Acacia Bank 4417",
+    "Ready"
+   ]
+  ]
+ ],
+ "people": [
+  [
+   [
+    "Kanga House",
+    "Merchant",
+    "347,761",
+    "Late, 5 days",
+    "Changed 16 Dec",
+    "(drawn)"
+   ],
+   [
+    "Soko Gadgets",
+    "Merchant",
+    "1,874,176",
+    "Today",
+    "Checked",
+    "(drawn)"
+   ],
+   [
+    "Rafiki Phones",
+    "Merchant",
+    "1,380,630",
+    "Today",
+    "Checked",
+    "(drawn)"
+   ],
+   [
+    "Mwezi Cosmetics",
+    "Merchant",
+    "1,064,637",
+    "20 Dec",
+    "Checked",
+    "(drawn)"
+   ],
+   [
+    "Acacia Shoes",
+    "Merchant",
+    "897,492",
+    "20 Dec",
+    "Checked",
+    "(drawn)"
+   ],
+   [
+    "Uzuri Home",
+    "Merchant",
+    "535,147",
+    "20 Dec",
+    "Checked",
+    "(drawn)"
+   ],
+   [
+    "Brian Otieno",
+    "Rider",
+    "17,436",
+    "20 Dec",
+    "Checked",
+    "(drawn)"
+   ],
+   [
+    "Faith Njeri",
+    "Rider",
+    "18,636",
+    "20 Dec",
+    "Checked",
+    "(drawn)"
+   ],
+   [
+    "Amina Hassan",
+    "Rider",
+    "6,968",
+    "20 Dec",
+    "Changed 14 Dec",
+    "(drawn)"
+   ],
+   [
+    "Grace Muthoni",
+    "Rider",
+    "12,880",
+    "On hold",
+    "Checked",
+    "(drawn)"
+   ],
+   [
+    "Coast Parcel Point",
+    "Partner counter",
+    "41,200",
+    "31 Dec",
+    "Checked",
+    "(drawn)"
+   ],
+   [
+    "Lakeside Counter",
+    "Partner counter",
+    "18,650",
+    "31 Dec",
+    "Checked",
+    "(drawn)"
+   ],
+   [
+    "Pwani Spices",
+    "Merchant",
+    "0",
+    "Not yet",
+    "Missing",
+    "(drawn)"
+   ],
+   [
+    "Zawadi Gifts",
+    "Merchant",
+    "167,534",
+    "20 Dec",
+    "Checked",
+    "(drawn)"
+   ],
+   [
+    "Jirani Pharmacy",
+    "Merchant",
+    "450,612",
+    "20 Dec",
+    "Checked",
+    "(drawn)"
+   ],
+   [
+    "Nyota Kids",
+    "Merchant",
+    "213,493",
+    "20 Dec",
+    "Checked",
+    "(drawn)"
+   ]
+  ]
+ ],
+ "on-hold": [
+  [
+   [
+    [
+     "Tumaini Baby",
+     "Merchant"
+    ],
+    "317,069",
+    "(drawn)",
+    [
+     "Two customers say they paid twice",
+     "Lucy Chege sent receipts"
+    ]
+   ],
+   [
+    [
+     "Delta Pack",
+     "Merchant"
+    ],
+    "142,000",
+    "(drawn)",
+    [
+     "Same bank account as Delta Supplies",
+     "Waiting for papers"
+    ]
+   ],
+   [
+    [
+     "Delta Supplies",
+     "Merchant"
+    ],
+    "142,000",
+    "(drawn)",
+    [
+     "Same bank account as Delta Pack",
+     "Waiting for papers"
+    ]
+   ],
+   [
+    [
+     "Lulu Traders",
+     "Merchant"
+    ],
+    "118,400",
+    "(drawn)",
+    [
+     "62% of parcels came back",
+     "Nobody has asked yet"
+    ]
+   ],
+   [
+    [
+     "Mercy Achieng",
+     "Rider"
+    ],
+    "14,032",
+    "(drawn)",
+    [
+     "Says 6 parcels are missing",
+     "Farah is checking"
+    ]
+   ],
+   [
+    [
+     "Grace Muthoni",
+     "Rider"
+    ],
+    "12,880",
+    "(drawn)",
+    [
+     "Questioned 14 parcels",
+     "9 added, 5 left"
+    ]
+   ]
+  ],
+  [
+   [
+    "Bidii Tools",
+    "Merchant",
+    "61,300",
+    "1",
+    "Order paid twice",
+    "Took one back, paid the rest",
+    "Peter Njoroge"
+   ],
+   [
+    "Samuel Kariuki",
+    "Rider",
+    "11,906",
+    "2",
+    "Fuel receipt missing",
+    "Receipt came, paid in full",
+    "Farah Alam"
+   ],
+   [
+    "Uzuri Home",
+    "Merchant",
+    "204,150",
+    "3",
+    "New bank account",
+    "Called Nadia, it was right",
+    "Peter Njoroge"
+   ],
+   [
+    "Omar Said",
+    "Rider",
+    "9,240",
+    "1",
+    "Photo used twice",
+    "Cleared, two parcels at one gate",
+    "Nadia Karim"
+   ],
+   [
+    "Karibu Crafts",
+    "Merchant",
+    "38,600",
+    "1",
+    "Wrong rate for 12 parcels",
+    "Fixed, paid 420 more",
+    "Dennis Kariuki"
+   ],
+   [
+    "Kisii Crafts",
+    "Merchant",
+    "22,480",
+    "6",
+    "Never answered three calls",
+    "Kept back, account closed",
+    "Peter Njoroge"
+   ],
+   [
+    "Hassan Juma",
+    "Rider",
+    "14,112",
+    "2",
+    "Cash 800 short",
+    "Paid, 800 taken off",
+    "Farah Alam"
+   ],
+   [
+    "Simba Sports",
+    "Merchant",
+    "96,040",
+    "1",
+    "Return counted twice",
+    "Fixed, paid in full",
+    "Dennis Kariuki"
+   ]
+  ]
+ ],
+ "ledger": [
+  [
+   [
+    "J-48212",
+    "5:30 pm",
+    "R-112, cash counted",
+    "Joseph Barasa",
+    "Hub safe, Kilimani",
+    "12,640",
+    "Mercy Achieng"
+   ],
+   [
+    "J-48211",
+    "5:12 pm",
+    "COD delivered, 14 parcels",
+    "Riders",
+    "Owed to merchants",
+    "38,420",
+    "Parcels"
+   ],
+   [
+    "J-48210",
+    "4:52 pm",
+    "R-110, cash counted",
+    "Lilian Chebet",
+    "Hub safe, Westlands",
+    "36,480",
+    "Janet Moraa"
+   ],
+   [
+    "J-48209",
+    "4:10 pm",
+    "Payout, Karibu Crafts",
+    "Owed to merchants",
+    "Mobile money 265",
+    "118,200",
+    "Peter Njoroge"
+   ],
+   [
+    "J-48208",
+    "3:45 pm",
+    "Fuel, R-108 short 2,300",
+    "Samuel Kariuki",
+    "Fuel cost",
+    "2,300",
+    "Farah Alam"
+   ],
+   [
+    "J-48207",
+    "3:40 pm",
+    "R-109, cash counted",
+    "Peter Ochieng",
+    "Hub safe, Westlands",
+    "30,260",
+    "Janet Moraa"
+   ],
+   [
+    "J-48206",
+    "3:40 pm",
+    "R-109, short",
+    "Peter Ochieng",
+    "Owed by rider",
+    "940",
+    "Parcels"
+   ],
+   [
+    "J-48205",
+    "2:30 pm",
+    "Bank, slip 2198",
+    "On its way to the bank",
+    "Acacia Bank 2210",
+    "402,000",
+    "Bank file"
+   ],
+   [
+    "J-48204",
+    "1:05 pm",
+    "Correction to P-118, 17 Dec",
+    "Delivery income",
+    "Owed to Uzuri Home",
+    "420",
+    "Dennis Kariuki"
+   ],
+   [
+    "J-48203",
+    "12:35 pm",
+    "R-104, cash counted",
+    "Ruth Wambui",
+    "Hub safe, Kasarani",
+    "22,000",
+    "Mercy Achieng"
+   ],
+   [
+    "J-48202",
+    "11:20 am",
+    "Delivery charges, 96 parcels",
+    "Owed to merchants",
+    "Delivery income",
+    "27,360",
+    "Parcels"
+   ],
+   [
+    "J-48201",
+    "10:02 am",
+    "Returns, 11 parcels",
+    "Owed to merchants",
+    "Return income",
+    "1,540",
+    "Parcels"
+   ],
+   [
+    "J-48200",
+    "9:30 am",
+    "Bank, slip 2197",
+    "On its way to the bank",
+    "Acacia Bank 2210",
+    "318,500",
+    "Bank file"
+   ]
+  ],
+  [
+   [
+    "Delivery income",
+    "420",
+    ""
+   ],
+   [
+    "Owed to Uzuri Home",
+    "",
+    "420"
+   ]
+  ]
+ ],
+ "rates": [
+  [
+   [
+    "Same area",
+    "220",
+    "250",
+    "280",
+    "330",
+    "430",
+    "620"
+   ],
+   [
+    "Next day, in the city",
+    "280",
+    "314",
+    "348",
+    "410",
+    "540",
+    "780"
+   ],
+   [
+    "Same day, in the city",
+    "450",
+    "490",
+    "530",
+    "610",
+    "780",
+    "1,100"
+   ],
+   [
+    "Nearby towns",
+    "350",
+    "390",
+    "430",
+    "510",
+    "670",
+    "960"
+   ],
+   [
+    "Nakuru",
+    [
+     "450",
+     "470"
+    ],
+    [
+     "500",
+     "520"
+    ],
+    [
+     "550",
+     "570"
+    ],
+    [
+     "650",
+     "670"
+    ],
+    [
+     "850",
+     "870"
+    ],
+    [
+     "1,220",
+     "1,240"
+    ]
+   ],
+   [
+    "Mombasa",
+    "480",
+    "535",
+    "590",
+    "700",
+    "920",
+    "1,320"
+   ],
+   [
+    "Kisumu",
+    "480",
+    "535",
+    "590",
+    "700",
+    "920",
+    "1,320"
+   ]
+  ],
+  [
+   [
+    "Standard",
+    "38",
+    "Under 50 a month",
+    "As the card",
+    "As the card",
+    "Half price",
+    "61",
+    "None"
+   ],
+   [
+    "Small shop",
+    "31",
+    "50 to 300 a month",
+    "As the card",
+    "10% off",
+    "KES 140",
+    "48",
+    "None"
+   ],
+   [
+    "Large shop",
+    "9",
+    "Over 300 a month",
+    "18% off",
+    "20% off",
+    "KES 120",
+    "36",
+    "Review on 5 Jan"
+   ],
+   [
+    "Books and papers",
+    "2",
+    "Flat price",
+    "KES 250",
+    "None",
+    "KES 100",
+    "31",
+    "None"
+   ],
+   [
+    "Own price",
+    "4",
+    "Agreed one by one",
+    "Varies",
+    "Varies",
+    "Varies",
+    "40",
+    "Kanga House ends 31 Dec"
+   ]
+  ]
+ ]
+}
