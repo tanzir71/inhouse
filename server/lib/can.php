@@ -71,6 +71,7 @@ function identity(Database $db,array $auth):array {
         $link=$db->one('SELECT * FROM link WHERE token_hash=? AND ends_at>? AND revoked_at IS NULL',[$auth['link'],now()]);
         if(!$link)missing();
         if($link['kind']==='rider'&&!$db->value("SELECT 1 FROM run WHERE id=? AND state IN ('sent','out','back') AND rider_id=?",[$link['about_id'],$link['person_id']]))missing();
+        if($link['kind']==='visits'&&!$db->value('SELECT 1 FROM route WHERE id=? AND person_id=? AND sent_at IS NOT NULL',[$link['about_id'],$link['person_id']]))missing();
         $p=$link['person_id']?personnel($db,$link['person_id']):['id'=>null,'name'=>'Visitor'];
         return $p+['link'=>$link];
     }
