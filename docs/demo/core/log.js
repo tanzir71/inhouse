@@ -6,7 +6,7 @@ export function appendLog(state,who,action,reply,options={},changes=[],says){
   const reversible=reply.ok&&action.undo&&changes.length&&!neverUndo.has(action.name)
   const until=reversible?after(when,window):null
   const via=options.via||'page'
-  const author=who?.assistant?who.assistant.name+', for '+who.name:who?.name||'Visitor'
+  const author=via==='browser_tool'?'Browser assistant, for '+who.name:who?.assistant?who.assistant.name+', for '+who.name:who?.name||'Visitor'
   const result=reply.ok?(options.dry_run?'preview':'done'):reply.code
   const description=says||action.title||action.name
   const entry={id:++state.sequence,at:when,author,person:who?.id,company:who?.company,merchant:who?.merchant,

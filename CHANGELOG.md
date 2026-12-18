@@ -2,6 +2,12 @@
 
 ## In development
 
+- Added MCP, CLI and optional browser tools, merchant batch review, approval links and a Runs walkthrough.
+- Added Access roles, reviews, passkey support behind a switch, three app clients and eight installation presets.
+- Added Checks schedules, evidence, responses and decisions, including a separate read-only query process.
+- Added Plan purchasing, stock counts, receiving and order replies, and Visits routes, photos, schedules and saved phone work.
+- Added Pay file matching, claims, rates, payout drafts, holds, account review and the ledger.
+
 - Added server-side staff access, approvals and reviews, plus an installation report that works on a private copy. No server release has been verified.
 - Added server-side Parcels, merchant operations, tracking links and codes, pickup scans, staff and rider counts, scheduled messages, shared sheets and callbacks. These are still awaiting verification.
 - Started the PHP server with SQLite transactions, role and place checks, approval requests, encrypted log snapshots and a PHP version of the example rules.

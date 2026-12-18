@@ -182,7 +182,7 @@ export function createActions({store,contracts,handlers}){
       return options.dry_run?reply:appendLog(state,who,action??{name},reply,options)
     }
   }
-  return async function act(name,input={},actor={},options={}){
+  async function act(name,input={},actor={},options={}){
     // Approval is reachable only through access.answer and its own permission check.
     const {once,why,dry_run=false,confirm=false,via='page',seen_version}=options
     const secret=!dry_run&&['parcels.make_shop_key','access.connect_assistant','access.connect_app','parcels.set_shop_news'].includes(name)?
@@ -195,6 +195,11 @@ export function createActions({store,contracts,handlers}){
     }else if(secret&&reply.result)delete reply.result.issued
     return reply
   }
+  act.allowed=(names,actor)=>store.transaction(state=>{
+    const who=identity(state,actor),policy=policyFor(contracts.roles,state,who.company)
+    return names.filter(name=>can(policy,who,actions.get(name),{via:'browser_tool',at:state.now}).ok)
+  },{readOnly:true})
+  return act
 }
 
 export function undo(ctx){

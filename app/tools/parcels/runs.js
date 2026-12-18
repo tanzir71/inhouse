@@ -95,12 +95,13 @@ export async function runsPage(ctx){
   const readyNow=ready.includes(current)
   return shell(ctx,{title:'Runs',hint:ready.length+' ready, '+(runs.length-ready.length)+' sent or back',selected:'/parcels/runs',
     counts:{'/parcels/runs':runs.length},actions:[
+      ctx.demo&&ctx.route.key==='parcels/runs'?button('Try assistant',()=>go('/parcels/runs?assistant=1'),'s'):nothing,
       button('Print list',()=>window.print(),'','print'),button('Plan again',()=>plan(ctx)),
       button('Send '+ready.length+' runs',()=>send(ctx,ready),'p','',!ready.length)],
     body:html`<div class="workspace dispatch">
     <section class="scroll run-list"><div class="bh"><b>Tonight, 18 Dec</b><span class="sp"></span>Kilimani hub</div>
     <table><thead><tr><th>Run</th><th>Rider</th><th>Stops</th><th class="r">Collect</th><th>Load</th><th>Back by</th></tr></thead><tbody>
-    ${runs.map(r=>html`<tr class=${r.id===current.id?'sel':''} @click=${()=>filters({run:r.id})}>
+    ${runs.map(r=>html`<tr data-record=${r.id} class=${r.id===current.id?'sel':''} @click=${()=>filters({run:r.id})}>
       <td><button type="button" class="h">${r.id}</button></td><td>${r.rider_name}</td><td>${r.stops.length}</td><td class="r">${money(r.cash)}</td>
       <td><div class="pb"><i style=${'width:'+Math.min(100,r.stops.length/14*100)+'%'}></i></div></td><td>${r.back_by}</td></tr>`)}</tbody></table>
       <div class="bh"><b>${left.length} parcels don’t fit tonight</b></div>
@@ -115,7 +116,7 @@ export async function runsPage(ctx){
     ${line('Delivered first time',current.first)}${line('Vehicle',current.vehicle)}${line('Holding now','KES '+money(current.holding)+' of '+money(current.limit))}
     ${readyNow?button('Add a parcel by number or scan',()=>addToRun(ctx,[current],[]),'s','plus'):nothing}</div>
     <table><thead><tr><th></th><th>Stop</th><th class="r">Collect</th></tr></thead><tbody>
-    ${current.stops.map((p,i)=>html`<tr><td>${i+1}</td><td>${jump('/parcels/orders/'+p.id,p.street||p.address)}</td><td class="r">${money(p.cash)}</td></tr>`)}</tbody></table>
+    ${current.stops.map((p,i)=>html`<tr data-record=${p.id}><td>${i+1}</td><td>${jump('/parcels/orders/'+p.id,p.street||p.address)}</td><td class="r">${money(p.cash)}</td></tr>`)}</tbody></table>
     <div class="pad">${line('To collect','KES '+money(current.cash))}
       ${line('Under the cash limit',money(current.cash)+' of '+money(current.limit))}
       <div class="run-actions">${readyNow?button('Confirm run',()=>send(ctx,[current]),'p'):nothing}

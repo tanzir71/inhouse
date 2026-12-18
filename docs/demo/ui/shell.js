@@ -49,7 +49,7 @@ export function shell(ctx,{title,hint,actions,body,selected,counts={},tool=ctx.t
   const path=selected??ctx.route.path.split('?')[0]
   const drawer=()=>dialog({title:cap(tool),compact:true,body:navigation(ctx,tool,path,counts,true)})
   return html`<div class="app" data-tool=${tool}>${navigation(ctx,tool,path,counts)}
-  <main class="main" id="main">
+  <main class="main" id="main"><div id="assistant"></div>
     <div class="offline" ?hidden=${navigator.onLine} role="status">No connection. Work saved on this device will be sent when you reconnect.</div>
     <div class="bar"><button type="button" aria-label="Open menu" class="open-menu" @click=${drawer}>${brand(16)}</button>
     <h1>${title}</h1>${hint?html`<span class="mu">${hint}</span>`:nothing}<span class="sp"></span>${actions??nothing}</div>

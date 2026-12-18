@@ -1,3 +1,4 @@
+import {pageTools,leaveTools} from './core/browser-tools.js'
 import {html,render,button,notify} from './ui/view.js'
 import {denied,offline,toolsMenu} from './ui/shell.js'
 import {router,firstPage,go} from './router.js'
@@ -139,7 +140,7 @@ async function demoClient(config,contracts){
     }
     return files.get(key)
   }
-  return {act:dispatch,privateMatch,store,handlers,files,...data}
+  return {act:dispatch,allowed:act.allowed,privateMatch,store,handlers,files,...data}
 }
 function routeTool(route){
   if(route.tool==='shared')return route.key==='shared/log'?'parcels':'shared'
@@ -172,6 +173,7 @@ async function run(){
     else go(firstPage[id])
   }
   async function refresh(){
+    leaveTools()
     const generation=++revision
     for(const dialog of document.querySelectorAll('dialog[open]'))dialog.close()
     const route=routing.resolve(location.hash)
@@ -238,6 +240,7 @@ async function run(){
     render(body,target)
     document.title=(target.querySelector('h1')?.textContent.trim()||'Tools')+' | '+words.brand
     if(extra)toolsMenu(ctx)
+    else await pageTools(ctx,app.allowed)
   }
   window.addEventListener('hashchange',refresh)
   window.addEventListener('online',offline)
