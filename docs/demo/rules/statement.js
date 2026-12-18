@@ -33,7 +33,7 @@ export function matchStatements(orders,lines){
     const paid=matches.get(order)
     const info={...order,they_paid:sum(paid,'they_paid')}
     if(paid.length){
-      info.charged_kg=Math.max(...paid.map(p=>p.charged_kg||0))
+      info.charged_kg=order.weight_kg?Math.max(...paid.map(p=>p.charged_kg||0)):0
       info.marked_returned=paid.some(p=>p.marked_returned)
       info.other_city=paid.some(p=>p.other_city)
     }

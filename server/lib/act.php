@@ -205,7 +205,7 @@ function act(Database $db,string $name,array $input,array $auth,array $options=[
         if(isset($key)&&($reply['ok']||($reply['code']??null)==='waiting')&&!isset($who['link']['proof_only'])){
             $saved=$reply;
             if(is_array($saved['result']??null))unset($saved['result']['secret']);
-            if($name!=='parcels.open_with_code'&&$name!=='parcels.make_links'&&$c->action['kind']!=='read'){
+            if(!in_array($name,['parcels.open_with_code','parcels.make_links','pay.payout_file'],true)&&$c->action['kind']!=='read'){
                 $db->add('once',['key'=>$key,'action'=>$name,'person_id'=>$who['id'],'at'=>now(),'answer'=>$db->seal(encode($saved)),'fingerprint'=>$fingerprint]);
             }
         }

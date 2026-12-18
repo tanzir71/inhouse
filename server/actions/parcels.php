@@ -37,7 +37,7 @@ function hub(Context $c,?string $asked=null):array {
     return $row;
 }
 function liveRates(Database $db,?int $version=null):array {
-    $rate=$version?$db->row('rate_version',(string)$version,'version'):$db->one("SELECT * FROM rate_version WHERE state='live' ORDER BY version DESC LIMIT 1");
+    $rate=$version?$db->row('rate_version',(string)$version,'version'):$db->one("SELECT * FROM rate_version WHERE state='live' AND (from_on IS NULL OR from_on<=?) ORDER BY from_on DESC, version DESC LIMIT 1",[gmdate('Y-m-d')]);
     return ['card'=>decode($rate['card']??null,contract('rules')),'version'=>$rate['version']??null];
 }
 const PARCEL_FROM=" FROM parcel p JOIN merchant m ON m.id=p.merchant_id LEFT JOIN place h ON p.hub_id=h.id

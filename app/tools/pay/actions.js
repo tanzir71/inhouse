@@ -67,7 +67,10 @@ function make(ctx){
 function explain(ctx){
   if(ctx.who.merchant&&!ctx.input.run)return explainShop(ctx)
   const {run:id,person,merchant,order}=ctx.input
-  if(order)return ctx.rows('gap').find(r=>r.order===order)??missing()
+  if(order){
+    if(!ctx.can(ctx.policy,ctx.who,ctx.actions.get('pay.gaps'),{at:ctx.at,via:ctx.options.via}).ok)missing()
+    return ctx.rows('gap').find(r=>r.order===order)??missing()
+  }
   if(!id)return payables(ctx).filter(r=>!person||r.person===person)
   const list=lines(ctx,id).filter(l=>(!person||l.person===person)&&(!merchant||l.merchant===merchant))
   if(ctx.who.merchant||ctx.who.grants.some(g=>g.role==='rider'))return {lines:list}
@@ -117,7 +120,7 @@ function approve(ctx){
 }
 function payout(ctx){
   const r=ctx.record,format=ctx.input.format
-  if(ctx.who.assistant||ctx.options.via!=='page')refuse('not_allowed','A person must download a payout file from the page.')
+  if(ctx.who.assistant||ctx.options.via!=='page'||ctx.options.dry_run)refuse('not_allowed','A person must download a payout file from the page.')
   if(r.state!=='approved')bad('Have the run approved before making the file.')
   const columns=ctx.rows('payout_format').find(f=>f.format===format)?.columns??defaultColumns
   const rows=[]

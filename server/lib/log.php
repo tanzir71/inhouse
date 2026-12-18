@@ -20,7 +20,7 @@ function journal(Database $db,array $who,string $name,array $answer,array $optio
     $prev=$db->one('SELECT n,hash FROM log ORDER BY n DESC LIMIT 1');
     $id=uid();$n=($prev['n']??0)+1;
     $result=$answer['ok']?'done':match($answer['code']){'waiting'=>'waiting','failed'=>'failed',default=>'refused'};
-    $undo=($task['undo']??null)&&$changes&&$answer['ok']&&empty($who['link'])?now($name==='access.change_role'?604800:3600):null;
+    $undo=($task['undo']??null)&&$changes&&$answer['ok']&&empty($who['link'])&&!in_array($name,['pay.hold_line','pay.came_back'],true)?now($name==='access.change_role'?604800:3600):null;
     $first=$changes?reset($changes):[];
     $place=$first['after']['hub_id']??$first['after']['place_id']??$options['place']??null;
     $author=$who['name']??'Visitor';

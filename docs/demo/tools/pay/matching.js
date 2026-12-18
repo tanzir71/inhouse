@@ -102,7 +102,7 @@ export function matchingActions(files){
     'pay.close_claim':{run:ctx=>{
       const c=ctx.get('claim',ctx.input.claim)
       if(c.state!=='claimed')bad('This claim is closed.')
-      const pending=ctx.rows('gap').filter(r=>r.claim===c.id&&r.answer==='looking')
+      const pending=ctx.rows('gap').filter(r=>r.statement===c.statement&&!r.ignored&&(!r.claim||r.claim===c.id&&r.answer==='looking'))
       if(pending.length){
         const s=ctx.put('statement',{title:'Carried forward · '+ctx.get('statement',c.statement).title,state:'gaps',at:ctx.at,count:pending.length,paid:sum(pending,'they_paid'),due:sum(pending,'should_pay'),payouts:0})
         for(const r of pending)ctx.put('gap',{...r,id:undefined,statement:s.id,claim:null,answer:null})
