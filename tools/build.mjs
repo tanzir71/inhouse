@@ -1,5 +1,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
+import {createHash} from 'node:crypto'
 import {fileURLToPath} from 'node:url'
 import {pages} from '../site/pages.mjs'
 import {seed} from '../app/demo/seed.mjs'
@@ -28,6 +29,10 @@ for(const file of ['actions','roles','rules'])write('demo/contracts/'+file+'.jso
 write('demo/data/seed.json',JSON.stringify(seed()))
 write('demo/config.json',JSON.stringify({demo:true,tools:Object.keys(status.tools).filter(t=>status.tools[t]!=='planned')}))
 write('demo/mark.svg',fs.readFileSync('site/mark.svg'))
+const precache=[...files.keys()].filter(name=>name.startsWith('demo/')&&!name.endsWith('/sw.js'))
+const digest=createHash('sha256')
+for(const file of precache)digest.update(file).update(files.get(file))
+write('demo/precache.js','self.assetRevision='+JSON.stringify(digest.digest('hex').slice(0,16))+';\nself.assets='+JSON.stringify(precache.map(name=>name.slice(5)))+';\n')
 if (process.argv.includes('--check')) {
   for (const [file, data] of files) {
     if (!data.equals(fs.readFileSync('docs/' + file))) throw Error('Outdated file: ' + file)

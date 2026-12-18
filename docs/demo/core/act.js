@@ -16,7 +16,8 @@ function policyFor(base,state,company){
 }
 function identity(db,actor){
   if(!actor?.id)return {id:'visitor',name:'Visitor',grants:[]}
-  const who=byId(db,'person',actor.id)
+  const linked=actor.link&&byId(db,'links',actor.link)
+  const who=byId(db,'person',linked?.person_id??actor.id)
   if(!who)return {id:actor.id,active:false}
   const user={...who}
   for(const [key,table] of [['assistant','assistant'],['key','shop_key'],['link','links']]){

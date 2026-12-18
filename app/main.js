@@ -8,6 +8,10 @@ import {systemCheck} from './tools/shared/check.js'
 import {orders} from './tools/parcels/orders.js'
 import {orderPage} from './tools/parcels/edit.js'
 import {importPage} from './tools/parcels/import.js'
+import {runsPage} from './tools/parcels/runs.js'
+import {cashPage} from './tools/parcels/cash.js'
+import {riderPage} from './tools/parcels/rider.js'
+import {resetOutbox} from './core/outbox.js'
 
 const target=document.getElementById('app')
 const json=async url=>{
@@ -16,6 +20,10 @@ const json=async url=>{
   return response.json()
 }
 const views={
+  'parcels/runs':runsPage,'parcels/confirm-send-runs':runsPage,
+  'parcels/cash':cashPage,'parcels/cash-count':cashPage,
+  'parcels/phone-next-stop':riderPage,'parcels/phone-could-not-deliver':riderPage,
+  'parcels/phone-hand-in-cash':riderPage,'parcels/phone-add-to-home':riderPage,
   'parcels/orders':orders,'parcels/first-day':orders,'parcels/order':orderPage,'parcels/error-conflict':orderPage,
   'parcels/import':importPage,
   'shared/sign-in':signIn,'shared/code':signIn,'shared/phone-sign-in':signIn,'shared/phone-code':signIn,
@@ -28,9 +36,31 @@ async function demoClient(config,contracts){
   const store=new DemoStore(data)
   const files=new Map([['sample',structuredClone(data.sample)]])
   const {parcelActions}=await import('./tools/parcels/actions.js')
-  const handlers={...accessActions,...parcelActions(files)}
+  const {dispatchActions}=await import('./tools/parcels/dispatch.js')
+  const handlers={...accessActions,...parcelActions(files),...dispatchActions}
   const act=createActions({store,contracts,handlers})
-  return {act,store,handlers,files,...data}
+  function phoneExample(done){
+    const snapshot=structuredClone(data)
+    snapshot.revision+='-phone-'+(done?'back':'out')
+    const run=snapshot.tables.run.find(r=>r.id==='R-118')
+    run.state=done?'back':'out'
+    const methods=['cash','cash','none','cash','mobile','prepaid','cash','mobile','cash']
+    const token=done?'example-return':'example-run'
+    snapshot.tables.links.find(link=>link.id==='example-run').id=token
+    run.stops.forEach((id,i)=>{
+      const row=snapshot.tables.parcel.find(p=>p.id===id)
+      if(done||i<2)Object.assign(row,{tried_run:run.id,status:i===2?'failed':'delivered',paid_by:methods[i]})
+      else row.status='on_run'
+    })
+    return createActions({store:new DemoStore(snapshot),contracts,handlers})
+  }
+  const previews=new Map()
+  function dispatch(name,input,actor,options){
+    if(!['example-run','example-return'].includes(actor.link))return act(name,input,actor,options)
+    if(!previews.has(actor.link))previews.set(actor.link,phoneExample(actor.link==='example-return'))
+    return previews.get(actor.link)(name,input,actor,options)
+  }
+  return {act:dispatch,store,handlers,files,...data}
 }
 function routeTool(route){
   if(route.tool==='shared')return route.key==='shared/log'?'parcels':'shared'
@@ -70,6 +100,8 @@ async function run(){
       return
     }
     const tool=routeTool(route)
+    if(demo&&route.seeing&&route.key==='parcels/phone-hand-in-cash')route.params.token='example-return'
+    if(demo&&route.seeing&&route.key==='parcels/phone-could-not-deliver')route.params.id='TC-60482'
     let user=app.user,actor={}
     if(demo){
       const chosen=route.seeing?app.directory.find(p=>p.name===route.person):app.directory.find(p=>p.id===pinned())
@@ -93,7 +125,7 @@ async function run(){
         else refresh()
         notify('Now viewing as '+person.name)
       },
-      reset:async()=>{await app.store.reset();app.files.clear();app.files.set('sample',structuredClone(app.sample));sessionStorage.removeItem('inhouse-person');await refresh();notify('Started over with made-up data.')},
+      reset:async()=>{await app.store.reset();await resetOutbox();app.files.clear();app.files.set('sample',structuredClone(app.sample));sessionStorage.removeItem('inhouse-person');await refresh();notify('Started over with made-up data.')},
       signOut:async()=>{if(!demo)await app.signOut();else sessionStorage.removeItem('inhouse-person');go('/sign-in')}
     }
     const extra=route.key==='shared/tool-menu'
@@ -108,6 +140,7 @@ async function run(){
   }
   window.addEventListener('hashchange',refresh)
   window.addEventListener('online',offline)
+  window.addEventListener('online',()=>{if(location.hash.startsWith('#/r/'))refresh()})
   window.addEventListener('offline',offline)
   window.addEventListener('keydown',event=>{
     if(event.key==='/'&&!event.ctrlKey&&!event.altKey&&!event.metaKey&&!event.target.closest('input,textarea,select,[contenteditable]')&&!document.querySelector('dialog[open]')){
@@ -117,6 +150,7 @@ async function run(){
     if(event.key==='Escape'&&!document.querySelector('dialog[open]'))target.querySelector('.detail button[aria-label=Close]')?.click()
   })
   await refresh()
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>notify('Offline files could not be saved. Stay connected.'))
 }
 run().catch(error=>{
   console.error(error)

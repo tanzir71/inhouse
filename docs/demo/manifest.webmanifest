@@ -1,0 +1,10 @@
+{
+  "name": "Inhouse",
+  "short_name": "Inhouse",
+  "scope": "./",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#17191c",
+  "icons": [{"src": "mark.svg", "type": "image/svg+xml", "sizes": "any", "purpose": "any"}]
+}
