@@ -101,6 +101,7 @@ export async function moneyPage(ctx){
     body:html`<div class="merchant-scroll">${metrics([['Collected',money(s.collected)],['Taken off',money(s.taken_off)],['You get','KES '+money(s.you_get)]])}
     <div class="shop-columns"><div class="shop-stack"><h2 class="shop-title">Recent parcels</h2>${grid({columns,rows:s.lines,query:ctx.route.query,caption:'Recent statement lines',roomy:true})}</div>
     <aside class="shop-stack shop-side"><section class="shop-card"><h2>How it adds up</h2>
+    <div class="shop-bars" aria-hidden="true">${[s.you_get,s.delivery_and_weight,s.cash_fee,s.returns_and_extras].map(n=>html`<span style=${'flex:'+Math.max(n,0)}></span>`)}</div>
     ${line('Collected',money(s.collected))}${line('Delivery and weight','−'+money(s.delivery_and_weight))}
     ${line('Cash fee','−'+money(s.cash_fee))}${line('Returns and extras','−'+money(s.returns_and_extras))}
     <details><summary>Show the extras</summary>${line(s.returns+' returns',money(s.returns*s.return_fee))}

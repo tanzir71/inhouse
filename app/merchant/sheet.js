@@ -190,6 +190,7 @@ export async function addOrders(ctx){
       </tbody></table></div>
     <aside class="sheet-check"><h2>${rows.filter(row=>row.some(Boolean)).length} rows</h2>
       ${badge(ready.length+' ready','ok')} ${badge(fix.length+' to fix','no')} ${badge(duplicates.length+' already here','ho')}
+      <div class="parcel-dots" aria-hidden="true">${issues.map(r=>html`<i data-state=${r.ready?'ready':r.duplicate?'duplicate':r.blank?'blank':'error'}></i>`)}</div>
       ${fix.concat(duplicates).map(issue=>html`<button @click=${()=>jumpTo(issue)}><b>Row ${issue.i+1} · ${issue.p.their_number}</b>
         <small>${issue.duplicate?'This order number is already here.':'Check '+headings[fields.indexOf(issue.error)].toLowerCase()+'.'}</small></button>`)}
       ${totals}</aside></div>`}`,host)

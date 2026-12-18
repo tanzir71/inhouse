@@ -1,7 +1,16 @@
 import {day,hour,after} from '../core/clock.js'
 import {refuse,missing} from '../core/schema.js'
 import {typedNumber,visibleTracking} from '../rules/track.js'
-import {stages} from '../tools/parcels/fields.js'
+import {stages} from './stages.js'
+export function branding(page){
+  if(!page)return null
+  const {name,address,line,colour,show,languages}=page
+  return {name,address,line,colour,show,languages}
+}
+function publicStreet(value){
+  const part=String(value??'').split(',').map(s=>s.trim()).find(s=>!/^(?:flat|apt|apartment|unit|house|gate|room|block|plot|floor|suite|no\.)\b/i.test(s))
+  return part?.replace(/\s+(?:flat|apt|apartment|unit|house|gate|room|block|plot|floor|suite|#)\s*.*$/i,'').replace(/^\d+\w*\s+/,'')
+}
 const lookup=ctx=>ctx.get('parcel',ctx.input.parcel)
 const invalid=s=>refuse('bad_input',s)
 
@@ -13,10 +22,17 @@ export function presentation(ctx,row,mode){
   const index=run?.stops.indexOf(row.id)??-1
   const left=index<0?0:run.stops.slice(0,index).filter(id=>!ctx.state.tables.parcel.find(p=>p.id===id)?.tried_run).length
   const data={status:row.status,place:stages[row.status],area:row.area,day:row.day??'today',first_name:row.recipient?.split(' ')[0],
-    street:row.street??row.address?.split(',').at(-1).trim().replace(/^(?:flat|apt|unit|house)\s+\S+\s*/i,''),
+    street:publicStreet(row.street??row.address),
     hour:slotLabel[row.slot]??(row.status==='delivered'?'2:36 pm':'Between 5 and 6 pm'),stops_left:left,to_pay:row.paid?0:row.cash,
     rider_first_name:rider?.name.split(' ')[0],rider_phone:rider?.phone,photo:row.proof_photo,signature:row.signature}
-  return visibleTracking(data,mode)
+  const visible=visibleTracking(data,mode)
+  if(mode!=='number'){
+    const brand=branding(ctx.state.tables.shop_page?.find(p=>p.merchant===row.merchant&&!p.closed))
+    if(brand?.show?.contents)visible.contents=row.contents
+    if(brand?.show?.amount===false)delete visible.to_pay
+    visible.brand=brand
+  }
+  return visible
 }
 export function customerTrack(ctx){
   if(ctx.record.id!==ctx.who.link.record)missing()
@@ -24,7 +40,9 @@ export function customerTrack(ctx){
 }
 function customer(ctx){
   if(ctx.who.link?.kind!=='customer')missing()
-  return ctx.get('parcel',ctx.who.link.record)
+  const row=ctx.get('parcel',ctx.who.link.record)
+  if(row.hidden||after(row.created_at,90*day)<=ctx.at)missing()
+  return row
 }
 function publicTrack({state,input,at,...ctx}){
   if(input.numbers.length<1||input.numbers.length>50)invalid('Look up between 1 and 50 numbers at a time.')
@@ -78,6 +96,7 @@ function feedback(table){
     const p=ctx.record
     if(table==='return_ask'&&(p.status!=='delivered'||after(p.attempted_at??p.created_at,7*day)<ctx.at))invalid('Ask the shop about its return policy.')
     ctx.put(table,{...ctx.input,parcel:p.id,merchant:p.merchant,state:'open',at:ctx.at},{internal:true})
+    if(table==='return_ask')ctx.put('problem',{parcel:p.id,merchant:p.merchant,state:'open',why:'asked',reason:'Return requested · '+ctx.input.why,at:ctx.at},{internal:true})
     return {saved:true}
   }}
 }

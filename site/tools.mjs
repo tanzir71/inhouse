@@ -22,7 +22,8 @@ function steps(id,t){
 function merchants({title,text,intro:summary,parts}){
   const shots = [['merchant/orders',22,22,570,322,'5px 5px 0 0',864,-110.4,-26.4],['track/one',22,22,570,322,'5px 5px 0 0',806.4,-71.7,-39.2]]
   return `<section class="merchants">${intro(title,summary)}<div class="split">${each(parts,(p,i)=>`<div>${frame('parcels',592,344,[shots[i]])}
-<h3>${p.title}</h3><p class="muted">${p.text.replace(' and in their language','')}</p>${each(p.lines,pair)}</div>`)}</div></section>`
+<h3>${p.title}</h3><p class="muted">${p.text.replace(' and in their language','')}</p>${each(p.lines,pair)}
+${link('~/demo/#/see/'+(i?'track/one':'merchant/today'),i?'See her page':'See Mwezi’s page','more')}</div>`)}</div></section>`
 }
 function industries(id,t){
   const rows = t.industries.map(line=>features.server?[...line,copyButton(setupText(id,line.join('. ')),'Copy prompt','more')]:line)

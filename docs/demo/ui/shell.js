@@ -40,6 +40,7 @@ function navigation(ctx,tool,selected,counts,compact=false){
   ${list(links)}
   ${merchant?nothing:html`<h6>Shared</h6>${list(ctx.words.nav.shared)}`}
   <div class="sp"></div>
+  ${merchant?html`<div class="ws"><b>Need help?</b><br>${ctx.demo?'Call Tandem · 0800 555 111':ctx.firm.phone}</div>`:nothing}
   ${ctx.demo?html`<div class="made-up"><a href="../" aria-label="Inhouse website">${brand(12)}<span>Made-up data</span></a></div>`:nothing}
   <button type="button" class="ft" aria-label=${ctx.user.name+', person menu'} @click=${e=>{if(compact)e.currentTarget.closest('dialog').close();peopleMenu(ctx)}}>
   ${avatar(ctx.user.name)}<span>${ctx.user.name}<small>${ctx.roleName(ctx.user.role)}</small></span><span class="sp"></span>${glyph('down',11)}</button></nav>`

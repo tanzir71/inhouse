@@ -7,12 +7,22 @@ import {day,after} from '../core/clock.js'
 
 const demoNumbers=['TC-60481','TC-60488','TC-60461','TC-60473','TC-60499']
 const slots={am:'9 am to noon',noon:'Noon to 3 pm',pm:'3 to 6 pm',evening:'6 to 9 pm'}
+function contrast(hex){
+  if(!/^#[a-f\d]{6}$/i.test(hex))return '#1d4f91'
+  const rgb=hex.slice(1).match(/../g).map(x=>parseInt(x,16))
+  const light=c=>c/255<=.04045?c/3294.6:((c/255+.055)/1.055)**2.4
+  while(rgb.reduce((n,c,i)=>n+light(c)*[.2126,.7152,.0722][i],0)>.1833)rgb.forEach((v,i)=>rgb[i]=Math.floor(v*.94))
+  return 'rgb('+rgb.join(',')+')'
+}
+const shopQuery=ctx=>ctx.shop?.address?'?shop='+encodeURIComponent(ctx.shop.address):''
 function page(ctx,body){
-  return html`<div class="track-site" data-tool="parcels">
-    <header><a href="#/t">${brand(18)} ${ctx.firm.name}</a>${jump('/t','Track')}<span class="sp"></span>
+  const home='/t'+shopQuery(ctx)
+  const name=ctx.shop?.name??ctx.firm.name
+  return html`<div class="track-site" data-tool="parcels" style=${'--deep:'+contrast(ctx.shop?.colour)}>
+    <header><a href=${'#'+home}>${ctx.shop?html`<b class="track-logo">${name[0]}</b>`:brand(18)} ${name}</a>${jump(home,'Track')}<span class="sp"></span>
     <span>${ctx.demo?'Made-up data · ':''}English</span></header>
-    <main>${body}</main>
-    <footer>We never ask for a PIN or a card number in a message. ${jump('/t','Track another')}</footer></div>`
+    <main>${ctx.shop?.line?html`<p>${ctx.shop.line}</p>`:nothing}${body}</main>
+    <footer>We never ask for a PIN or a card number in a message. ${jump(home,'Track another')}</footer></div>`
 }
 function search(ctx,initial=''){
   function submit(e){
@@ -21,8 +31,9 @@ function search(ctx,initial=''){
     const numbers=input.split(/[\n,;]+/).map(v=>v.trim()).filter(Boolean)
     if(numbers.length>50||!numbers.length){notify('Enter between one and 50 numbers.');return}
     if(numbers.length>1){go('/t?n='+encodeURIComponent(numbers.join(',')));return}
-    const {number}=typedNumber({typed:input})
-    go('/t/'+encodeURIComponent(number??input))
+    const {number,problem}=typedNumber({typed:input})
+    if(problem){notify(problem==='shop_number'?'That looks like a shop order number. Check the shop’s message for your parcel number.':'Use the five digits on your parcel label.');return}
+    go('/t/'+encodeURIComponent(number)+shopQuery(ctx))
   }
   return html`<form class="track-search" @submit=${submit}><label class="field">Type the number from your message or your label.
     <textarea name="numbers" placeholder="TC-60481" rows="2" .value=${initial} required></textarea></label>
@@ -43,6 +54,11 @@ async function codeFor(ctx,parcel){
   if(result)go('/t/'+result)
 }
 async function lookupNumbers(ctx,numbers){
+  if(numbers.length===1&&ctx.route.key!=='track/error-not-found'){
+    const typed=typedNumber({typed:numbers[0]})
+    if(typed.problem)return page(ctx,html`<h1>Check the number</h1><p>${typed.problem==='shop_number'?'That looks like a shop order number. Look for a parcel number in the shop’s message.':'Use five digits, with or without TC.'}</p>${search(ctx,numbers[0])}`)
+    numbers=[typed.number]
+  }
   const response=await ctx.act('parcels.track_number',{numbers})
   if(!response.ok)return page(ctx,html`<h1>${response.say}</h1>${search(ctx)}`)
   const matches=response.result
@@ -51,6 +67,7 @@ async function lookupNumbers(ctx,numbers){
     if(!row)return page(ctx,html`<h1>We can’t find ${number}</h1><p>Check the number on your message or label.</p>${search(ctx,number)}
       <h2>The shop hasn’t handed it over</h2><p>We only know a parcel once the shop adds it.</p>
       <h2>It was more than 90 days ago</h2><p>We keep old parcels out of this page. Contact the courier for help.</p>`)
+    try{localStorage.setItem('inhouse-track-recent',JSON.stringify([...new Set([number,...recent()])].slice(0,5)))}catch{}
     return page(ctx,html`<p>${number}</p><h1>${row.place} in ${row.area}</h1><p>${row.day}</p>
       <div class="track-grid"><section><h2>Is it yours?</h2><p>Use a code sent to the phone on the parcel to see the time, street and amount.</p>
         ${button('Send me a code',()=>codeFor(ctx,number),'p')}</section>
@@ -87,6 +104,7 @@ function schedule(ctx,row,base){
 }
 function one(ctx,row,base){
   const delivered=row.place==='Delivered'
+  const step=delivered?4:row.place==='To pick up'?0:row.place==='Picked up'?1:row.place==='Out for delivery'?3:2
   const ask=async(back=false)=>{
     const result=await dialog({title:back?'Send it back':'Ask the shop',body:html`<label class="field">${back?'Why?':'What happened?'}<textarea required name="text"></textarea></label>`,yes:'Send to the shop',
       submit:data=>ctx.act(back?'parcels.ask_to_return':'parcels.ask_shop',{[back?'why':'text']:data.get('text')},{once:crypto.randomUUID()})})
@@ -97,23 +115,29 @@ function one(ctx,row,base){
     notify(reply.ok?'Thank you. The shop and courier can see your answer.':reply.say)
   }
   return page(ctx,html`<p>${row.number} from ${row.shop}</p>
-    <h1>${delivered?'Delivered '+row.day+' at '+row.hour:row.hour+' '+row.day}</h1>
-    ${row.rider_first_name?html`<p>${row.rider_first_name} is bringing it. ${row.stops_left>0?row.stops_left+' stops before yours.':'You’re next.'}</p>`:nothing}
+    <h1>${delivered?'Delivered '+row.day+' at '+row.hour:step===3?row.hour+' '+row.day:row.place+' · '+row.day}</h1>
+    ${row.rider_first_name?html`<p>${row.rider_first_name} is bringing it. ${row.stops_left>1?row.stops_left+' stops before yours.':'You’re next.'}</p>`:nothing}
     <div class="track-buttons">
       ${delivered?button('Something is wrong',()=>ask()):jump(base+'/time','Change the time','bt p')}
       ${row.rider_phone?ctx.demo?button('Call '+row.rider_first_name,()=>notify('Made-up number. No call was placed.')):html`<a class="bt" href=${'tel:'+row.rider_phone}>Call ${row.rider_first_name}</a>`:nothing}
     </div>
-    <ol class="progress-steps">${['Picked up','At the hub','Out for delivery','Delivered'].map((label,i)=>html`<li class=${delivered||i<3?'reached':''}>${label}</li>`)}</ol>
+    <ol class="progress-steps">${['Picked up','At the hub','Out for delivery','Delivered'].map((label,i)=>html`<li class=${i<step?'reached':''}>${label}</li>`)}</ol>
     <div class="track-grid">
-      <section><h2>${delivered?'Receipt':'Have ready'}</h2><strong>KES ${money(row.to_pay)}</strong><p>${delivered?'Recorded at the door.':'Cash or mobile money, at the door.'}</p>
-        ${delivered?button('See proof with a code',()=>codeFor(ctx,row.number)):nothing}</section>
+      <section><h2>${delivered?'Receipt':'Have ready'}</h2>${row.to_pay!=null?html`<strong>KES ${money(row.to_pay)}</strong>`:nothing}<p>${delivered?'Recorded at the door.':'Cash or mobile money, at the door.'}</p>
+        ${row.contents?line('Inside',row.contents):nothing}
+        ${row.signature?line('Signed by',row.signature):nothing}
+        ${row.photo?html`<a class="bt" href=${'api/file/'+encodeURIComponent(row.photo)} rel="noreferrer">Open proof</a>`:nothing}
+        ${delivered&&!row.signature&&!row.photo?button('See proof with a code',()=>codeFor(ctx,row.number)):nothing}</section>
       <section><h2>Where it’s going</h2><b>${row.first_name}, ${row.street||row.area}</b>
         <p>Your flat, full name and phone are hidden.</p>${line('Where it is',row.place)}${line('Area',row.area)}</section>
-      ${delivered?html`<section><h2>How was it?</h2>${Object.entries({good:'All good',late:'It came late',damaged:'It was damaged',rude:'The rider wasn’t polite'}).map(([id,v])=>button(v,()=>rate(id)))}</section>
-        <section><h2>Want to send it back?</h2><p>Ask the shop within seven days.</p>${button('Ask to return it',()=>ask(true))}</section>`:
+      ${delivered?html`<section ?hidden=${row.brand?.show.rating===false}><h2>How was it?</h2>${Object.entries({good:'All good',late:'It came late',damaged:'It was damaged',rude:'The rider wasn’t polite'}).map(([id,v])=>button(v,()=>rate(id)))}</section>
+        <section ?hidden=${row.brand?.show.returns===false}><h2>Want to send it back?</h2><p>Ask the shop within seven days.</p>${button('Ask to return it',()=>ask(true))}</section>`:
       html`<section><h2>Before yours</h2><p>This page counts stops. It doesn’t show where the rider is.</p><div class="stop-track">${Array.from({length:row.stops_left},(_,i)=>html`<span>${i+1}</span>`)}<b>You</b></div></section>
       <section><h2>Need help?</h2>${button('Ask the shop',()=>ask())}</section>`}
     </div>`)
+}
+function recent(){
+  try{return JSON.parse(localStorage.getItem('inhouse-track-recent')??'[]').filter(n=>/^TC-\d{5}$/.test(n))}catch{return []}
 }
 export async function trackingPage(ctx){
   const {params,query,key}=ctx.route
@@ -123,9 +147,11 @@ export async function trackingPage(ctx){
     const answer=await ctx.act('parcels.open_tracking_link')
     if(!answer.ok)return page(ctx,html`<h1>This link can’t be opened</h1>${search(ctx)}`)
     const base='/t/'+params.code
+    ctx.shop=answer.result.brand
     return key.endsWith('pick-time')?schedule(ctx,answer.result,base):one(ctx,answer.result,base)
   }
   return page(ctx,html`<h1>Where is your parcel?</h1>${search(ctx,ctx.demo?'TC-60481':'')}
+    ${recent().length?html`<p>Recent on this device</p>${recent().map(n=>jump('/t/'+n,n,'bt'))}${button('Clear',()=>{localStorage.removeItem('inhouse-track-recent');ctx.refresh()})}`:nothing}
     <div class="track-grid"><section><h2>Anyone with the number</h2><p>See where it is, the area and the day. Nothing about you.</p></section>
     <section><h2>Only you</h2><p>See the hour, the street and what to pay with the link or a code.</p></section></div>`)
 }

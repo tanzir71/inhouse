@@ -15,10 +15,10 @@ export class DemoStore{
     this.channel=typeof BroadcastChannel!=='undefined'?new BroadcastChannel('inhouse-demo'):null
   }
   // Keep read, decision, effects, receipt and log in one IDB transaction across tabs.
-  async transaction(change){
+  async transaction(change,{readOnly=false}={}){
     const db=await this.database
     return new Promise((resolve,reject)=>{
-      const tx=db.transaction('state','readwrite')
+      const tx=db.transaction('state',readOnly?'readonly':'readwrite')
       const object=tx.objectStore('state')
       const key='revision-'+this.seed.revision
       const request=object.get(key)
@@ -37,10 +37,10 @@ export class DemoStore{
           }
           reply=change(state)
           if(reply?.then)throw Error('Changes must finish inside the transaction.')
-          object.put(state,key)
+          if(!readOnly)object.put(state,key)
         }catch(e){err=e;tx.abort()}
       }
-      tx.oncomplete=()=>{this.channel?.postMessage('changed');resolve(reply)}
+      tx.oncomplete=()=>{if(!readOnly)this.channel?.postMessage('changed');resolve(reply)}
       tx.onabort=()=>reject(err??tx.error)
     })
   }

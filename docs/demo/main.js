@@ -15,7 +15,7 @@ import {resetOutbox} from './core/outbox.js'
 import {labelsPage} from './tools/parcels/labels.js'
 import {hubs,bagPage} from './tools/parcels/hubs.js'
 import {directoryPage,messagesPage} from './tools/parcels/lists.js'
-import {trackingPage} from './track/pages.js'
+import {courierSettings,shopSettings} from './merchant/settings.js'
 import {addOrders} from './merchant/sheet.js'
 import {merchantOrders,merchantOrder,today,needsYou} from './merchant/orders.js'
 import {pickups,moneyPage} from './merchant/settlement.js'
@@ -27,6 +27,7 @@ const json=async url=>{
   return response.json()
 }
 const views={
+  'parcels/merchant-pages':courierSettings,'merchant/tracking-page':shopSettings,'merchant/people':shopSettings,'merchant/connect':shopSettings,
   'merchant/pickups':pickups,'merchant/phone-hand-over':pickups,'merchant/money':moneyPage,
   'merchant/orders':merchantOrders,'merchant/order':merchantOrder,'merchant/today':today,'merchant/phone-today':today,'merchant/first-day':today,
   'merchant/needs-you':needsYou,'merchant/phone-answer':needsYou,
@@ -123,7 +124,6 @@ async function run(){
       return
     }
     const tool=routeTool(route)
-    const tracking=route.path.startsWith('/t/')||route.tool==='track'
     if(demo&&route.seeing&&route.key==='parcels/bag')route.params.id='B-216'
     if(demo&&route.seeing&&route.key==='parcels/phone-hand-in-cash')route.params.token='example-return'
     if(demo&&route.seeing&&route.key==='parcels/phone-could-not-deliver')route.params.id='TC-60482'
@@ -138,10 +138,6 @@ async function run(){
         actor.id=user.id
       }
       if(route.seeing&&['merchant/error-connection-dropped','merchant/confirm-placed'].includes(route.key))actor.scenario=route.key
-      if(tracking){
-        user=app.directory.find(person=>person.id==='farah')
-        actor={id:'visitor-tandem',link:route.params.code}
-      }
       if(route.path.startsWith('/r/'))actor.link=route.params.token
       if(route.path.startsWith('/v/'))actor.link=route.params.token
       if(route.seeing&&!['shared','setup'].includes(route.tool)){
@@ -167,7 +163,7 @@ async function run(){
       signOut:async()=>{if(!demo)await app.signOut();else sessionStorage.removeItem('inhouse-person');go('/sign-in')}
     }
     const extra=route.key==='shared/tool-menu'
-    const view=extra?logPage:tracking?trackingPage:views[route.key]
+    const view=extra?logPage:views[route.key]
     let body
     if(view)body=await view(ctx)
     else body=html`<main class="empty-page"><h1>This page is still being built</h1><p>Explore the illustrated flow on the website.</p><a href="../">Back to ${words.brand}</a></main>`

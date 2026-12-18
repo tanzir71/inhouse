@@ -4,6 +4,7 @@ import {createHash} from 'node:crypto'
 import {fileURLToPath} from 'node:url'
 import {pages} from '../site/pages.mjs'
 import {seed} from '../app/demo/seed.mjs'
+import {trackingData} from '../app/demo/tracking.mjs'
 
 process.chdir(fileURLToPath(new URL('../', import.meta.url)))
 const files = new Map()
@@ -26,7 +27,9 @@ copy('app/fonts', 'fonts')
 pages({status, write, copy, json})
 copy('app','demo',file=>file!=='app/demo')
 for(const file of ['actions','roles','rules'])write('demo/contracts/'+file+'.json',fs.readFileSync('contracts/'+file+'.json'))
-write('demo/data/seed.json',JSON.stringify(seed()))
+const examples=seed()
+write('demo/data/seed.json',JSON.stringify(examples))
+write('demo/data/tracking.json',JSON.stringify(trackingData(examples)))
 write('demo/config.json',JSON.stringify({demo:true,tools:Object.keys(status.tools).filter(t=>status.tools[t]!=='planned')}))
 write('demo/mark.svg',fs.readFileSync('site/mark.svg'))
 const precache=[...files.keys()].filter(name=>name.startsWith('demo/')&&!name.endsWith('/sw.js'))

@@ -65,3 +65,12 @@ table.merchant-sheet td.r{padding-right:7px}
   [data-tool=merchant] .main .bar{flex-wrap:wrap}
   .sheet-result{max-height:25vh;overflow:auto}
 }
+.parcel-dots{display:flex;flex-wrap:wrap;gap:3px;align-items:center;margin:8px 0 12px}
+.parcel-dots>i{display:block;width:9px;height:9px;border-radius:2px;background:var(--idle)}
+.parcel-dots>i[data-state=ready],.parcel-dots>i[data-state=delivered]{background:var(--good)}
+.parcel-dots>i[data-state=error],.parcel-dots>i[data-state=failed]{background:var(--bad)}
+.parcel-dots>i[data-state=duplicate],.parcel-dots>i[data-state=returning]{background:var(--wait)}
+.parcel-dots>i[data-state=on_run],.parcel-dots>i[data-state=between_hubs]{background:var(--moving)}
+.shop-bars{height:9px;display:flex;gap:1px;overflow:hidden;border-radius:2px;margin-top:8px}
+.shop-bars>span{background:var(--deep)}.shop-bars>span+span{background:var(--ink-3)}.shop-bars>span:last-child{background:var(--wait)}
+@media(max-width:600px){[data-tool=merchant] .bt,[data-tool=merchant] .field input,[data-tool=merchant] .field select,[data-tool=merchant] .shop-toggle{min-height:44px}.single-order .bt.p{position:sticky;bottom:0}}

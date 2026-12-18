@@ -169,7 +169,10 @@ export async function today(ctx){
   const ids=next?.items??[]
   return shell(ctx,{title:'Today',hint:ctx.shopName,selected:'/m/today',counts:{'/m/needs-you':waiting.length},actions:[jump('/m/orders','All orders','bt'),add()],
     body:html`<div class="merchant-scroll">${metrics([['To pick up',count('new')],['On the way',count('between_hubs')+count('on_run')],['Delivered',count('delivered')],['Needs you',waiting.length],['Coming back',count('returning')]])}
-    <div class="shop-columns"><div class="shop-stack"><section class="shop-card"><h2>Needs you · ${waiting.length} orders</h2>
+    <div class="shop-columns"><div class="shop-stack"><section class="shop-card"><h2>Open parcels</h2>
+      ${['new','picked_up','at_hub','between_hubs','on_run','failed','returning'].filter(count).map(key=>html`<div class="shop-lane"><div>${jump('/m/orders?status='+key,stages[key])} · ${count(key)}</div>
+        <div class="parcel-dots" aria-hidden="true">${rows.filter(r=>r.status===key).map(r=>html`<i data-state=${key} title=${r.their_number}></i>`)}</div></div>`)}
+      </section><section class="shop-card"><h2>Needs you · ${waiting.length} orders</h2>
       ${waiting.length?waiting.map(r=>issueRow(ctx,r)):html`<p>You’ve answered everything.</p>`}<div class="shop-actions">${jump('/m/needs-you','See all answers','bt')}</div></section>
       <section class="shop-card"><h2>Most recent orders</h2>${[...rows].reverse().slice(0,5).map(p=>html`<div class="shop-lane">${jump(details(p),p.their_number)}<p>${p.recipient}</p>${state(p)}</div>`)}</section>
     </div><div class="shop-stack shop-side">${pickups.ok?html`<section class="shop-card"><h2>Next pickup</h2>
