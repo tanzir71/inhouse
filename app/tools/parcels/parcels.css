@@ -1,4 +1,20 @@
 .parcel-stages button{display:block;width:100%;text-align:left}
+.network{background:var(--soft);max-height:53vh;display:grid;place-items:center}
+.network svg{width:100%;max-height:53vh;height:auto}
+.hub-page h3{margin:16px 0 8px}
+.hub-page .kv a:hover,.detail a:hover{text-decoration:underline}
+.bag-meter{display:flex;gap:4px;flex-wrap:wrap;padding:14px}
+.bag-meter span{width:16px;height:16px;border-radius:2px;background:var(--deep)}
+.bag-meter .short{background:#fff;border:2px solid var(--bad)}
+.messages>form{border-left:1px solid var(--line);max-width:410px}
+.message-row{display:grid;grid-template-columns:100px 1fr auto;gap:16px;padding:12px 16px;text-align:left;border-bottom:1px solid var(--line);width:100%}
+.message-row.chosen{background:var(--soft)}
+@media(max-width:899px){
+  .hub-page,.messages{display:block;overflow:auto}
+  .hub-page .column{min-height:520px}
+  .messages>form{max-width:none}
+  .message-row{grid-template-columns:75px 1fr auto;gap:8px}
+}
 .parcel-stages button:hover{color:var(--deep)}
 .hub-chain{font-size:10px;color:var(--ink-2);display:flex;gap:3px}
 .hub-chain span{padding:1px 3px;background:var(--line-2);border-radius:3px}

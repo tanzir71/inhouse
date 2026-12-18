@@ -60,6 +60,6 @@ export function seed(extensions=[]){
   const random=()=>((state=Math.imul(state,1664525)+1013904223>>>0)/4294967296)
   const card=JSON.parse(fs.readFileSync('contracts/rules.json','utf8'))
   for(const extend of [parcelData,...extensions])extend({tables,random,read,now:demoTime,card})
-  const directory=people.filter(p=>!p.rider).map(({id,name,company,merchant,grants})=>({id,name,company,merchant,role:grants[0].role}))
-  return {revision:2,example:true,firms,directory,tables,now:demoTime,log:history(),sequence:4012,sample:sampleSheet(read)}
+  const directory=people.filter(p=>!p.rider&&!p.guest).map(({id,name,company,merchant,grants})=>({id,name,company,merchant,role:grants[0].role}))
+  return {revision:2,contentVersion:3,example:true,firms,directory,tables,now:demoTime,log:history(),sequence:4012,sample:sampleSheet(read)}
 }

@@ -26,6 +26,15 @@ export class DemoStore{
       request.onsuccess=()=>{
         try{
           const state=request.result??fresh(this.seed)
+          if((state.contentVersion??0)<this.seed.contentVersion){
+            for(const [table,records] of Object.entries(this.seed.tables)){
+              const current=state.tables[table]??=[]
+              const known=new Set(current.map(row=>row.id))
+              for(const row of records)if(!known.has(row.id))current.push(structuredClone(row))
+            }
+            state.directory=this.seed.directory
+            state.contentVersion=this.seed.contentVersion
+          }
           reply=change(state)
           if(reply?.then)throw Error('Changes must finish inside the transaction.')
           object.put(state,key)

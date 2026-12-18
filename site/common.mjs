@@ -26,7 +26,7 @@ export function table([headers,...rows],cls=''){
 }
 export const setupText = (id,extra='') => words.setup_prompt.replace('Inhouse',status.name+(id?' '+cap(id):''))+(extra?'\n'+extra:'')
 export const copyButton = (prompt,label='Copy the setup prompt',cls='button') => features.server ? `<button class="${cls}" data-copy="${esc(prompt)}">${label}</button>` : ''
-const first = {parcels:'orders',pay:'files',visits:'coverage',plan:'reorder',checks:'case',access:'people'}
+const first = {parcels:'orders',pay:'match',visits:'coverage',plan:'reorder',checks:'flagged/first',access:'people/farah'}
 export const available = id => features.demo && status.tools[id] && status.tools[id]!=='planned'
 export const demoButton = (id='parcels',cls='button') => available(id) ? link(`~/demo/#/${id}/${first[id]}`,'Open the demo',cls) : ''
 export const ctas = id => `<div class="ctas">${features.server ? copyButton(setupText(id)) : !available(id||'parcels') ? id ? link('#flow','See the whole flow','button') : link('~/parcels/','See how Parcels works','button') : ''}${demoButton(id,features.server?'button secondary':'button')}</div>`

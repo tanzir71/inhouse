@@ -1,0 +1,47 @@
+.track-site{font:13px/19px var(--font);margin:auto;width:min(1120px,100% - 40px);padding-bottom:40px}
+.track-site header,.track-site footer,.track-site header a,.track-buttons,.progress-steps,.stop-track{display:flex;gap:14px;align-items:center}
+.track-site header{height:60px;border-bottom:1px solid var(--line);gap:28px;justify-content:space-between}
+.track-site header a:first-child{font-size:16px;font-weight:600;gap:7px}
+.track-site main{padding:42px 0}
+.track-site h1{font:600 27px/34px var(--font);margin:6px 0}
+.track-site h2{font:600 17px/22px var(--font);margin-bottom:12px}
+.track-site p{margin:6px 0 12px;color:var(--ink-2)}
+.track-site .bt{height:38px;margin:5px 5px 5px 0;padding-inline:15px}
+.track-site strong{font-size:19px;line-height:26px}
+.track-site footer{border-top:1px solid var(--line);padding-top:16px;justify-content:space-between}
+.track-site footer a{color:var(--deep);font-weight:600}
+.track-search{max-width:600px;margin:20px 0 28px}
+.track-search textarea{margin:8px 0;padding:12px}
+.track-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:28px 0}
+.track-grid section{padding:20px;border:1px solid var(--line);border-radius:8px}
+.track-list>div{display:grid;grid-template-columns:1fr 1fr 1.5fr 1fr auto;align-items:center;border-block-start:1px solid var(--line);padding:10px 0}
+.progress-steps{margin:32px 0 20px;list-style:none;gap:0}
+.progress-steps li{flex:1;border-top:2px dotted var(--edge);padding-top:12px;position:relative}
+.progress-steps .reached{border-top:2px solid var(--deep)}
+.progress-steps li:before{content:"";width:10px;height:10px;border-radius:100%;background:white;border:2px solid var(--edge);position:absolute;top:-8px;left:0}
+.progress-steps .reached:before{background:var(--deep);border-color:var(--deep)}
+.stop-track span,.stop-track b{background:var(--soft);color:var(--deep);padding:6px 9px;border-radius:3px}
+.stop-track b{background:var(--deep);color:white}
+.track-dates{display:flex;gap:10px}
+.track-dates>div{flex:1;text-align:center}
+.track-dates label span{display:block;padding:10px;border:1px solid var(--edge);border-radius:6px;cursor:pointer}
+.track-dates input{position:absolute;opacity:0}
+.track-dates input:checked+span{background:var(--deep);color:white}
+.track-dates input:focus-visible+span{outline:2px solid var(--deep);outline-offset:2px}
+.track-dates input:disabled+span{color:var(--ink-3);background:var(--side)}
+.track-site fieldset{padding:15px;margin:20px 0}
+.track-site legend{font-weight:600}
+@media(max-width:740px){
+  .track-site header{gap:8px;flex-wrap:wrap;height:auto;padding:12px 0}
+  .track-site main{padding:22px 0}
+  .track-grid,.track-list>div{grid-template-columns:1fr}
+  .track-buttons{flex-wrap:wrap}
+  .track-site .bt{min-height:44px}
+  .progress-steps{display:block;margin-left:6px}
+  .progress-steps li,.progress-steps li.reached{padding:0 0 24px 20px;border-top:0;border-left:2px solid var(--edge)}
+  .progress-steps li:before{top:2px;left:-8px}
+  .track-dates{display:block}
+  .track-dates>div{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .track-dates b{grid-column:span 2}
+  .track-site .track-buttons{position:sticky;bottom:0;z-index:2;background:white}
+}

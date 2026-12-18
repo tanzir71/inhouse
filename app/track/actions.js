@@ -1,0 +1,99 @@
+import {day,hour,after} from '../core/clock.js'
+import {refuse,missing} from '../core/schema.js'
+import {typedNumber,visibleTracking} from '../rules/track.js'
+import {stages} from '../tools/parcels/fields.js'
+const lookup=ctx=>ctx.get('parcel',ctx.input.parcel)
+const invalid=s=>refuse('bad_input',s)
+
+const find=(state,number,at)=>state.tables.parcel.find(p=>p.company==='tandem'&&p.id===number&&!p.hidden&&!p.closed&&after(p.created_at,90*day)>at)
+const slotLabel={am:'9 am to noon',noon:'Noon to 3 pm',pm:'3 to 6 pm',evening:'6 to 9 pm'}
+export function presentation(ctx,row,mode){
+  const rider=ctx.state.tables.rider.find(r=>r.id===row.rider)
+  const run=ctx.state.tables.run.find(r=>r.id===row.run)
+  const index=run?.stops.indexOf(row.id)??-1
+  const left=index<0?0:run.stops.slice(0,index).filter(id=>!ctx.state.tables.parcel.find(p=>p.id===id)?.tried_run).length
+  const data={status:row.status,place:stages[row.status],area:row.area,day:row.day??'today',first_name:row.recipient?.split(' ')[0],
+    street:row.street??row.address?.split(',').at(-1).trim().replace(/^(?:flat|apt|unit|house)\s+\S+\s*/i,''),
+    hour:slotLabel[row.slot]??(row.status==='delivered'?'2:36 pm':'Between 5 and 6 pm'),stops_left:left,to_pay:row.paid?0:row.cash,
+    rider_first_name:rider?.name.split(' ')[0],rider_phone:rider?.phone,photo:row.proof_photo,signature:row.signature}
+  return visibleTracking(data,mode)
+}
+export function customerTrack(ctx){
+  if(ctx.record.id!==ctx.who.link.record)missing()
+  return presentation(ctx,ctx.record,ctx.who.link.proof?'code':'link')
+}
+function customer(ctx){
+  if(ctx.who.link?.kind!=='customer')missing()
+  return ctx.get('parcel',ctx.who.link.record)
+}
+function publicTrack({state,input,at,...ctx}){
+  if(input.numbers.length<1||input.numbers.length>50)invalid('Look up between 1 and 50 numbers at a time.')
+  return input.numbers.map(value=>{
+    const {number}=typedNumber({typed:value})
+    const row=number&&find(state,number,at)
+    return row?presentation({...ctx,state},row,'number'):null
+  })
+}
+function makeLink(ctx,p,proof=false){
+  const link=ctx.put('links',{kind:'customer',person_id:'visitor-'+p.company,record:p.id,merchant:p.merchant,proof,
+    until:after(ctx.at,proof?hour/4:7*day)},{internal:true})
+  return link.id
+}
+const byContact=ctx=>{
+  const p=ctx.input.parcel?find(ctx.state,ctx.input.parcel,ctx.at):
+    ctx.state.tables.parcel.find(p=>p.company==='tandem'&&!p.hidden&&!p.closed&&p.phone?.replace(/\s/g,'')===ctx.input.phone?.replace(/\s/g,''))
+  return p
+}
+function sendCode(ctx){
+  const row=byContact(ctx)
+  if(row){
+    const previous=ctx.state.tables.track_code?.find(c=>c.id===row.id)
+    if(!previous?.blocked_until||previous.blocked_until<=ctx.at)ctx.put('track_code',{id:row.id,used:false,attempts:0,until:after(ctx.at,300000)},{internal:true})
+  }
+  return {say:'If the number is on a parcel, a code is on its way.',example:'419028'}
+}
+function openCode(ctx){
+  const row=byContact(ctx)
+  const code=row&&ctx.state.tables.track_code?.find(c=>c.id===row.id)
+  const failed={opened:false,say:'This code did not work. Check the six numbers or request another code.'}
+  if(!code||code.used||code.until<=ctx.at||code.attempts>=5)return failed
+  if(ctx.input.code!=='419028'){
+    const attempts=code.attempts+1
+    ctx.put('track_code',{id:code.id,attempts,blocked_until:attempts>=5?after(ctx.at,hour):null},{internal:true})
+    return failed
+  }
+  ctx.put('track_code',{id:code.id,used:true},{internal:true})
+  return {opened:true,parcel:row.id,link:makeLink(ctx,row,true)}
+}
+function changeTime(ctx){
+  const p=ctx.record
+  if(['delivered','cancelled','returning','returned'].includes(p.status))invalid('This parcel is no longer waiting for delivery.')
+  if(ctx.input.day<ctx.at.slice(0,10)||new Date(ctx.input.day).getUTCDay()===0)invalid('Choose a day the courier is open.')
+  if(ctx.input.instructions==='guard'&&p.cash&&!p.paid)invalid('The courier must confirm payment first.')
+  ctx.put('parcel',{id:p.id,...ctx.input,time:slotLabel[ctx.input.slot]})
+  return {day:ctx.input.day,slot:ctx.input.slot}
+}
+function feedback(table){
+  return {lookup:customer,run:ctx=>{
+    const p=ctx.record
+    if(table==='return_ask'&&(p.status!=='delivered'||after(p.attempted_at??p.created_at,7*day)<ctx.at))invalid('Ask the shop about its return policy.')
+    ctx.put(table,{...ctx.input,parcel:p.id,merchant:p.merchant,state:'open',at:ctx.at},{internal:true})
+    return {saved:true}
+  }}
+}
+export const trackingActions={
+  'parcels.open_tracking_link':{lookup:customer,run:ctx=>({number:ctx.record.id,shop:ctx.record.merchant_name,...customerTrack(ctx)})},
+  'parcels.track_number':{run:publicTrack},
+  'parcels.send_track_code':{run:sendCode},
+  'parcels.open_with_code':{run:openCode},
+  'parcels.pick_time':{lookup:customer,run:changeTime},
+  'parcels.say_how':feedback('how_it_went'),
+  'parcels.ask_shop':feedback('problem'),
+  'parcels.ask_to_return':feedback('return_ask'),
+  'parcels.make_links':{run:ctx=>ctx.input.parcels.map(id=>({parcel:id,link:makeLink(ctx,ctx.get('parcel',id))}))},
+  'parcels.mark_paid':{lookup,run:ctx=>{
+    if(ctx.record.paid||ctx.record.cash!==ctx.input.amount)invalid('Check the amount due before marking it paid.')
+    ctx.put('parcel',{id:ctx.record.id,paid:true,reference:ctx.input.reference})
+    return {paid:true}
+  }}
+}

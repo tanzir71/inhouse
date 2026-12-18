@@ -41,6 +41,15 @@ export const accessActions={
   'access.list_people':{run:({rows,input})=>rows('person').filter(p=>search(p,input.text)&&p.grants.some(g=>(!input.role||g.role===input.role)&&(!input.place||g.places.includes(input.place))))},
   'access.list_roles':{run:({policy,input})=>policy.roles.filter(r=>!input.role||input.role===r.id)},
   'access.list_places':{run:({rows,input})=>rows('place').filter(r=>search(r,input.text))},
+  'access.change_place':{run:ctx=>{
+    const {place,...values}=ctx.input
+    if(place)ctx.get('place',place)
+    const saved=ctx.put('place',{...values,id:place})
+    if(values.kind==='hub'||ctx.rows('hub').some(row=>row.id===saved.id)){
+      ctx.put('hub',{id:saved.id,...place?{}:{here:0,late:0,riders:'0',held:0,manager:'Unassigned'},...values,kind:values.kind==='hub'?'Hub':'Counter'})
+    }
+    return saved
+  }},
   'access.who_can':{run:ctx=>ctx.rows('person').filter(p=>explain(ctx,p).ok).map(({id,name})=>({id,name}))},
   'access.explain':{run:ctx=>explain(ctx,ctx.get('person',ctx.input.person))},
   'access.ask':{run:request},

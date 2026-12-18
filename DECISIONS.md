@@ -9,3 +9,4 @@
 - The website shows a release status on each tool and uses the supplied screen crops until the implemented demo can supply new pictures. It omits sign-in options and languages that are unavailable in the first version.
 - The Orders design counts 267 rows but its eight status figures total 307. Preserve the 267 records and calculate the current stage counts from those records. Several designs also show different times in the same delivery day. The live record takes precedence once someone changes it.
 - Add parcels.list_runs to the rider link permissions so a phone can read the assigned stops before going offline. Limit the response to the single run on that link. Keep the existing write permissions.
+- A customer with just a link does not have a parcel number to pass into parcels.track. Add parcels.open_tracking_link to resolve only the parcel represented by the link.

@@ -2,6 +2,7 @@
 
 ## In development
 
+- Opened the Parcels demo with label printing, hub and bag scans, pickups, message settings and a customer tracking flow. Testing is scheduled after implementation.
 - Added planning and dispatch, phone links for riders, a saved queue for delivery attempts and separate cash counts at the hub.
 - Added the Parcels order list, single order view, example import, CSV and spreadsheet reading, and a way to resolve conflicting edits.
 - Added the shared app frame, role switching, activity log, browser storage, action validation and business rules. Tool workflows are still in development.

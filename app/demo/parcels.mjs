@@ -12,6 +12,9 @@ const slug=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'')
 const split=(total,count)=>Array.from({length:count},(_,i)=>Math.floor(total/count)+(i<total%count?1:0))
 export function parcelData({tables,read,random,now,card}){
   const p=read('parcels'), m=read('merchant')
+  tables.person.push(record('visitor-tandem',{name:'Customer',grants:[],guest:true}))
+  tables.links.push(record('sample-tracking-link-for-demo',{kind:'customer',person_id:'visitor-tandem',record:'TC-60481',until:after(now,7*24*hour)}),
+    record('sample-delivered-link-for-demo',{kind:'customer',person_id:'visitor-tandem',record:'TC-60488',until:after(now,7*24*hour)}))
   const rows=(name,table=0)=>p[name].tables[table].rows
   const merchants=rows('merchants').map(([name,owner,weekly,,back,first,paid,source,status],i)=>
     record(['Mwezi Cosmetics','Pwani Spices'].includes(name)?name.split(' ')[0].toLowerCase():slug(name),
@@ -61,6 +64,7 @@ export function parcelData({tables,read,random,now,card}){
       cash:cash==='Paid'?0:cents(cash),paid:cash==='Paid',status:({'Out now':'on_run','Delivered':'delivered','Coming back':'returning','Needs you':'failed','On the road':'between_hubs'})[status]??'at_hub'})
   }
   const firstRun=['TC-60481','TC-60477','TC-60482','TC-60486','TC-60485','TC-60490','TC-60541','TC-60542','TC-60543']
+  if(!find('TC-60488'))parcel('TC-60488',{recipient:'Ruth Nafula',merchant:'mwezi',cash:142000,status:'delivered',paid_by:'cash',area:'Kasarani'})
   const payments=rows('cash-count')
   firstRun.forEach((id,i)=>{
     const [,street,recipient,amount]=payments[i]

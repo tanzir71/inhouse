@@ -13,7 +13,11 @@ export function router(data,demo){
     if(seeing){
       const screen=screens.find(s=>s.key===path.slice(5))
       if(!screen)return null
-      const params={...examples}
+      let params={...examples}
+      if(screen.tool==='track'||screen.path.startsWith('/t/')){
+        params=screen.path.includes(':number')?{number:examples.number}:screen.path.includes(':code')?
+          {code:screen.key.endsWith('delivered')?'sample-delivered-link-for-demo':examples.code}:{}
+      }
       if(screen.tool==='visits')params.token='example-visit'
       return {...screen,query,params,seeing:true}
     }

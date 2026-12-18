@@ -1,0 +1,36 @@
+.label-page>.scroll{max-width:410px;border-right:1px solid var(--line)}
+.preview-label{background:var(--side);margin:10px 0;padding:16px;display:grid;place-items:center}
+.preview-label .sticker{width:min(100%,280px);aspect-ratio:2/3;border:1px solid #17191c;border-radius:5px}
+.sticker{background:white;color:black;padding:15px;display:flex;flex-direction:column;gap:5px;overflow:hidden;justify-content:space-between;overflow-wrap:anywhere}
+.label-heading,.shelf,.label-money{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid black;padding:6px 0;gap:6px}
+.shelf strong{font-size:20px;line-height:1.2}
+.label-id{text-align:center;font:600 14px/18px var(--mono)}
+.barcode{width:100%;height:60px;flex:none}
+.thermal_50x30 .sticker{aspect-ratio:5/3;gap:2px;font-size:11px;line-height:13px;padding:6px}
+.thermal_50x30 :is(.extra,.label-heading){display:none}
+.thermal_50x30 :is(.label-money,.shelf){padding:0;border:none}
+.thermal_50x30 .barcode{height:36px}
+.print-labels{display:none}
+@media(max-width:899px){
+  .label-page{display:block;overflow:auto}
+  .label-page>.scroll{max-width:none}
+}
+@page large{size:100mm 150mm;margin:0}
+@page small{size:50mm 30mm;margin:0}
+@page sheet{size:A4 portrait;margin:5mm}
+@media print{
+  body.printing-labels>:not(.print-labels){display:none!important}
+  .print-labels{display:block}
+  .print-labels .sticker{break-inside:avoid;padding:4mm;font-size:12pt;line-height:1.2}
+  .print-labels .barcode{height:20mm}
+  .print-labels.thermal_100x150{page:large}
+  .print-labels.thermal_100x150 .sticker{width:100mm;height:150mm;page:large}
+  .print-labels.thermal_50x30{page:small}
+  .print-labels.thermal_50x30 .sticker{width:50mm;height:30mm;page:small;font-size:6pt;line-height:1.05;padding:1.5mm;gap:0}
+  .print-labels.thermal_50x30 .label-id,.print-labels.thermal_50x30 .shelf strong{font-size:7pt;line-height:1}
+  .print-labels.thermal_50x30 .barcode{height:8mm}
+  .print-labels.a4_8{page:sheet;width:200mm;display:grid;grid-template-columns:100mm 100mm}
+  .print-labels.a4_8 .sticker{height:71mm;width:100mm;gap:0;padding:2.5mm;border:.15mm dashed #999;font-size:8pt;line-height:1.1}
+  .print-labels.a4_8 .barcode{height:12mm}
+  .print-labels.a4_8 :is(.label-money,.shelf,.label-heading){padding:1mm 0}
+}

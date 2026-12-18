@@ -3,6 +3,7 @@ import {hour,after} from '../../core/clock.js'
 import {priceOfParcel,placeManyOrders,orderKey} from '../../rules/price.js'
 import {areas,parseOrder,reference} from './fields.js'
 import {cents,sum} from '../../core/money.js'
+import {customerTrack} from '../../track/actions.js'
 
 export const invalid=(message,field)=>refuse('bad_input',message,{field})
 export const lookup=({get,input})=>get('parcel',input.parcel)
@@ -149,7 +150,7 @@ const byFields=(table,keys)=>({run:({input,rows})=>rows(table).filter(row=>keys.
 export function parcelActions(files){
   return {
     'parcels.list_orders':{run:listOrders},
-    'parcels.track':{lookup,run:ctx=>({parcel:safeParcel(ctx,ctx.record),
+    'parcels.track':{lookup,run:ctx=>ctx.who.link?customerTrack(ctx):({parcel:safeParcel(ctx,ctx.record),
       history:ctx.rows('custody').filter(r=>r.parcel===ctx.record.id).sort((a,b)=>a.at.localeCompare(b.at))})},
     'parcels.read_names':{lookup,run:ctx=>select(safeParcel(ctx,ctx.record),['recipient','phone','address','landmark'])},
     'parcels.read_file':{run:ctx=>readFile(ctx,files)},

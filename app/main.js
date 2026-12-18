@@ -12,6 +12,10 @@ import {runsPage} from './tools/parcels/runs.js'
 import {cashPage} from './tools/parcels/cash.js'
 import {riderPage} from './tools/parcels/rider.js'
 import {resetOutbox} from './core/outbox.js'
+import {labelsPage} from './tools/parcels/labels.js'
+import {hubs,bagPage} from './tools/parcels/hubs.js'
+import {directoryPage,messagesPage} from './tools/parcels/lists.js'
+import {trackingPage} from './track/pages.js'
 
 const target=document.getElementById('app')
 const json=async url=>{
@@ -20,7 +24,9 @@ const json=async url=>{
   return response.json()
 }
 const views={
-  'parcels/runs':runsPage,'parcels/confirm-send-runs':runsPage,
+  'parcels/labels':labelsPage,'parcels/hubs':hubs,'parcels/bag':bagPage,
+  'parcels/riders':directoryPage,'parcels/pickups':directoryPage,'parcels/merchants':directoryPage,'parcels/messages':messagesPage,
+  'parcels/runs':runsPage,'parcels/confirm-send-runs':runsPage,'parcels/runs-assistant':runsPage,
   'parcels/cash':cashPage,'parcels/cash-count':cashPage,
   'parcels/phone-next-stop':riderPage,'parcels/phone-could-not-deliver':riderPage,
   'parcels/phone-hand-in-cash':riderPage,'parcels/phone-add-to-home':riderPage,
@@ -37,7 +43,8 @@ async function demoClient(config,contracts){
   const files=new Map([['sample',structuredClone(data.sample)]])
   const {parcelActions}=await import('./tools/parcels/actions.js')
   const {dispatchActions}=await import('./tools/parcels/dispatch.js')
-  const handlers={...accessActions,...parcelActions(files),...dispatchActions}
+  const {trackingActions}=await import('./track/actions.js')
+  const handlers={...accessActions,...parcelActions(files),...dispatchActions,...trackingActions}
   const act=createActions({store,contracts,handlers})
   function phoneExample(done){
     const snapshot=structuredClone(data)
@@ -100,6 +107,8 @@ async function run(){
       return
     }
     const tool=routeTool(route)
+    const tracking=route.path.startsWith('/t/')||route.tool==='track'
+    if(demo&&route.seeing&&route.key==='parcels/bag')route.params.id='B-216'
     if(demo&&route.seeing&&route.key==='parcels/phone-hand-in-cash')route.params.token='example-return'
     if(demo&&route.seeing&&route.key==='parcels/phone-could-not-deliver')route.params.id='TC-60482'
     let user=app.user,actor={}
@@ -107,6 +116,10 @@ async function run(){
       const chosen=route.seeing?app.directory.find(p=>p.name===route.person):app.directory.find(p=>p.id===pinned())
       user=chosen??app.directory.find(p=>p.id===defaultPerson(route))
       actor={id:user.id}
+      if(tracking){
+        user=app.directory.find(person=>person.id==='farah')
+        actor={id:'visitor-tandem',link:route.params.code}
+      }
       if(route.path.startsWith('/r/'))actor.link=route.params.token
       if(route.path.startsWith('/v/'))actor.link=route.params.token
       if(route.seeing&&!['shared','setup'].includes(route.tool))sessionStorage.removeItem('inhouse-person')
@@ -129,7 +142,7 @@ async function run(){
       signOut:async()=>{if(!demo)await app.signOut();else sessionStorage.removeItem('inhouse-person');go('/sign-in')}
     }
     const extra=route.key==='shared/tool-menu'
-    const view=extra?logPage:views[route.key]
+    const view=extra?logPage:tracking?trackingPage:views[route.key]
     let body
     if(view)body=await view(ctx)
     else body=html`<main class="empty-page"><h1>This page is still being built</h1><p>Explore the illustrated flow on the website.</p><a href="../">Back to ${words.brand}</a></main>`
