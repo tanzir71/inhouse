@@ -1,0 +1,4310 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Action schema | Inhouse</title>
+<meta name="description" content="Find an action, its permission, inputs and approval rules.">
+<link rel="canonical" href="https://tanzir71.github.io/inhouse/schema/">
+<meta property="og:title" content="Action schema | Inhouse">
+<meta property="og:description" content="Find an action, its permission, inputs and approval rules.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tanzir71.github.io/inhouse/schema/">
+<meta property="og:image" content="https://tanzir71.github.io/inhouse/share/home.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="../site.css">
+<script src="../site.js" defer></script>
+</head>
+<body><a class="skip" href="#content">Skip to content</a>
+<header><div class="container nav"><a href="../" class="brand"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24"><path fill="currentColor" d="M1 1h7v7h15v15h-7v-8H8v8H1z"/></svg>Inhouse</a>
+<details class="wide"><summary>Tools</summary><nav aria-label="Tools"><a href="../parcels/">Parcels</a><a href="../pay/">Pay</a><a href="../visits/">Visits</a><a href="../plan/">Plan</a><a href="../checks/">Checks</a><a href="../access/">Access</a></nav></details>
+<nav class="wide links" aria-label="Main"><a href="../use-cases/">Use cases</a><a href="../#assistants">For assistants</a><a href="../security/">Security</a><a href="../#prices">Prices</a></nav>
+<div class="space"></div><nav class="wide links" aria-label="Project"><a href="../guide/">Docs</a><a href="https://github.com/tanzir71/inhouse">GitHub</a></nav>
+
+<details class="compact"><summary aria-label="Menu"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M2 4h16M2 10h16M2 16h16" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></summary>
+<nav aria-label="Main"><a href="../parcels/">Parcels</a><a href="../pay/">Pay</a><a href="../visits/">Visits</a><a href="../plan/">Plan</a><a href="../checks/">Checks</a><a href="../access/">Access</a><a href="../use-cases/">Use cases</a><a href="../#assistants">For assistants</a><a href="../security/">Security</a><a href="../#prices">Prices</a><a href="../guide/">Docs</a><a href="https://github.com/tanzir71/inhouse">GitHub</a></nav></details>
+</div></header><main id="content" class="container"><div class="guide"><aside><nav aria-label="On this page"><a href="#parcels">Parcels</a><a href="#pay">Pay</a><a href="#visits">Visits</a><a href="#plan">Plan</a><a href="#checks">Checks</a><a href="#access">Access</a></nav></aside><div><h1>Action schema</h1><p>Each entry gives the action name, permission and inputs. The list describes the intended interface. See the release status on each tool’s page.</p>
+  <p><a href="https://github.com/tanzir71/inhouse/blob/main/contracts/actions.json">Read the JSON file</a></p>
+  <div class="search"><label for="filter-actions">Find an action</label><input type="search" id="filter-actions" placeholder="Try orders or approve"><span id="matches" role="status">183 actions</span></div><section class="action-group" id="parcels"><h2>Parcels</h2><article id="parcels.list_orders" data-action>
+    <h3><a href="#parcels.list_orders">Find orders by status, hub or merchant</a></h3><code>parcels.list_orders</code><p>List parcels you may see. Returns names and phones only if you also hold parcels.names.see.</p>
+    <dl><dt>Action</dt><dd>Reads</dd><dt>Permission</dt><dd>parcels.orders.see</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (8)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;status&quot;: {
+      &quot;enum&quot;: [
+        &quot;new&quot;,
+        &quot;picked_up&quot;,
+        &quot;at_hub&quot;,
+        &quot;on_run&quot;,
+        &quot;delivered&quot;,
+        &quot;failed&quot;,
+        &quot;returning&quot;,
+        &quot;returned&quot;,
+        &quot;cancelled&quot;
+      ]
+    },
+    &quot;hub&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;merchant&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;over_a_day&quot;: {
+      &quot;type&quot;: &quot;boolean&quot;
+    },
+    &quot;text&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;from&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;date&quot;
+    },
+    &quot;to&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;date&quot;
+    },
+    &quot;page&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 1,
+      &quot;default&quot;: 1
+    }
+  },
+  &quot;required&quot;: [],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="parcels.track" data-action>
+    <h3><a href="#parcels.track">Where one parcel is, and who has it</a></h3><code>parcels.track</code><p>Where one parcel is, who has it, and what happens next.</p>
+    <dl><dt>Action</dt><dd>Reads</dd><dt>Permission</dt><dd>parcels.orders.see</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (2)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;parcel&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;pattern&quot;: &quot;^[A-Z]{2}-\\d{5}$&quot;
+    },
+    &quot;show&quot;: {
+      &quot;enum&quot;: [
+        &quot;now&quot;,
+        &quot;history&quot;
+      ],
+      &quot;default&quot;: &quot;now&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;parcel&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="parcels.read_names" data-action>
+    <h3><a href="#parcels.read_names">See customers' names and phone numbers</a></h3><code>parcels.read_names</code><p>Show the name, phone and address on one parcel. Off for assistants unless a person turns it on.</p>
+    <dl><dt>Action</dt><dd>Reads</dd><dt>Permission</dt><dd>parcels.names.see</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (1)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;parcel&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;pattern&quot;: &quot;^[A-Z]{2}-\\d{5}$&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;parcel&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="parcels.read_file" data-action>
+    <h3><a href="#parcels.read_file">Read an order file and say what needs fixing</a></h3><code>parcels.read_file</code><p>Match columns, list rows that need fixing and rows already here. Saves nothing.</p>
+    <dl><dt>Action</dt><dd>Reads</dd><dt>Permission</dt><dd>parcels.orders.add</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (2)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;file&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;file&quot;
+    },
+    &quot;columns&quot;: {
+      &quot;type&quot;: &quot;object&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;file&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="parcels.add_order" data-action>
+    <h3><a href="#parcels.add_order">Add one order, or a file of them</a></h3><code>parcels.add_order</code><p>Add orders, 500 at most in one call. Rows with a problem come back in fix and are not added. A row already here is skipped, never doubled.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>parcels.orders.add</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>parcels.undo_import</dd></dl>
+    <details><summary>Inputs (4)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;orders&quot;: {
+      &quot;type&quot;: &quot;array&quot;
+    },
+    &quot;file_id&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;pickup&quot;: {
+      &quot;type&quot;: &quot;object&quot;
+    },
+    &quot;service&quot;: {
+      &quot;enum&quot;: [
+        &quot;next_day&quot;,
+        &quot;same_day&quot;
+      ],
+      &quot;default&quot;: &quot;next_day&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;orders&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="parcels.undo_import" data-action>
+    <h3><a href="#parcels.undo_import">Take an import back out</a></h3><code>parcels.undo_import</code><p>Removes the orders one import added, if none of them has moved.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>parcels.orders.add</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (1)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;import&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;import&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="parcels.change_order" data-action>
+    <h3><a href="#parcels.change_order">Correct an order</a></h3><code>parcels.change_order</code><p>Change fields on one parcel. Fails with conflict if someone changed it after you read it.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>parcels.orders.change</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>parcels.change_order</dd></dl>
+    <details><summary>Inputs (3)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;parcel&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;pattern&quot;: &quot;^[A-Z]{2}-\\d{5}$&quot;
+    },
+    &quot;changes&quot;: {
+      &quot;type&quot;: &quot;object&quot;
+    },
+    &quot;seen_version&quot;: {
+      &quot;type&quot;: &quot;integer&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;parcel&quot;,
+    &quot;changes&quot;,
+    &quot;seen_version&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="parcels.change_cash" data-action>
+    <h3><a href="#parcels.change_cash">Change the cash to collect</a></h3><code>parcels.change_cash</code><p>Change what the rider must collect.</p>
+    <dl><dt>Action</dt><dd>Needs a yes</dd><dt>Permission</dt><dd>parcels.cash.change</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>Yes</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (3)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;parcel&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;pattern&quot;: &quot;^[A-Z]{2}-\\d{5}$&quot;
+    },
+    &quot;amount&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 0,
+      &quot;description&quot;: &quot;Smallest unit of the currency, so KES 280 is 28000&quot;
+    },
+    &quot;why&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;parcel&quot;,
+    &quot;amount&quot;,
+    &quot;why&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="parcels.list_pickups" data-action>
+    <h3><a href="#parcels.list_pickups">See pickups by time and rider</a></h3><code>parcels.list_pickups</code><p>List collections from sellers.</p>
+    <dl><dt>Action</dt><dd>Reads</dd><dt>Permission</dt><dd>parcels.pickups.see</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (3)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;hub&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;day&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;date&quot;
+    },
+    &quot;state&quot;: {
+      &quot;enum&quot;: [
+        &quot;asked&quot;,
+        &quot;planned&quot;,
+        &quot;on_the_way&quot;,
+        &quot;done&quot;,
+        &quot;cancelled&quot;
+      ]
+    }
+  },
+  &quot;required&quot;: [],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="parcels.add_pickup" data-action>
+    <h3><a href="#parcels.add_pickup">Add or change a pickup</a></h3><code>parcels.add_pickup</code><p>Book a collection, or move one.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>parcels.pickups.change</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>parcels.add_pickup</dd></dl>
+    <details><summary>Inputs (6)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;merchant&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;hub&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;from_time&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;time&quot;
+    },
+    &quot;to_time&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;time&quot;
+    },
+    &quot;parcels&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 0
+    },
+    &quot;rider&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;merchant&quot;,
+    &quot;hub&quot;,
+    &quot;from_time&quot;,
+    &quot;to_time&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="parcels.scan" data-action>
+    <h3><a href="#parcels.scan">Scan a parcel at a hub</a></h3><code>parcels.scan</code><p>Record a parcel arriving or leaving. A new weight changes the charge and tells the shop.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>parcels.bags.change</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (6)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;parcel&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;pattern&quot;: &quot;^[A-Z]{2}-\\d{5}$&quot;
+    },
+    &quot;hub&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;weight_g&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 1
+    },
+    &quot;photo&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;file&quot;
+    },
+    &quot;shelf&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;damage&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;parcel&quot;,
+    &quot;hub&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="parcels.close_bag" data-action>
+    <h3><a href="#parcels.close_bag">Close a bag at a hub</a></h3><code>parcels.close_bag</code><p>Close a received bag. Anything not scanned must be listed as missing.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>parcels.bags.change</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (4)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;bag&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;hub&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;missing&quot;: {
+      &quot;type&quot;: &quot;array&quot;
+    },
+    &quot;why&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;bag&quot;,
+    &quot;hub&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="parcels.trace" data-action>
+    <h3><a href="#parcels.trace">Find a missing parcel</a></h3><code>parcels.trace</code><p>Every place and person that had the parcel, and the gap between them.</p>
+    <dl><dt>Action</dt><dd>Reads</dd><dt>Permission</dt><dd>parcels.bags.see</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (1)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;parcel&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;pattern&quot;: &quot;^[A-Z]{2}-\\d{5}$&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;parcel&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="parcels.list_runs" data-action>
+    <h3><a href="#parcels.list_runs">See runs and their stops</a></h3><code>parcels.list_runs</code><p>Runs with stops, cash to collect, load and when each is back.</p>
+    <dl><dt>Action</dt><dd>Reads</dd><dt>Permission</dt><dd>parcels.runs.see</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (4)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;hub&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;day&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;date&quot;
+    },
+    &quot;state&quot;: {
+      &quot;enum&quot;: [
+        &quot;draft&quot;,
+        &quot;planned&quot;,
+        &quot;sent&quot;,
+        &quot;out&quot;,
+        &quot;back&quot;,
+        &quot;closed&quot;
+      ]
+    },
+    &quot;run&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  },
+  &quot;required&quot;: [],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="parcels.list_hubs" data-action>
+    <h3><a href="#parcels.list_hubs">See each hub and the bags between them</a></h3><code>parcels.list_hubs</code><p>What is at each hub, what is on the way, what is late or missing.</p>
+    <dl><dt>Action</dt><dd>Reads</dd><dt>Permission</dt><dd>parcels.hubs.see</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (1)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;at&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;date-time&quot;
+    }
+  },
+  &quot;required&quot;: [],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="parcels.plan_run" data-action>
+    <h3><a href="#parcels.plan_run">Group parcels into runs and order the stops</a></h3><code>parcels.plan_run</code><p>Group parcels at one hub into runs and order the stops. Sends nothing.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>parcels.runs.change</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>parcels.undo_plan</dd></dl>
+    <details><summary>Inputs (5)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;hub&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;leaves_at&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;time&quot;
+    },
+    &quot;max_parcels&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 1,
+      &quot;maximum&quot;: 20,
+      &quot;default&quot;: 14
+    },
+    &quot;back_by&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;time&quot;
+    },
+    &quot;dry_run&quot;: {
+      &quot;type&quot;: &quot;boolean&quot;,
+      &quot;default&quot;: true
+    }
+  },
+  &quot;required&quot;: [
+    &quot;hub&quot;,
+    &quot;leaves_at&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="parcels.undo_plan" data-action>
+    <h3><a href="#parcels.undo_plan">Put runs back as they were</a></h3><code>parcels.undo_plan</code><p>Undo one plan, within one hour and before it is sent.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>parcels.runs.change</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (1)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;plan&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;plan&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="parcels.assign_rider" data-action>
+    <h3><a href="#parcels.assign_rider">Put a rider on a run, or move a stop</a></h3><code>parcels.assign_rider</code><p>Change who takes a run, or move one stop to another run.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>parcels.runs.change</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>parcels.assign_rider</dd></dl>
+    <details><summary>Inputs (4)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;run&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;rider&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;stop&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;to_run&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;run&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="parcels.send_runs" data-action>
+    <h3><a href="#parcels.send_runs">Send runs to riders' phones</a></h3><code>parcels.send_runs</code><p>Send planned runs. Customers with messages on are told.</p>
+    <dl><dt>Action</dt><dd>Needs a yes</dd><dt>Permission</dt><dd>parcels.runs.approve</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>Yes</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (1)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;runs&quot;: {
+      &quot;type&quot;: &quot;array&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;runs&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="parcels.record_try" data-action>
+    <h3><a href="#parcels.record_try">Say what happened at the door</a></h3><code>parcels.record_try</code><p>Record one try. Place is read once, here only.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>parcels.tries.add</dd><dt>Scope</dt><dd>link</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (9)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;parcel&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;pattern&quot;: &quot;^[A-Z]{2}-\\d{5}$&quot;
+    },
+    &quot;result&quot;: {
+      &quot;enum&quot;: [
+        &quot;delivered&quot;,
+        &quot;failed&quot;
+      ]
+    },
+    &quot;reason&quot;: {
+      &quot;enum&quot;: [
+        &quot;nobody_home&quot;,
+        &quot;asked_later&quot;,
+        &quot;wrong_address&quot;,
+        &quot;refused&quot;,
+        &quot;no_money&quot;,
+        &quot;closed&quot;
+      ]
+    },
+    &quot;paid_by&quot;: {
+      &quot;enum&quot;: [
+        &quot;cash&quot;,
+        &quot;mobile&quot;,
+        &quot;card&quot;,
+        &quot;prepaid&quot;,
+        &quot;none&quot;
+      ]
+    },
+    &quot;amount&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 0,
+      &quot;description&quot;: &quot;Smallest unit of the currency, so KES 280 is 28000&quot;
+    },
+    &quot;photo&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;file&quot;
+    },
+    &quot;place&quot;: {
+      &quot;type&quot;: &quot;object&quot;,
+      &quot;properties&quot;: {
+        &quot;lat&quot;: {
+          &quot;type&quot;: &quot;number&quot;
+        },
+        &quot;lng&quot;: {
+          &quot;type&quot;: &quot;number&quot;
+        },
+        &quot;accuracy_m&quot;: {
+          &quot;type&quot;: &quot;number&quot;
+        }
+      },
+      &quot;required&quot;: [
+        &quot;lat&quot;,
+        &quot;lng&quot;,
+        &quot;accuracy_m&quot;
+      ]
+    },
+    &quot;at&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;date-time&quot;
+    },
+    &quot;next&quot;: {
+      &quot;enum&quot;: [
+        &quot;tonight&quot;,
+        &quot;tomorrow&quot;,
+        &quot;customer_picks&quot;
+      ]
+    }
+  },
+  &quot;required&quot;: [
+    &quot;parcel&quot;,
+    &quot;result&quot;,
+    &quot;at&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="parcels.pick_time" data-action>
+    <h3><a href="#parcels.pick_time">Choose another time</a></h3><code>parcels.pick_time</code><p>The customer changes the day, the time or who can take it.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>parcels.link.customer</dd><dt>Scope</dt><dd>link</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>parcels.pick_time</dd></dl>
+    <details><summary>Inputs (5)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;day&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;date&quot;
+    },
+    &quot;slot&quot;: {
+      &quot;enum&quot;: [
+        &quot;am&quot;,
+        &quot;noon&quot;,
+        &quot;pm&quot;,
+        &quot;evening&quot;
+      ]
+    },
+    &quot;instructions&quot;: {
+      &quot;enum&quot;: [
+        &quot;call&quot;,
+        &quot;guard&quot;,
+        &quot;neighbour&quot;,
+        &quot;collect&quot;
+      ]
+    },
+    &quot;who&quot;: {
+      &quot;type&quot;: &quot;object&quot;
+    },
+    &quot;note&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;day&quot;,
+    &quot;slot&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="parcels.return_parcel" data-action>
+    <h3><a href="#parcels.return_parcel">Send a parcel back to its merchant</a></h3><code>parcels.return_parcel</code><p>Start a return. The return fee on the plan applies.</p>
+    <dl><dt>Action</dt><dd>Needs a yes</dd><dt>Permission</dt><dd>parcels.orders.approve</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>Yes</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (2)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;parcel&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;pattern&quot;: &quot;^[A-Z]{2}-\\d{5}$&quot;
+    },
+    &quot;why&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;parcel&quot;,
+    &quot;why&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="parcels.list_cash" data-action>
+    <h3><a href="#parcels.list_cash">See cash from each run up to the bank</a></h3><code>parcels.list_cash</code><p>Where the cash is now and who holds it.</p>
+    <dl><dt>Action</dt><dd>Reads</dd><dt>Permission</dt><dd>parcels.cash.see</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (3)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;hub&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;day&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;date&quot;
+    },
+    &quot;state&quot;: {
+      &quot;enum&quot;: [
+        &quot;with_rider&quot;,
+        &quot;counted&quot;,
+        &quot;in_safe&quot;,
+        &quot;in_bank&quot;
+      ]
+    }
+  },
+  &quot;required&quot;: [],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="parcels.count_cash" data-action>
+    <h3><a href="#parcels.count_cash">Count a rider's cash</a></h3><code>parcels.count_cash</code><p>Save a count by note. The rider's own count stays hidden until this is saved.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>parcels.cash.add</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (4)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;run&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;notes&quot;: {
+      &quot;type&quot;: &quot;object&quot;
+    },
+    &quot;coins&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 0,
+      &quot;description&quot;: &quot;Smallest unit of the currency, so KES 280 is 28000&quot;,
+      &quot;default&quot;: 0
+    },
+    &quot;bag_seal&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;run&quot;,
+    &quot;notes&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="parcels.close_cash" data-action>
+    <h3><a href="#parcels.close_cash">Accept a count and close the run</a></h3><code>parcels.close_cash</code><p>Close the run. A gap keeps a name until it is settled.</p>
+    <dl><dt>Action</dt><dd>Needs a yes</dd><dt>Permission</dt><dd>parcels.cash.approve</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>Yes</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (2)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;run&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;why_short&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;run&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="parcels.bank_cash" data-action>
+    <h3><a href="#parcels.bank_cash">Send cash to the bank</a></h3><code>parcels.bank_cash</code><p>Record bags leaving the safe. Inhouse never moves the money itself.</p>
+    <dl><dt>Action</dt><dd>Needs a yes</dd><dt>Permission</dt><dd>parcels.cash.approve</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>Yes</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (2)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;bags&quot;: {
+      &quot;type&quot;: &quot;array&quot;
+    },
+    &quot;slip&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;bags&quot;,
+    &quot;slip&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="parcels.list_riders" data-action>
+    <h3><a href="#parcels.list_riders">See riders, shifts and cash held</a></h3><code>parcels.list_riders</code><p>Riders with first-try rate, papers and cash held.</p>
+    <dl><dt>Action</dt><dd>Reads</dd><dt>Permission</dt><dd>parcels.riders.see</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (2)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;hub&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;state&quot;: {
+      &quot;enum&quot;: [
+        &quot;working&quot;,
+        &quot;off&quot;,
+        &quot;paused&quot;
+      ]
+    }
+  },
+  &quot;required&quot;: [],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="parcels.pause_rider" data-action>
+    <h3><a href="#parcels.pause_rider">Pause a rider, or let them back</a></h3><code>parcels.pause_rider</code><p>A paused rider gets no new runs. Runs already out are not touched.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>parcels.riders.change</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>parcels.pause_rider</dd></dl>
+    <details><summary>Inputs (3)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;rider&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;paused&quot;: {
+      &quot;type&quot;: &quot;boolean&quot;
+    },
+    &quot;why&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;rider&quot;,
+    &quot;paused&quot;,
+    &quot;why&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="parcels.list_merchants" data-action>
+    <h3><a href="#parcels.list_merchants">See merchants and what they are owed</a></h3><code>parcels.list_merchants</code><p>Merchants with volume, returns and the amount owed.</p>
+    <dl><dt>Action</dt><dd>Reads</dd><dt>Permission</dt><dd>parcels.merchants.see</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (3)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;text&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;plan&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;page&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 1,
+      &quot;default&quot;: 1
+    }
+  },
+  &quot;required&quot;: [],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="parcels.add_merchant" data-action>
+    <h3><a href="#parcels.add_merchant">Add or change a merchant</a></h3><code>parcels.add_merchant</code><p>Add a seller. A new payout account waits for a check in Pay.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>parcels.merchants.change</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>parcels.add_merchant</dd></dl>
+    <details><summary>Inputs (4)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;name&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;phone&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;phone&quot;
+    },
+    &quot;plan&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;payout&quot;: {
+      &quot;type&quot;: &quot;object&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;name&quot;,
+    &quot;phone&quot;,
+    &quot;plan&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="parcels.print_labels" data-action>
+    <h3><a href="#parcels.print_labels">Print labels</a></h3><code>parcels.print_labels</code><p>Make a print page. A second print of one label is logged as a copy.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>parcels.labels.add</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (2)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;parcels&quot;: {
+      &quot;type&quot;: &quot;array&quot;
+    },
+    &quot;label&quot;: {
+      &quot;enum&quot;: [
+        &quot;thermal_100x150&quot;,
+        &quot;thermal_50x30&quot;,
+        &quot;a4_8&quot;
+      ],
+      &quot;default&quot;: &quot;thermal_100x150&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;parcels&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="parcels.list_messages" data-action>
+    <h3><a href="#parcels.list_messages">See what customers are told, and their answers</a></h3><code>parcels.list_messages</code><p>Each message, how many were read, and answers that wait for a person.</p>
+    <dl><dt>Action</dt><dd>Reads</dd><dt>Permission</dt><dd>parcels.messages.see</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (2)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;parcel&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;pattern&quot;: &quot;^[A-Z]{2}-\\d{5}$&quot;
+    },
+    &quot;needs_person&quot;: {
+      &quot;type&quot;: &quot;boolean&quot;
+    }
+  },
+  &quot;required&quot;: [],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="parcels.set_message" data-action>
+    <h3><a href="#parcels.set_message">Change what customers are told</a></h3><code>parcels.set_message</code><p>Change one message. Nothing is sent by saving it.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>parcels.messages.change</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>parcels.set_message</dd></dl>
+    <details><summary>Inputs (6)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;step&quot;: {
+      &quot;enum&quot;: [
+        &quot;made&quot;,
+        &quot;picked_up&quot;,
+        &quot;at_hub&quot;,
+        &quot;on_the_way&quot;,
+        &quot;failed&quot;,
+        &quot;delivered&quot;,
+        &quot;returning&quot;
+      ]
+    },
+    &quot;on&quot;: {
+      &quot;type&quot;: &quot;boolean&quot;
+    },
+    &quot;text&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;channels&quot;: {
+      &quot;type&quot;: &quot;array&quot;
+    },
+    &quot;quiet_from&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;time&quot;
+    },
+    &quot;quiet_to&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;time&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;step&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="parcels.answer_customer" data-action>
+    <h3><a href="#parcels.answer_customer">Answer a customer</a></h3><code>parcels.answer_customer</code><p>Send one reply on the channel the customer used.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>parcels.messages.add</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (2)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;parcel&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;pattern&quot;: &quot;^[A-Z]{2}-\\d{5}$&quot;
+    },
+    &quot;text&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;parcel&quot;,
+    &quot;text&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="parcels.find_many" data-action>
+    <h3><a href="#parcels.find_many">Find many parcels at once</a></h3><code>parcels.find_many</code><p>Order numbers, parcel numbers or phones, 500 at most. Says where each one is and lists the ones it can't find.</p>
+    <dl><dt>Action</dt><dd>Reads</dd><dt>Permission</dt><dd>parcels.orders.see</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (1)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;numbers&quot;: {
+      &quot;type&quot;: &quot;array&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;numbers&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="parcels.price_order" data-action>
+    <h3><a href="#parcels.price_order">Price an order before it is placed</a></h3><code>parcels.price_order</code><p>Each step of the sum, the total, what the shop gets and the day it should arrive.</p>
+    <dl><dt>Action</dt><dd>Reads</dd><dt>Permission</dt><dd>parcels.orders.see</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (4)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;area&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;weight_g&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 1
+    },
+    &quot;cash&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 0,
+      &quot;description&quot;: &quot;Smallest unit of the currency, so KES 280 is 28000&quot;,
+      &quot;default&quot;: 0
+    },
+    &quot;service&quot;: {
+      &quot;enum&quot;: [
+        &quot;next_day&quot;,
+        &quot;same_day&quot;
+      ],
+      &quot;default&quot;: &quot;next_day&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;area&quot;,
+    &quot;weight_g&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="parcels.list_problems" data-action>
+    <h3><a href="#parcels.list_problems">See parcels that need an answer</a></h3><code>parcels.list_problems</code><p>Why each one waits, what the rider found, tries used, and when an answer is needed.</p>
+    <dl><dt>Action</dt><dd>Reads</dd><dt>Permission</dt><dd>parcels.orders.see</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (2)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;state&quot;: {
+      &quot;enum&quot;: [
+        &quot;waiting&quot;,
+        &quot;answered&quot;,
+        &quot;coming_back&quot;
+      ],
+      &quot;default&quot;: &quot;waiting&quot;
+    },
+    &quot;why&quot;: {
+      &quot;enum&quot;: [
+        &quot;nobody_home&quot;,
+        &quot;cant_reach&quot;,
+        &quot;asked&quot;
+      ]
+    }
+  },
+  &quot;required&quot;: [],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="parcels.answer_problem" data-action>
+    <h3><a href="#parcels.answer_problem">Say what to do with parcels that wait</a></h3><code>parcels.answer_problem</code><p>One answer for one parcel or many. Shows what it costs first.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>parcels.problems.change</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>parcels.answer_problem</dd></dl>
+    <details><summary>Inputs (6)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;parcels&quot;: {
+      &quot;type&quot;: &quot;array&quot;
+    },
+    &quot;answer&quot;: {
+      &quot;enum&quot;: [
+        &quot;try_again&quot;,
+        &quot;customer_picks&quot;,
+        &quot;counter&quot;,
+        &quot;bring_back&quot;,
+        &quot;fix_phone&quot;,
+        &quot;fix_address&quot;,
+        &quot;let_open&quot;
+      ]
+    },
+    &quot;day&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;date&quot;
+    },
+    &quot;slot&quot;: {
+      &quot;enum&quot;: [
+        &quot;am&quot;,
+        &quot;noon&quot;,
+        &quot;pm&quot;,
+        &quot;evening&quot;
+      ]
+    },
+    &quot;phone&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;phone&quot;
+    },
+    &quot;address&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;parcels&quot;,
+    &quot;answer&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="parcels.ask_pickup" data-action>
+    <h3><a href="#parcels.ask_pickup">Book a pickup from a shop</a></h3><code>parcels.ask_pickup</code><p>Inside the courier's free times only.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>parcels.pickups.add</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>parcels.ask_pickup</dd></dl>
+    <details><summary>Inputs (5)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;day&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;date&quot;
+    },
+    &quot;slot&quot;: {
+      &quot;enum&quot;: [
+        &quot;am&quot;,
+        &quot;noon&quot;,
+        &quot;pm&quot;
+      ]
+    },
+    &quot;parcels&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 0
+    },
+    &quot;address&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;cancel&quot;: {
+      &quot;type&quot;: &quot;boolean&quot;,
+      &quot;default&quot;: false
+    }
+  },
+  &quot;required&quot;: [
+    &quot;day&quot;,
+    &quot;slot&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="parcels.hand_over" data-action>
+    <h3><a href="#parcels.hand_over">Hand parcels to the rider, counted by both</a></h3><code>parcels.hand_over</code><p>Closes when both counts agree, or when the ones left behind are named.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>parcels.pickups.add</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (3)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;pickup&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;count&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 0
+    },
+    &quot;left_behind&quot;: {
+      &quot;type&quot;: &quot;array&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;pickup&quot;,
+    &quot;count&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="parcels.make_links" data-action>
+    <h3><a href="#parcels.make_links">Make tracking links</a></h3><code>parcels.make_links</code><p>A fresh link for each parcel. Links made before keep working.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>parcels.orders.see</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (1)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;parcels&quot;: {
+      &quot;type&quot;: &quot;array&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;parcels&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="parcels.message_customers" data-action>
+    <h3><a href="#parcels.message_customers">Send one message to many customers</a></h3><code>parcels.message_customers</code><p>Goes out in the shop's name, inside the quiet hours. Two a day to one customer at most.</p>
+    <dl><dt>Action</dt><dd>Needs a yes</dd><dt>Permission</dt><dd>parcels.messages.add</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>Yes</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (2)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;parcels&quot;: {
+      &quot;type&quot;: &quot;array&quot;
+    },
+    &quot;text&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;parcels&quot;,
+    &quot;text&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="parcels.shop_page" data-action>
+    <h3><a href="#parcels.shop_page">See a shop's page, people and keys</a></h3><code>parcels.shop_page</code><p>The tracking page, who can sign in, keys and where news is sent.</p>
+    <dl><dt>Action</dt><dd>Reads</dd><dt>Permission</dt><dd>parcels.page.see</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (1)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;merchant&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    }
+  },
+  &quot;required&quot;: [],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="parcels.set_shop_page" data-action>
+    <h3><a href="#parcels.set_shop_page">Change a shop's tracking page</a></h3><code>parcels.set_shop_page</code><p>Name, colour, what the page shows and which messages go out. The courier's own rules still hold.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>parcels.page.change</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>parcels.set_shop_page</dd></dl>
+    <details><summary>Inputs (9)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;merchant&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;name&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;line&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;colour&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;logo&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;file&quot;
+    },
+    &quot;address&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;show&quot;: {
+      &quot;type&quot;: &quot;object&quot;
+    },
+    &quot;messages&quot;: {
+      &quot;type&quot;: &quot;object&quot;
+    },
+    &quot;languages&quot;: {
+      &quot;type&quot;: &quot;array&quot;
+    }
+  },
+  &quot;required&quot;: [],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="parcels.set_merchant_can" data-action>
+    <h3><a href="#parcels.set_merchant_can">Say what merchants can do on their page</a></h3><code>parcels.set_merchant_can</code><p>For every merchant, or for one. Takes effect at once.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>parcels.merchants.change</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>parcels.set_merchant_can</dd></dl>
+    <details><summary>Inputs (2)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;merchant&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;can&quot;: {
+      &quot;type&quot;: &quot;object&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;can&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="parcels.invite_merchant" data-action>
+    <h3><a href="#parcels.invite_merchant">Invite merchants to their page</a></h3><code>parcels.invite_merchant</code><p>Sends a link to the phone already on file.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>parcels.merchants.change</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (1)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;merchants&quot;: {
+      &quot;type&quot;: &quot;array&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;merchants&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="parcels.set_shop_person" data-action>
+    <h3><a href="#parcels.set_shop_person">Add or change someone from a shop</a></h3><code>parcels.set_shop_person</code><p>Nobody can give more than they have. Only an owner can let someone change where the money goes.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>parcels.shop_people.change</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>parcels.set_shop_person</dd></dl>
+    <details><summary>Inputs (5)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;merchant&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;person&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;name&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;phone&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;phone&quot;
+    },
+    &quot;can&quot;: {
+      &quot;type&quot;: &quot;array&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;can&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="parcels.remove_shop_person" data-action>
+    <h3><a href="#parcels.remove_shop_person">Remove someone from a shop</a></h3><code>parcels.remove_shop_person</code><p>Signs them out everywhere. What they did stays in the log.</p>
+    <dl><dt>Action</dt><dd>Needs a yes</dd><dt>Permission</dt><dd>parcels.shop_people.remove</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>Yes</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (1)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;person&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;person&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="parcels.make_shop_key" data-action>
+    <h3><a href="#parcels.make_shop_key">Make a key for a shop's site or sheet</a></h3><code>parcels.make_shop_key</code><p>Shown once. It can never see or change where the money goes.</p>
+    <dl><dt>Action</dt><dd>Needs a yes</dd><dt>Permission</dt><dd>parcels.keys.approve</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>Yes</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (3)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;name&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;can&quot;: {
+      &quot;type&quot;: &quot;array&quot;
+    },
+    &quot;a_day&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 1,
+      &quot;default&quot;: 2000
+    }
+  },
+  &quot;required&quot;: [
+    &quot;name&quot;,
+    &quot;can&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="parcels.stop_shop_key" data-action>
+    <h3><a href="#parcels.stop_shop_key">Stop a shop's key</a></h3><code>parcels.stop_shop_key</code><p>Works at once. Orders already placed are not touched.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>parcels.keys.change</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (1)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;key&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;key&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="parcels.set_shop_news" data-action>
+    <h3><a href="#parcels.set_shop_news">Tell a shop's site when a parcel moves</a></h3><code>parcels.set_shop_news</code><p>Signed calls to one address, tried again for a day if it doesn't answer.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>parcels.keys.change</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>parcels.set_shop_news</dd></dl>
+    <details><summary>Inputs (3)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;url&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;events&quot;: {
+      &quot;type&quot;: &quot;array&quot;
+    },
+    &quot;on&quot;: {
+      &quot;type&quot;: &quot;boolean&quot;,
+      &quot;default&quot;: true
+    }
+  },
+  &quot;required&quot;: [
+    &quot;url&quot;,
+    &quot;events&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="parcels.mark_paid" data-action>
+    <h3><a href="#parcels.mark_paid">Mark a parcel paid before delivery</a></h3><code>parcels.mark_paid</code><p>Someone saw the money arrive. The rider then collects nothing.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>parcels.cash.change</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>parcels.mark_paid</dd></dl>
+    <details><summary>Inputs (3)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;parcel&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;pattern&quot;: &quot;^[A-Z]{2}-\\d{5}$&quot;
+    },
+    &quot;amount&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 0,
+      &quot;description&quot;: &quot;Smallest unit of the currency, so KES 280 is 28000&quot;
+    },
+    &quot;reference&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;parcel&quot;,
+    &quot;amount&quot;,
+    &quot;reference&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="parcels.track_number" data-action>
+    <h3><a href="#parcels.track_number">Track by number, without an account</a></h3><code>parcels.track_number</code><p>50 at most. Place, area and day. Never a name, a street, an hour or an amount.</p>
+    <dl><dt>Action</dt><dd>Reads</dd><dt>Permission</dt><dd>parcels.link.anyone</dd><dt>Scope</dt><dd>anyone</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (1)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;numbers&quot;: {
+      &quot;type&quot;: &quot;array&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;numbers&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="parcels.send_track_code" data-action>
+    <h3><a href="#parcels.send_track_code">Send a code to the phone on a parcel</a></h3><code>parcels.send_track_code</code><p>Says the same thing whether the number is known or not.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>parcels.link.anyone</dd><dt>Scope</dt><dd>anyone</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (2)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;parcel&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;pattern&quot;: &quot;^[A-Z]{2}-\\d{5}$&quot;
+    },
+    &quot;phone&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;phone&quot;
+    }
+  },
+  &quot;required&quot;: [],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="parcels.open_with_code" data-action>
+    <h3><a href="#parcels.open_with_code">Open a parcel with a code</a></h3><code>parcels.open_with_code</code><p>Gives this browser the same view as the link. Five wrong codes and it waits an hour.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>parcels.link.anyone</dd><dt>Scope</dt><dd>anyone</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (3)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;parcel&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;pattern&quot;: &quot;^[A-Z]{2}-\\d{5}$&quot;
+    },
+    &quot;phone&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;phone&quot;
+    },
+    &quot;code&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;code&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="parcels.say_how" data-action>
+    <h3><a href="#parcels.say_how">Say how a delivery went</a></h3><code>parcels.say_how</code><p>One answer for each parcel. The shop and the courier both see it.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>parcels.link.customer</dd><dt>Scope</dt><dd>link</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>parcels.say_how</dd></dl>
+    <details><summary>Inputs (2)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;how&quot;: {
+      &quot;enum&quot;: [
+        &quot;good&quot;,
+        &quot;late&quot;,
+        &quot;damaged&quot;,
+        &quot;rude&quot;
+      ]
+    },
+    &quot;text&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;how&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="parcels.ask_shop" data-action>
+    <h3><a href="#parcels.ask_shop">Ask the shop, or say something is wrong</a></h3><code>parcels.ask_shop</code><p>Goes to the shop first.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>parcels.link.customer</dd><dt>Scope</dt><dd>link</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (2)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;text&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;about&quot;: {
+      &quot;enum&quot;: [
+        &quot;question&quot;,
+        &quot;wrong&quot;
+      ],
+      &quot;default&quot;: &quot;question&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;text&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="parcels.ask_to_return" data-action>
+    <h3><a href="#parcels.ask_to_return">Ask to send a parcel back</a></h3><code>parcels.ask_to_return</code><p>Inside the shop's days for it. The shop answers before anyone comes.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>parcels.link.customer</dd><dt>Scope</dt><dd>link</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (1)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;why&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;why&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article></section><section class="action-group" id="pay"><h2>Pay</h2><article id="pay.list_statements" data-action>
+    <h3><a href="#pay.list_statements">See statements and their state</a></h3><code>pay.list_statements</code><p>Files that came in, who they are from and what is open.</p>
+    <dl><dt>Action</dt><dd>Reads</dd><dt>Permission</dt><dd>pay.statements.see</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (1)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;state&quot;: {
+      &quot;enum&quot;: [
+        &quot;reading&quot;,
+        &quot;columns&quot;,
+        &quot;gaps&quot;,
+        &quot;claimed&quot;,
+        &quot;closed&quot;
+      ]
+    }
+  },
+  &quot;required&quot;: [],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="pay.match" data-action>
+    <h3><a href="#pay.match">Match an order file with a statement</a></h3><code>pay.match</code><p>Compare an order file with a statement. Reads both, changes neither.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>pay.statements.add</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (4)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;orders&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;file&quot;
+    },
+    &quot;statement&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;file&quot;
+    },
+    &quot;rate_card&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;columns&quot;: {
+      &quot;type&quot;: &quot;object&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;orders&quot;,
+    &quot;statement&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="pay.gaps" data-action>
+    <h3><a href="#pay.gaps">List what does not add up</a></h3><code>pay.gaps</code><p>Each gap with the rule, the rate and the sum behind it.</p>
+    <dl><dt>Action</dt><dd>Reads</dd><dt>Permission</dt><dd>pay.statements.see</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (3)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;statement&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;reason&quot;: {
+      &quot;enum&quot;: [
+        &quot;never_paid&quot;,
+        &quot;charged_twice&quot;,
+        &quot;paid_less&quot;,
+        &quot;return_fee&quot;,
+        &quot;in_theirs_only&quot;
+      ]
+    },
+    &quot;over&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 0,
+      &quot;description&quot;: &quot;Smallest unit of the currency, so KES 280 is 28000&quot;,
+      &quot;default&quot;: 0
+    }
+  },
+  &quot;required&quot;: [
+    &quot;statement&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="pay.ignore_gap" data-action>
+    <h3><a href="#pay.ignore_gap">Say a gap is not a mistake</a></h3><code>pay.ignore_gap</code><p>Close one gap with a reason. With always, the same kind is not shown again for this company.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>pay.statements.change</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>pay.ignore_gap</dd></dl>
+    <details><summary>Inputs (3)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;line&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;why&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;always&quot;: {
+      &quot;type&quot;: &quot;boolean&quot;,
+      &quot;default&quot;: false
+    }
+  },
+  &quot;required&quot;: [
+    &quot;line&quot;,
+    &quot;why&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="pay.send_claim" data-action>
+    <h3><a href="#pay.send_claim">Send a claim</a></h3><code>pay.send_claim</code><p>Make the claim file and message. A person sends it from their own email.</p>
+    <dl><dt>Action</dt><dd>Needs a yes</dd><dt>Permission</dt><dd>pay.claims.approve</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>Yes</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (3)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;statement&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;lines&quot;: {
+      &quot;type&quot;: &quot;array&quot;
+    },
+    &quot;message&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;statement&quot;,
+    &quot;lines&quot;,
+    &quot;message&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="pay.answer_claim" data-action>
+    <h3><a href="#pay.answer_claim">Record their answer to a claim</a></h3><code>pay.answer_claim</code><p>Save what they said about one line.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>pay.claims.change</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>pay.answer_claim</dd></dl>
+    <details><summary>Inputs (4)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;line&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;answer&quot;: {
+      &quot;enum&quot;: [
+        &quot;will_pay&quot;,
+        &quot;says_no&quot;,
+        &quot;looking&quot;,
+        &quot;let_go&quot;
+      ]
+    },
+    &quot;note&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;file&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;file&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;line&quot;,
+    &quot;answer&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="pay.close_claim" data-action>
+    <h3><a href="#pay.close_claim">Close a claim</a></h3><code>pay.close_claim</code><p>Close it. Lines still open move to next month.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>pay.claims.change</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>pay.close_claim</dd></dl>
+    <details><summary>Inputs (1)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;claim&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;claim&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="pay.explain" data-action>
+    <h3><a href="#pay.explain">Why a payment is what it is</a></h3><code>pay.explain</code><p>Every line that made the number, with the rate version used.</p>
+    <dl><dt>Action</dt><dd>Reads</dd><dt>Permission</dt><dd>pay.runs.see</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (4)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;person&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;merchant&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;order&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;run&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    }
+  },
+  &quot;required&quot;: [],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="pay.list_runs" data-action>
+    <h3><a href="#pay.list_runs">See pay runs</a></h3><code>pay.list_runs</code><p>Open runs with the step each waits on, and runs already paid.</p>
+    <dl><dt>Action</dt><dd>Reads</dd><dt>Permission</dt><dd>pay.runs.see</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (3)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;state&quot;: {
+      &quot;enum&quot;: [
+        &quot;open&quot;,
+        &quot;paid&quot;
+      ]
+    },
+    &quot;kind&quot;: {
+      &quot;enum&quot;: [
+        &quot;riders&quot;,
+        &quot;merchants&quot;,
+        &quot;partners&quot;
+      ]
+    },
+    &quot;year&quot;: {
+      &quot;type&quot;: &quot;integer&quot;
+    }
+  },
+  &quot;required&quot;: [],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="pay.make_run" data-action>
+    <h3><a href="#pay.make_run">Make a pay run</a></h3><code>pay.make_run</code><p>Work out a draft run. Pays nobody.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>pay.runs.add</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>pay.make_run</dd></dl>
+    <details><summary>Inputs (3)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;kind&quot;: {
+      &quot;enum&quot;: [
+        &quot;riders&quot;,
+        &quot;merchants&quot;,
+        &quot;partners&quot;
+      ]
+    },
+    &quot;from&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;date&quot;
+    },
+    &quot;to&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;date&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;kind&quot;,
+    &quot;from&quot;,
+    &quot;to&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="pay.list_holds" data-action>
+    <h3><a href="#pay.list_holds">See payments on hold</a></h3><code>pay.list_holds</code><p>Held amounts, why, since when, and who can let them go.</p>
+    <dl><dt>Action</dt><dd>Reads</dd><dt>Permission</dt><dd>pay.holds.see</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (2)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;state&quot;: {
+      &quot;enum&quot;: [
+        &quot;waiting&quot;,
+        &quot;let_go&quot;
+      ]
+    },
+    &quot;who&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    }
+  },
+  &quot;required&quot;: [],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="pay.hold_line" data-action>
+    <h3><a href="#pay.hold_line">Hold one payment</a></h3><code>pay.hold_line</code><p>Hold a line, or part of it. The rest still goes out.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>pay.holds.add</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>pay.release_line</dd></dl>
+    <details><summary>Inputs (4)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;line&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;amount&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 0,
+      &quot;description&quot;: &quot;Smallest unit of the currency, so KES 280 is 28000&quot;
+    },
+    &quot;why&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;until&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;date&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;line&quot;,
+    &quot;why&quot;,
+    &quot;until&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="pay.release_line" data-action>
+    <h3><a href="#pay.release_line">Let a held payment go</a></h3><code>pay.release_line</code><p>Release all or part. The person who held it can't be the one who releases it.</p>
+    <dl><dt>Action</dt><dd>Needs a yes</dd><dt>Permission</dt><dd>pay.holds.approve</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>Yes</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (3)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;line&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;amount&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 0,
+      &quot;description&quot;: &quot;Smallest unit of the currency, so KES 280 is 28000&quot;
+    },
+    &quot;note&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;line&quot;,
+    &quot;note&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="pay.approve_run" data-action>
+    <h3><a href="#pay.approve_run">Approve a pay run</a></h3><code>pay.approve_run</code><p>Approve a run someone else made. Over the limit, it needs two approvals.</p>
+    <dl><dt>Action</dt><dd>Needs a yes</dd><dt>Permission</dt><dd>pay.runs.approve</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>Yes</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (1)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;run&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;run&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="pay.send_back" data-action>
+    <h3><a href="#pay.send_back">Send a pay run back</a></h3><code>pay.send_back</code><p>Return it to the person who made it.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>pay.runs.approve</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (2)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;run&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;why&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;run&quot;,
+    &quot;why&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="pay.payout_file" data-action>
+    <h3><a href="#pay.payout_file">Download the bank or mobile money file</a></h3><code>pay.payout_file</code><p>Make the file for an approved run. The person uploads it to the bank.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>pay.runs.export</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (2)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;run&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;format&quot;: {
+      &quot;enum&quot;: [
+        &quot;bank_csv&quot;,
+        &quot;mobile_money_csv&quot;
+      ]
+    }
+  },
+  &quot;required&quot;: [
+    &quot;run&quot;,
+    &quot;format&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="pay.came_back" data-action>
+    <h3><a href="#pay.came_back">Record a payment that came back</a></h3><code>pay.came_back</code><p>Reopen a line the bank or wallet returned.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>pay.runs.change</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>pay.came_back</dd></dl>
+    <details><summary>Inputs (3)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;line&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;why&quot;: {
+      &quot;enum&quot;: [
+        &quot;closed&quot;,
+        &quot;wrong_number&quot;,
+        &quot;refused&quot;,
+        &quot;other&quot;
+      ]
+    },
+    &quot;note&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;line&quot;,
+    &quot;why&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="pay.list_payables" data-action>
+    <h3><a href="#pay.list_payables">See what each merchant is owed</a></h3><code>pay.list_payables</code><p>Collected, taken off and owed, by merchant.</p>
+    <dl><dt>Action</dt><dd>Reads</dd><dt>Permission</dt><dd>pay.runs.see</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (2)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;due_by&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;date&quot;
+    },
+    &quot;merchant&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    }
+  },
+  &quot;required&quot;: [],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="pay.list_people" data-action>
+    <h3><a href="#pay.list_people">See who gets paid and how</a></h3><code>pay.list_people</code><p>Account numbers show the last four digits only.</p>
+    <dl><dt>Action</dt><dd>Reads</dd><dt>Permission</dt><dd>pay.people.see</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (2)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;kind&quot;: {
+      &quot;enum&quot;: [
+        &quot;rider&quot;,
+        &quot;staff&quot;,
+        &quot;merchant&quot;,
+        &quot;partner&quot;
+      ]
+    },
+    &quot;needs_check&quot;: {
+      &quot;type&quot;: &quot;boolean&quot;
+    }
+  },
+  &quot;required&quot;: [],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="pay.change_account" data-action>
+    <h3><a href="#pay.change_account">Change where someone is paid</a></h3><code>pay.change_account</code><p>The person who typed it can't be the one who accepts it.</p>
+    <dl><dt>Action</dt><dd>Needs a yes</dd><dt>Permission</dt><dd>pay.people.approve</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>Yes</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (3)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;person&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;account&quot;: {
+      &quot;type&quot;: &quot;object&quot;
+    },
+    &quot;checked_by_call&quot;: {
+      &quot;type&quot;: &quot;boolean&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;person&quot;,
+    &quot;account&quot;,
+    &quot;checked_by_call&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="pay.ledger" data-action>
+    <h3><a href="#pay.ledger">See every movement</a></h3><code>pay.ledger</code><p>Money in and out, with the record behind each line.</p>
+    <dl><dt>Action</dt><dd>Reads</dd><dt>Permission</dt><dd>pay.ledger.see</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (4)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;from&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;date&quot;
+    },
+    &quot;to&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;date&quot;
+    },
+    &quot;text&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;page&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 1,
+      &quot;default&quot;: 1
+    }
+  },
+  &quot;required&quot;: [],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="pay.add_correction" data-action>
+    <h3><a href="#pay.add_correction">Add a correction</a></h3><code>pay.add_correction</code><p>Lines are never edited. A correction is a new line.</p>
+    <dl><dt>Action</dt><dd>Needs a yes</dd><dt>Permission</dt><dd>pay.ledger.approve</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>Yes</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (4)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;amount&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 0,
+      &quot;description&quot;: &quot;Smallest unit of the currency, so KES 280 is 28000&quot;
+    },
+    &quot;from_account&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;to_account&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;why&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;amount&quot;,
+    &quot;from_account&quot;,
+    &quot;to_account&quot;,
+    &quot;why&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="pay.close_month" data-action>
+    <h3><a href="#pay.close_month">Close a month</a></h3><code>pay.close_month</code><p>Nothing can be added to a closed month except a correction in the next one.</p>
+    <dl><dt>Action</dt><dd>Needs a yes</dd><dt>Permission</dt><dd>pay.ledger.approve</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>Yes</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (1)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;month&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;pattern&quot;: &quot;^\\d{4}-\\d{2}$&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;month&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="pay.rates" data-action>
+    <h3><a href="#pay.rates">See rates and plans</a></h3><code>pay.rates</code><p>The card, plans and extras in one version.</p>
+    <dl><dt>Action</dt><dd>Reads</dd><dt>Permission</dt><dd>pay.rates.see</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (1)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;version&quot;: {
+      &quot;type&quot;: &quot;integer&quot;
+    }
+  },
+  &quot;required&quot;: [],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="pay.try_rate" data-action>
+    <h3><a href="#pay.try_rate">Work out the price of one parcel</a></h3><code>pay.try_rate</code><p>Each step of the sum, then the total.</p>
+    <dl><dt>Action</dt><dd>Reads</dd><dt>Permission</dt><dd>pay.rates.see</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (6)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;merchant&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;zone&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;weight_g&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 1
+    },
+    &quot;cash&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 0,
+      &quot;description&quot;: &quot;Smallest unit of the currency, so KES 280 is 28000&quot;,
+      &quot;default&quot;: 0
+    },
+    &quot;extras&quot;: {
+      &quot;type&quot;: &quot;array&quot;
+    },
+    &quot;version&quot;: {
+      &quot;type&quot;: &quot;integer&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;zone&quot;,
+    &quot;weight_g&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="pay.draft_rates" data-action>
+    <h3><a href="#pay.draft_rates">Draft a new version of the rates</a></h3><code>pay.draft_rates</code><p>Save a draft and show what a month would have cost.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>pay.rates.change</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>pay.draft_rates</dd></dl>
+    <details><summary>Inputs (2)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;changes&quot;: {
+      &quot;type&quot;: &quot;object&quot;
+    },
+    &quot;from&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;date&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;changes&quot;,
+    &quot;from&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="pay.change_rate" data-action>
+    <h3><a href="#pay.change_rate">Start a new version of the rates</a></h3><code>pay.change_rate</code><p>Shops hear 14 days before. Parcels already picked up keep their price.</p>
+    <dl><dt>Action</dt><dd>Needs a yes</dd><dt>Permission</dt><dd>pay.rates.approve</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>Yes</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (2)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;version&quot;: {
+      &quot;type&quot;: &quot;integer&quot;
+    },
+    &quot;from&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;date&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;version&quot;,
+    &quot;from&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="pay.ask_about_line" data-action>
+    <h3><a href="#pay.ask_about_line">Ask about one line of a statement</a></h3><code>pay.ask_about_line</code><p>The rest of the payment still goes out on time.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>pay.questions.add</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (2)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;line&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;text&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;line&quot;,
+    &quot;text&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="pay.ask_new_account" data-action>
+    <h3><a href="#pay.ask_new_account">Ask to be paid somewhere else</a></h3><code>pay.ask_new_account</code><p>Waits until someone calls the number already on file. The old account stays in use until then.</p>
+    <dl><dt>Action</dt><dd>Needs a yes</dd><dt>Permission</dt><dd>pay.account.add</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>Yes</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (1)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;account&quot;: {
+      &quot;type&quot;: &quot;object&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;account&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="pay.ask_plan" data-action>
+    <h3><a href="#pay.ask_plan">Ask for another rate plan</a></h3><code>pay.ask_plan</code><p>Shows what this week would have cost. The courier answers.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>pay.questions.add</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (1)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;plan&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;plan&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article></section><section class="action-group" id="visits"><h2>Visits</h2><article id="visits.coverage" data-action>
+    <h3><a href="#visits.coverage">See planned against visited</a></h3><code>visits.coverage</code><p>Shops planned, visited and missed, with the reasons.</p>
+    <dl><dt>Action</dt><dd>Reads</dd><dt>Permission</dt><dd>visits.coverage.see</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (4)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;from&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;date&quot;
+    },
+    &quot;to&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;date&quot;
+    },
+    &quot;by&quot;: {
+      &quot;enum&quot;: [
+        &quot;area&quot;,
+        &quot;route&quot;,
+        &quot;person&quot;
+      ],
+      &quot;default&quot;: &quot;area&quot;
+    },
+    &quot;kind&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    }
+  },
+  &quot;required&quot;: [],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="visits.list_missed" data-action>
+    <h3><a href="#visits.list_missed">List shops nobody reached</a></h3><code>visits.list_missed</code><p>Missed shops, the reason and what to do.</p>
+    <dl><dt>Action</dt><dd>Reads</dd><dt>Permission</dt><dd>visits.coverage.see</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (3)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;area&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;route&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;times_in_a_row&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 1,
+      &quot;default&quot;: 1
+    }
+  },
+  &quot;required&quot;: [],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="visits.plan_route" data-action>
+    <h3><a href="#visits.plan_route">Plan a catch-up route</a></h3><code>visits.plan_route</code><p>Split missed shops over people with room. Sends nothing.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>visits.routes.change</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>visits.plan_route</dd></dl>
+    <details><summary>Inputs (5)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;shops&quot;: {
+      &quot;type&quot;: &quot;array&quot;
+    },
+    &quot;day&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;date&quot;
+    },
+    &quot;people&quot;: {
+      &quot;type&quot;: &quot;array&quot;
+    },
+    &quot;finish_by&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;time&quot;
+    },
+    &quot;dry_run&quot;: {
+      &quot;type&quot;: &quot;boolean&quot;,
+      &quot;default&quot;: true
+    }
+  },
+  &quot;required&quot;: [
+    &quot;shops&quot;,
+    &quot;day&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="visits.send_route" data-action>
+    <h3><a href="#visits.send_route">Send a route to people's phones</a></h3><code>visits.send_route</code><p>Send a planned route.</p>
+    <dl><dt>Action</dt><dd>Needs a yes</dd><dt>Permission</dt><dd>visits.routes.approve</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>Yes</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (1)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;route&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;route&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="visits.list_routes" data-action>
+    <h3><a href="#visits.list_routes">See routes and how long each day is</a></h3><code>visits.list_routes</code><p>Shops, distance and hours for each day.</p>
+    <dl><dt>Action</dt><dd>Reads</dd><dt>Permission</dt><dd>visits.routes.see</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (2)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;area&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;too_long&quot;: {
+      &quot;type&quot;: &quot;boolean&quot;
+    }
+  },
+  &quot;required&quot;: [],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="visits.change_route" data-action>
+    <h3><a href="#visits.change_route">Change a route</a></h3><code>visits.change_route</code><p>Reorder stops, move shops or change the person.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>visits.routes.change</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>visits.change_route</dd></dl>
+    <details><summary>Inputs (4)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;route&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;day&quot;: {
+      &quot;enum&quot;: [
+        &quot;mon&quot;,
+        &quot;tue&quot;,
+        &quot;wed&quot;,
+        &quot;thu&quot;,
+        &quot;fri&quot;,
+        &quot;sat&quot;,
+        &quot;sun&quot;
+      ]
+    },
+    &quot;shops&quot;: {
+      &quot;type&quot;: &quot;array&quot;
+    },
+    &quot;person&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;route&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="visits.even_out" data-action>
+    <h3><a href="#visits.even_out">Even out long routes</a></h3><code>visits.even_out</code><p>Move shops from long routes to neighbours with room. Shows the result first.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>visits.routes.change</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>visits.even_out</dd></dl>
+    <details><summary>Inputs (3)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;area&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;most_hours&quot;: {
+      &quot;type&quot;: &quot;number&quot;,
+      &quot;default&quot;: 8
+    },
+    &quot;dry_run&quot;: {
+      &quot;type&quot;: &quot;boolean&quot;,
+      &quot;default&quot;: true
+    }
+  },
+  &quot;required&quot;: [
+    &quot;area&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="visits.list_shops" data-action>
+    <h3><a href="#visits.list_shops">Find shops</a></h3><code>visits.list_shops</code><p>Shops with the last visit and what they owe.</p>
+    <dl><dt>Action</dt><dd>Reads</dd><dt>Permission</dt><dd>visits.shops.see</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (5)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;text&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;area&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;not_seen_days&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 1
+    },
+    &quot;doubles&quot;: {
+      &quot;type&quot;: &quot;boolean&quot;
+    },
+    &quot;page&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 1,
+      &quot;default&quot;: 1
+    }
+  },
+  &quot;required&quot;: [],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="visits.add_shop" data-action>
+    <h3><a href="#visits.add_shop">Add or change a shop</a></h3><code>visits.add_shop</code><p>Add a shop. Likely doubles are shown before saving.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>visits.shops.change</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>visits.add_shop</dd></dl>
+    <details><summary>Inputs (7)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;name&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;owner&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;phone&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;phone&quot;
+    },
+    &quot;address&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;area&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;kind&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;place&quot;: {
+      &quot;type&quot;: &quot;object&quot;,
+      &quot;properties&quot;: {
+        &quot;lat&quot;: {
+          &quot;type&quot;: &quot;number&quot;
+        },
+        &quot;lng&quot;: {
+          &quot;type&quot;: &quot;number&quot;
+        },
+        &quot;accuracy_m&quot;: {
+          &quot;type&quot;: &quot;number&quot;
+        }
+      },
+      &quot;required&quot;: [
+        &quot;lat&quot;,
+        &quot;lng&quot;,
+        &quot;accuracy_m&quot;
+      ]
+    }
+  },
+  &quot;required&quot;: [
+    &quot;name&quot;,
+    &quot;address&quot;,
+    &quot;area&quot;,
+    &quot;kind&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="visits.join_shops" data-action>
+    <h3><a href="#visits.join_shops">Join two records of one shop</a></h3><code>visits.join_shops</code><p>Keeps every visit from both.</p>
+    <dl><dt>Action</dt><dd>Needs a yes</dd><dt>Permission</dt><dd>visits.shops.remove</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>Yes</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (2)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;keep&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;join&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;keep&quot;,
+    &quot;join&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="visits.team_today" data-action>
+    <h3><a href="#visits.team_today">See today, one line per person</a></h3><code>visits.team_today</code><p>Check-ins, gaps and late starts. No place between shops is kept.</p>
+    <dl><dt>Action</dt><dd>Reads</dd><dt>Permission</dt><dd>visits.team.see</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (2)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;day&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;date&quot;
+    },
+    &quot;team&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    }
+  },
+  &quot;required&quot;: [],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="visits.list_leave" data-action>
+    <h3><a href="#visits.list_leave">See who is away</a></h3><code>visits.list_leave</code><p>Leave and who covers each route.</p>
+    <dl><dt>Action</dt><dd>Reads</dd><dt>Permission</dt><dd>visits.leave.see</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (2)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;from&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;date&quot;
+    },
+    &quot;to&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;date&quot;
+    }
+  },
+  &quot;required&quot;: [],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="visits.ask_leave" data-action>
+    <h3><a href="#visits.ask_leave">Ask for leave</a></h3><code>visits.ask_leave</code><p>Ask for days off.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>visits.leave.add</dd><dt>Scope</dt><dd>link</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>visits.ask_leave</dd></dl>
+    <details><summary>Inputs (4)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;from&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;date&quot;
+    },
+    &quot;to&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;date&quot;
+    },
+    &quot;kind&quot;: {
+      &quot;enum&quot;: [
+        &quot;holiday&quot;,
+        &quot;sick&quot;,
+        &quot;family&quot;,
+        &quot;other&quot;
+      ]
+    },
+    &quot;note&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;from&quot;,
+    &quot;to&quot;,
+    &quot;kind&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="visits.approve_leave" data-action>
+    <h3><a href="#visits.approve_leave">Answer a leave request</a></h3><code>visits.approve_leave</code><p>Say yes or no, and who covers.</p>
+    <dl><dt>Action</dt><dd>Needs a yes</dd><dt>Permission</dt><dd>visits.leave.approve</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>Yes</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (4)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;request&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;yes&quot;: {
+      &quot;type&quot;: &quot;boolean&quot;
+    },
+    &quot;cover&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;note&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;request&quot;,
+    &quot;yes&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="visits.list_steps" data-action>
+    <h3><a href="#visits.list_steps">See kinds of visit and their steps</a></h3><code>visits.list_steps</code><p>Steps, how long each takes and which version is live.</p>
+    <dl><dt>Action</dt><dd>Reads</dd><dt>Permission</dt><dd>visits.steps.see</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (2)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;kind&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;version&quot;: {
+      &quot;type&quot;: &quot;integer&quot;
+    }
+  },
+  &quot;required&quot;: [],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="visits.draft_steps" data-action>
+    <h3><a href="#visits.draft_steps">Turn a description into visit steps</a></h3><code>visits.draft_steps</code><p>Turn a description into visit steps. Saves a draft, publishes nothing.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>visits.steps.change</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>visits.draft_steps</dd></dl>
+    <details><summary>Inputs (4)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;describe&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;shop_kind&quot;: {
+      &quot;enum&quot;: [
+        &quot;corner_shop&quot;,
+        &quot;mini_mart&quot;,
+        &quot;wholesale&quot;,
+        &quot;pharmacy&quot;,
+        &quot;other&quot;
+      ]
+    },
+    &quot;minutes&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 1,
+      &quot;maximum&quot;: 20
+    },
+    &quot;steps&quot;: {
+      &quot;type&quot;: &quot;array&quot;
+    }
+  },
+  &quot;required&quot;: [],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="visits.publish" data-action>
+    <h3><a href="#visits.publish">Publish visit steps to phones</a></h3><code>visits.publish</code><p>Phones get it the next time they have signal. Old answers keep their old steps.</p>
+    <dl><dt>Action</dt><dd>Needs a yes</dd><dt>Permission</dt><dd>visits.steps.approve</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>Yes</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (4)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;kind&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;version&quot;: {
+      &quot;type&quot;: &quot;integer&quot;
+    },
+    &quot;from&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;date&quot;
+    },
+    &quot;to_people&quot;: {
+      &quot;type&quot;: &quot;array&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;kind&quot;,
+    &quot;version&quot;,
+    &quot;from&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="visits.check_in" data-action>
+    <h3><a href="#visits.check_in">Check in at a shop</a></h3><code>visits.check_in</code><p>Place is read once, at check-in.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>visits.visits.add</dd><dt>Scope</dt><dd>link</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (4)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;shop&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;place&quot;: {
+      &quot;type&quot;: &quot;object&quot;,
+      &quot;properties&quot;: {
+        &quot;lat&quot;: {
+          &quot;type&quot;: &quot;number&quot;
+        },
+        &quot;lng&quot;: {
+          &quot;type&quot;: &quot;number&quot;
+        },
+        &quot;accuracy_m&quot;: {
+          &quot;type&quot;: &quot;number&quot;
+        }
+      },
+      &quot;required&quot;: [
+        &quot;lat&quot;,
+        &quot;lng&quot;,
+        &quot;accuracy_m&quot;
+      ]
+    },
+    &quot;at&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;date-time&quot;
+    },
+    &quot;open&quot;: {
+      &quot;enum&quot;: [
+        &quot;open&quot;,
+        &quot;closed_today&quot;,
+        &quot;closed_for_good&quot;
+      ]
+    }
+  },
+  &quot;required&quot;: [
+    &quot;shop&quot;,
+    &quot;place&quot;,
+    &quot;at&quot;,
+    &quot;open&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="visits.save_visit" data-action>
+    <h3><a href="#visits.save_visit">Save a finished visit</a></h3><code>visits.save_visit</code><p>Saved on the phone first, sent when there is signal.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>visits.visits.add</dd><dt>Scope</dt><dd>link</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (7)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;shop&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;kind&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;version&quot;: {
+      &quot;type&quot;: &quot;integer&quot;
+    },
+    &quot;answers&quot;: {
+      &quot;type&quot;: &quot;object&quot;
+    },
+    &quot;photos&quot;: {
+      &quot;type&quot;: &quot;array&quot;
+    },
+    &quot;started&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;date-time&quot;
+    },
+    &quot;ended&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;date-time&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;shop&quot;,
+    &quot;kind&quot;,
+    &quot;version&quot;,
+    &quot;answers&quot;,
+    &quot;started&quot;,
+    &quot;ended&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="visits.find_photos" data-action>
+    <h3><a href="#visits.find_photos">Find photos</a></h3><code>visits.find_photos</code><p>Photos with their marks and counts.</p>
+    <dl><dt>Action</dt><dd>Reads</dd><dt>Permission</dt><dd>visits.photos.see</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (6)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;shop&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;area&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;tag&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;from&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;date&quot;
+    },
+    &quot;to&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;date&quot;
+    },
+    &quot;odd&quot;: {
+      &quot;type&quot;: &quot;boolean&quot;
+    }
+  },
+  &quot;required&quot;: [],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="visits.review_photo" data-action>
+    <h3><a href="#visits.review_photo">Check a photo and its count</a></h3><code>visits.review_photo</code><p>A person decides. A model's number is only a suggestion.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>visits.photos.change</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>visits.review_photo</dd></dl>
+    <details><summary>Inputs (4)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;photo&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;marks&quot;: {
+      &quot;type&quot;: &quot;array&quot;
+    },
+    &quot;result&quot;: {
+      &quot;enum&quot;: [
+        &quot;accept&quot;,
+        &quot;fix_count&quot;,
+        &quot;new_photo&quot;
+      ]
+    },
+    &quot;note&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;photo&quot;,
+    &quot;result&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="visits.reject" data-action>
+    <h3><a href="#visits.reject">Take a visit off the count</a></h3><code>visits.reject</code><p>The person who made the visit is told why and can reply.</p>
+    <dl><dt>Action</dt><dd>Needs a yes</dd><dt>Permission</dt><dd>visits.visits.approve</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>Yes</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (2)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;visit&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;why&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;visit&quot;,
+    &quot;why&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="visits.list_tickets" data-action>
+    <h3><a href="#visits.list_tickets">See tickets</a></h3><code>visits.list_tickets</code><p>Things found at shops.</p>
+    <dl><dt>Action</dt><dd>Reads</dd><dt>Permission</dt><dd>visits.tickets.see</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (3)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;state&quot;: {
+      &quot;enum&quot;: [
+        &quot;open&quot;,
+        &quot;waiting&quot;,
+        &quot;done&quot;
+      ]
+    },
+    &quot;kind&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;who&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    }
+  },
+  &quot;required&quot;: [],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="visits.change_ticket" data-action>
+    <h3><a href="#visits.change_ticket">Open, answer or close a ticket</a></h3><code>visits.change_ticket</code><p>Leave ticket empty to open a new one.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>visits.tickets.change</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>visits.change_ticket</dd></dl>
+    <details><summary>Inputs (7)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;ticket&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;shop&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;kind&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;text&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;who&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;state&quot;: {
+      &quot;enum&quot;: [
+        &quot;open&quot;,
+        &quot;waiting&quot;,
+        &quot;done&quot;
+      ]
+    },
+    &quot;photo&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;file&quot;
+    }
+  },
+  &quot;required&quot;: [],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article></section><section class="action-group" id="plan"><h2>Plan</h2><article id="plan.runs_out" data-action>
+    <h3><a href="#plan.runs_out">See what runs out first</a></h3><code>plan.runs_out</code><p>Days left for each item, set against how long new stock takes.</p>
+    <dl><dt>Action</dt><dd>Reads</dd><dt>Permission</dt><dd>plan.stock.see</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (4)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;place&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;days&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 1,
+      &quot;maximum&quot;: 90,
+      &quot;default&quot;: 14
+    },
+    &quot;supplier&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;page&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 1,
+      &quot;default&quot;: 1
+    }
+  },
+  &quot;required&quot;: [],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="plan.explain" data-action>
+    <h3><a href="#plan.explain">Why this number of cases</a></h3><code>plan.explain</code><p>Each step of the sum behind one suggestion.</p>
+    <dl><dt>Action</dt><dd>Reads</dd><dt>Permission</dt><dd>plan.stock.see</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (2)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;item&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;place&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;item&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="plan.list_orders" data-action>
+    <h3><a href="#plan.list_orders">See orders to suppliers</a></h3><code>plan.list_orders</code><p>Orders, what they wait on and when they land.</p>
+    <dl><dt>Action</dt><dd>Reads</dd><dt>Permission</dt><dd>plan.orders.see</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (2)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;state&quot;: {
+      &quot;enum&quot;: [
+        &quot;draft&quot;,
+        &quot;asked&quot;,
+        &quot;sent&quot;,
+        &quot;not_sent&quot;,
+        &quot;confirmed&quot;,
+        &quot;part_received&quot;,
+        &quot;received&quot;,
+        &quot;cancelled&quot;
+      ]
+    },
+    &quot;supplier&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    }
+  },
+  &quot;required&quot;: [],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="plan.draft_orders" data-action>
+    <h3><a href="#plan.draft_orders">Make a buying list inside a budget</a></h3><code>plan.draft_orders</code><p>Make a buying list inside a budget. Sends nothing.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>plan.orders.change</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>plan.draft_orders</dd></dl>
+    <details><summary>Inputs (3)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;budget&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 0,
+      &quot;description&quot;: &quot;Smallest unit of the currency, so KES 280 is 28000&quot;
+    },
+    &quot;keep_days&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 1,
+      &quot;maximum&quot;: 90,
+      &quot;default&quot;: 14
+    },
+    &quot;supplier&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    }
+  },
+  &quot;required&quot;: [],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="plan.change_line" data-action>
+    <h3><a href="#plan.change_line">Change how many to buy</a></h3><code>plan.change_line</code><p>Keeps the suggested number beside yours.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>plan.orders.change</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>plan.change_line</dd></dl>
+    <details><summary>Inputs (3)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;line&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;cases&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 0
+    },
+    &quot;why&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;line&quot;,
+    &quot;cases&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="plan.send_orders" data-action>
+    <h3><a href="#plan.send_orders">Send orders to suppliers</a></h3><code>plan.send_orders</code><p>Over the limit, a second person must agree first.</p>
+    <dl><dt>Action</dt><dd>Needs a yes</dd><dt>Permission</dt><dd>plan.orders.approve</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>Yes</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (2)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;orders&quot;: {
+      &quot;type&quot;: &quot;array&quot;
+    },
+    &quot;by&quot;: {
+      &quot;enum&quot;: [
+        &quot;email&quot;,
+        &quot;whatsapp&quot;,
+        &quot;file&quot;
+      ],
+      &quot;default&quot;: &quot;email&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;orders&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="plan.receive" data-action>
+    <h3><a href="#plan.receive">Count what arrived</a></h3><code>plan.receive</code><p>Save counts, best-before dates and damage. Stock changes when you take it in.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>plan.orders.add</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (3)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;order&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;lines&quot;: {
+      &quot;type&quot;: &quot;array&quot;
+    },
+    &quot;photo&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;file&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;order&quot;,
+    &quot;lines&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="plan.take_in" data-action>
+    <h3><a href="#plan.take_in">Take a delivery into stock</a></h3><code>plan.take_in</code><p>Adds to stock and tells Pay what to expect on the invoice.</p>
+    <dl><dt>Action</dt><dd>Needs a yes</dd><dt>Permission</dt><dd>plan.orders.approve</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>Yes</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (2)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;order&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;send_back&quot;: {
+      &quot;type&quot;: &quot;array&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;order&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="plan.list_suppliers" data-action>
+    <h3><a href="#plan.list_suppliers">See suppliers</a></h3><code>plan.list_suppliers</code><p>Days to arrive, how often on time, smallest order.</p>
+    <dl><dt>Action</dt><dd>Reads</dd><dt>Permission</dt><dd>plan.suppliers.see</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (2)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;text&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;late&quot;: {
+      &quot;type&quot;: &quot;boolean&quot;
+    }
+  },
+  &quot;required&quot;: [],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="plan.change_supplier" data-action>
+    <h3><a href="#plan.change_supplier">Add or change a supplier</a></h3><code>plan.change_supplier</code><p>Change a supplier's details.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>plan.suppliers.change</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>plan.change_supplier</dd></dl>
+    <details><summary>Inputs (5)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;name&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;phone&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;phone&quot;
+    },
+    &quot;email&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;email&quot;
+    },
+    &quot;days&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 0,
+      &quot;maximum&quot;: 120
+    },
+    &quot;smallest_order&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 0,
+      &quot;description&quot;: &quot;Smallest unit of the currency, so KES 280 is 28000&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;name&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="plan.stock" data-action>
+    <h3><a href="#plan.stock">See stock by place</a></h3><code>plan.stock</code><p>Cases and days of sales in each place.</p>
+    <dl><dt>Action</dt><dd>Reads</dd><dt>Permission</dt><dd>plan.stock.see</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (3)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;item&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;place&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;page&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 1,
+      &quot;default&quot;: 1
+    }
+  },
+  &quot;required&quot;: [],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="plan.move_stock" data-action>
+    <h3><a href="#plan.move_stock">Move stock between places</a></h3><code>plan.move_stock</code><p>Plan a move. Stock changes when the other side signs.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>plan.stock.change</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>plan.move_stock</dd></dl>
+    <details><summary>Inputs (4)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;item&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;from_place&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;to_place&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;cases&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 1
+    }
+  },
+  &quot;required&quot;: [
+    &quot;item&quot;,
+    &quot;from_place&quot;,
+    &quot;to_place&quot;,
+    &quot;cases&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="plan.start_count" data-action>
+    <h3><a href="#plan.start_count">Start a stock count</a></h3><code>plan.start_count</code><p>Counters don't see what the books say.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>plan.counts.add</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>plan.start_count</dd></dl>
+    <details><summary>Inputs (3)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;place&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;shelves&quot;: {
+      &quot;type&quot;: &quot;array&quot;
+    },
+    &quot;who&quot;: {
+      &quot;type&quot;: &quot;array&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;place&quot;,
+    &quot;who&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="plan.list_counts" data-action>
+    <h3><a href="#plan.list_counts">See stock counts and gaps</a></h3><code>plan.list_counts</code><p>Counts with each gap and its worth.</p>
+    <dl><dt>Action</dt><dd>Reads</dd><dt>Permission</dt><dd>plan.counts.see</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (2)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;state&quot;: {
+      &quot;enum&quot;: [
+        &quot;counting&quot;,
+        &quot;gaps&quot;,
+        &quot;settled&quot;
+      ]
+    },
+    &quot;place&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    }
+  },
+  &quot;required&quot;: [],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="plan.save_count" data-action>
+    <h3><a href="#plan.save_count">Save a count of a shelf</a></h3><code>plan.save_count</code><p>Save one shelf.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>plan.counts.add</dd><dt>Scope</dt><dd>link</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (4)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;count&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;shelf&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;lines&quot;: {
+      &quot;type&quot;: &quot;array&quot;
+    },
+    &quot;photo&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;file&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;count&quot;,
+    &quot;shelf&quot;,
+    &quot;lines&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="plan.settle_count" data-action>
+    <h3><a href="#plan.settle_count">Settle a gap by counting again or finding it</a></h3><code>plan.settle_count</code><p>Anything lost needs plan.write_off.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>plan.counts.change</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>plan.settle_count</dd></dl>
+    <details><summary>Inputs (3)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;line&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;how&quot;: {
+      &quot;enum&quot;: [
+        &quot;found&quot;,
+        &quot;count_again&quot;,
+        &quot;moved&quot;
+      ]
+    },
+    &quot;note&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;line&quot;,
+    &quot;how&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="plan.write_off" data-action>
+    <h3><a href="#plan.write_off">Write off stock</a></h3><code>plan.write_off</code><p>Takes stock off the books.</p>
+    <dl><dt>Action</dt><dd>Needs a yes</dd><dt>Permission</dt><dd>plan.stock.remove</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>Yes</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (3)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;lines&quot;: {
+      &quot;type&quot;: &quot;array&quot;
+    },
+    &quot;why&quot;: {
+      &quot;enum&quot;: [
+        &quot;not_found&quot;,
+        &quot;damaged&quot;,
+        &quot;expired&quot;,
+        &quot;stolen&quot;
+      ]
+    },
+    &quot;note&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;lines&quot;,
+    &quot;why&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="plan.demand" data-action>
+    <h3><a href="#plan.demand">See what will sell</a></h3><code>plan.demand</code><p>Expected sales, what changed the number, and how far off last month was.</p>
+    <dl><dt>Action</dt><dd>Reads</dd><dt>Permission</dt><dd>plan.demand.see</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (2)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;item&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;weeks&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 1,
+      &quot;maximum&quot;: 12,
+      &quot;default&quot;: 4
+    }
+  },
+  &quot;required&quot;: [
+    &quot;item&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="plan.set_demand" data-action>
+    <h3><a href="#plan.set_demand">Change expected sales</a></h3><code>plan.set_demand</code><p>Your number is used and the suggestion is kept beside it.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>plan.demand.change</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>plan.set_demand</dd></dl>
+    <details><summary>Inputs (3)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;item&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;weeks&quot;: {
+      &quot;type&quot;: &quot;object&quot;
+    },
+    &quot;why&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;item&quot;,
+    &quot;weeks&quot;,
+    &quot;why&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="plan.add_event" data-action>
+    <h3><a href="#plan.add_event">Add a holiday, promotion or price change</a></h3><code>plan.add_event</code><p>Changes expected sales for those days.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>plan.demand.change</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>plan.add_event</dd></dl>
+    <details><summary>Inputs (5)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;name&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;from&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;date&quot;
+    },
+    &quot;to&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;date&quot;
+    },
+    &quot;effect_percent&quot;: {
+      &quot;type&quot;: &quot;number&quot;
+    },
+    &quot;items&quot;: {
+      &quot;type&quot;: &quot;array&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;name&quot;,
+    &quot;from&quot;,
+    &quot;to&quot;,
+    &quot;effect_percent&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="plan.rules" data-action>
+    <h3><a href="#plan.rules">See buying rules</a></h3><code>plan.rules</code><p>All rules, or the one that applies to an item.</p>
+    <dl><dt>Action</dt><dd>Reads</dd><dt>Permission</dt><dd>plan.rules.see</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (1)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;item&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    }
+  },
+  &quot;required&quot;: [],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="plan.change_rule" data-action>
+    <h3><a href="#plan.change_rule">Change a buying rule</a></h3><code>plan.change_rule</code><p>The last rule that fits wins.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>plan.rules.change</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>plan.change_rule</dd></dl>
+    <details><summary>Inputs (6)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;rule&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;match&quot;: {
+      &quot;type&quot;: &quot;object&quot;
+    },
+    &quot;keep_days&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 0,
+      &quot;maximum&quot;: 90
+    },
+    &quot;spare_days&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 0,
+      &quot;maximum&quot;: 30
+    },
+    &quot;round&quot;: {
+      &quot;enum&quot;: [
+        &quot;case&quot;,
+        &quot;pallet&quot;,
+        &quot;none&quot;
+      ]
+    },
+    &quot;supplier&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;match&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="plan.suggest_shops" data-action>
+    <h3><a href="#plan.suggest_shops">Suggest an order to each shop</a></h3><code>plan.suggest_shops</code><p>From the shop's own last orders, inside your limits. Sends nothing.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>plan.shops.change</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>plan.suggest_shops</dd></dl>
+    <details><summary>Inputs (3)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;area&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;day&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;date&quot;
+    },
+    &quot;dry_run&quot;: {
+      &quot;type&quot;: &quot;boolean&quot;,
+      &quot;default&quot;: true
+    }
+  },
+  &quot;required&quot;: [
+    &quot;day&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="plan.list_shop_orders" data-action>
+    <h3><a href="#plan.list_shop_orders">See orders suggested to shops</a></h3><code>plan.list_shop_orders</code><p>Suggested, taken and why.</p>
+    <dl><dt>Action</dt><dd>Reads</dd><dt>Permission</dt><dd>plan.shops.see</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (3)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;day&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;date&quot;
+    },
+    &quot;state&quot;: {
+      &quot;enum&quot;: [
+        &quot;draft&quot;,
+        &quot;sent&quot;,
+        &quot;accepted&quot;,
+        &quot;changed&quot;,
+        &quot;said_no&quot;,
+        &quot;no_answer&quot;,
+        &quot;confirmed&quot;
+      ]
+    },
+    &quot;area&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    }
+  },
+  &quot;required&quot;: [],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="plan.send_suggestions" data-action>
+    <h3><a href="#plan.send_suggestions">Send suggested orders to shops</a></h3><code>plan.send_suggestions</code><p>Each shop gets a link. No app, no password.</p>
+    <dl><dt>Action</dt><dd>Needs a yes</dd><dt>Permission</dt><dd>plan.shops.approve</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>Yes</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (1)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;suggestions&quot;: {
+      &quot;type&quot;: &quot;array&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;suggestions&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="plan.answer_order" data-action>
+    <h3><a href="#plan.answer_order">Answer a suggested order</a></h3><code>plan.answer_order</code><p>The shop says yes, changes it or says no.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>plan.link.shop</dd><dt>Scope</dt><dd>link</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (2)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;lines&quot;: {
+      &quot;type&quot;: &quot;array&quot;
+    },
+    &quot;yes&quot;: {
+      &quot;type&quot;: &quot;boolean&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;lines&quot;,
+    &quot;yes&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="plan.accept_orders" data-action>
+    <h3><a href="#plan.accept_orders">Accept shop orders</a></h3><code>plan.accept_orders</code><p>Accept and send them to Parcels as deliveries.</p>
+    <dl><dt>Action</dt><dd>Needs a yes</dd><dt>Permission</dt><dd>plan.shops.approve</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>Yes</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (1)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;orders&quot;: {
+      &quot;type&quot;: &quot;array&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;orders&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article></section><section class="action-group" id="checks"><h2>Checks</h2><article id="checks.list_cases" data-action>
+    <h3><a href="#checks.list_cases">List flagged cases</a></h3><code>checks.list_cases</code><p>Open and decided cases.</p>
+    <dl><dt>Action</dt><dd>Reads</dd><dt>Permission</dt><dd>checks.cases.see</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (3)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;state&quot;: {
+      &quot;enum&quot;: [
+        &quot;open&quot;,
+        &quot;decided&quot;
+      ]
+    },
+    &quot;check&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;over&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 0,
+      &quot;description&quot;: &quot;Smallest unit of the currency, so KES 280 is 28000&quot;,
+      &quot;default&quot;: 0
+    }
+  },
+  &quot;required&quot;: [],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="checks.get_case" data-action>
+    <h3><a href="#checks.get_case">Open one case</a></h3><code>checks.get_case</code><p>The rows first, then what else could explain it, then the reply.</p>
+    <dl><dt>Action</dt><dd>Reads</dd><dt>Permission</dt><dd>checks.cases.see</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (1)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;case&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;case&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="checks.draft_rule" data-action>
+    <h3><a href="#checks.draft_rule">Write a check from a sentence</a></h3><code>checks.draft_rule</code><p>Write a rule from a sentence. Saves a draft that flags nobody.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>checks.rules.change</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>checks.draft_rule</dd></dl>
+    <details><summary>Inputs (4)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;catch&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;look_at&quot;: {
+      &quot;enum&quot;: [
+        &quot;parcels&quot;,
+        &quot;pay&quot;,
+        &quot;visits&quot;,
+        &quot;plan&quot;,
+        &quot;file&quot;
+      ]
+    },
+    &quot;last_days&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 1,
+      &quot;maximum&quot;: 365,
+      &quot;default&quot;: 30
+    },
+    &quot;steps&quot;: {
+      &quot;type&quot;: &quot;array&quot;
+    }
+  },
+  &quot;required&quot;: [],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="checks.list_rules" data-action>
+    <h3><a href="#checks.list_rules">See checks and when they run</a></h3><code>checks.list_rules</code><p>Each check, its last run and how often it was right.</p>
+    <dl><dt>Action</dt><dd>Reads</dd><dt>Permission</dt><dd>checks.rules.see</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (1)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;state&quot;: {
+      &quot;enum&quot;: [
+        &quot;draft&quot;,
+        &quot;on&quot;,
+        &quot;off&quot;,
+        &quot;stopped&quot;
+      ]
+    }
+  },
+  &quot;required&quot;: [],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="checks.test_rule" data-action>
+    <h3><a href="#checks.test_rule">Try a check on past data</a></h3><code>checks.test_rule</code><p>Who it would have flagged, and how many were cleared before. Opens no case.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>checks.rules.change</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (3)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;rule&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;from&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;date&quot;
+    },
+    &quot;to&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;date&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;rule&quot;,
+    &quot;from&quot;,
+    &quot;to&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="checks.turn_on" data-action>
+    <h3><a href="#checks.turn_on">Turn a check on</a></h3><code>checks.turn_on</code><p>It only opens cases. It never blocks anyone.</p>
+    <dl><dt>Action</dt><dd>Needs a yes</dd><dt>Permission</dt><dd>checks.rules.approve</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>Yes</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (4)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;rule&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;when&quot;: {
+      &quot;type&quot;: &quot;object&quot;
+    },
+    &quot;opens_for&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;tell_person&quot;: {
+      &quot;type&quot;: &quot;boolean&quot;,
+      &quot;default&quot;: true
+    }
+  },
+  &quot;required&quot;: [
+    &quot;rule&quot;,
+    &quot;when&quot;,
+    &quot;opens_for&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="checks.turn_off" data-action>
+    <h3><a href="#checks.turn_off">Turn a check off</a></h3><code>checks.turn_off</code><p>Open cases stay open.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>checks.rules.change</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>checks.turn_on</dd></dl>
+    <details><summary>Inputs (2)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;rule&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;why&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;rule&quot;,
+    &quot;why&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="checks.run_now" data-action>
+    <h3><a href="#checks.run_now">Run a check now</a></h3><code>checks.run_now</code><p>Runs once and records how long it took.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>checks.rules.change</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (1)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;rule&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;rule&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="checks.tell_person" data-action>
+    <h3><a href="#checks.tell_person">Ask the person for their side</a></h3><code>checks.tell_person</code><p>Sends a link. Saying what was seen, not what is suspected.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>checks.cases.change</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (2)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;case&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;text&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;case&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="checks.answer" data-action>
+    <h3><a href="#checks.answer">Give your side</a></h3><code>checks.answer</code><p>The person flagged answers in their own words.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>checks.link.person</dd><dt>Scope</dt><dd>link</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (3)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;text&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;reason&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;photo&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;file&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;text&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="checks.hold_pay" data-action>
+    <h3><a href="#checks.hold_pay">Hold money until a case is settled</a></h3><code>checks.hold_pay</code><p>Holds the amount in question, not the whole payment.</p>
+    <dl><dt>Action</dt><dd>Needs a yes</dd><dt>Permission</dt><dd>checks.cases.approve</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>Yes</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (3)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;case&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;amount&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 0,
+      &quot;description&quot;: &quot;Smallest unit of the currency, so KES 280 is 28000&quot;
+    },
+    &quot;until&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;date&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;case&quot;,
+    &quot;amount&quot;,
+    &quot;until&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="checks.decide" data-action>
+    <h3><a href="#checks.decide">Decide a case</a></h3><code>checks.decide</code><p>A named person decides. The reason goes to the person too.</p>
+    <dl><dt>Action</dt><dd>Needs a yes</dd><dt>Permission</dt><dd>checks.cases.approve</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>Yes</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (4)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;case&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;result&quot;: {
+      &quot;enum&quot;: [
+        &quot;confirmed&quot;,
+        &quot;cleared&quot;,
+        &quot;partly&quot;
+      ]
+    },
+    &quot;why&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;tell_person&quot;: {
+      &quot;type&quot;: &quot;boolean&quot;,
+      &quot;default&quot;: true
+    }
+  },
+  &quot;required&quot;: [
+    &quot;case&quot;,
+    &quot;result&quot;,
+    &quot;why&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="checks.reopen" data-action>
+    <h3><a href="#checks.reopen">Open a decided case again</a></h3><code>checks.reopen</code><p>The first decision stays in the log.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>checks.cases.change</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (2)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;case&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;why&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;case&quot;,
+    &quot;why&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="checks.accuracy" data-action>
+    <h3><a href="#checks.accuracy">See how often a check is right</a></h3><code>checks.accuracy</code><p>Confirmed against cleared, by week.</p>
+    <dl><dt>Action</dt><dd>Reads</dd><dt>Permission</dt><dd>checks.rules.see</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (2)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;rule&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;weeks&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 1,
+      &quot;maximum&quot;: 52,
+      &quot;default&quot;: 12
+    }
+  },
+  &quot;required&quot;: [
+    &quot;rule&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="checks.list_files" data-action>
+    <h3><a href="#checks.list_files">See what each check reads</a></h3><code>checks.list_files</code><p>Each source, its columns, how fresh it is.</p>
+    <dl><dt>Action</dt><dd>Reads</dd><dt>Permission</dt><dd>checks.files.see</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <p>No inputs.</p></article><article id="checks.add_file" data-action>
+    <h3><a href="#checks.add_file">Add a file for checks to read</a></h3><code>checks.add_file</code><p>Read only. Rows never go to a model.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>checks.files.add</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>checks.add_file</dd></dl>
+    <details><summary>Inputs (3)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;file&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;file&quot;
+    },
+    &quot;name&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;refresh&quot;: {
+      &quot;enum&quot;: [
+        &quot;once&quot;,
+        &quot;daily&quot;,
+        &quot;weekly&quot;
+      ],
+      &quot;default&quot;: &quot;once&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;file&quot;,
+    &quot;name&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article></section><section class="action-group" id="access"><h2>Access</h2><article id="access.list_people" data-action>
+    <h3><a href="#access.list_people">See people and what they can open</a></h3><code>access.list_people</code><p>People, roles, places, last used.</p>
+    <dl><dt>Action</dt><dd>Reads</dd><dt>Permission</dt><dd>access.people.see</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (4)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;text&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;role&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;place&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;page&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 1,
+      &quot;default&quot;: 1
+    }
+  },
+  &quot;required&quot;: [],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="access.who_can" data-action>
+    <h3><a href="#access.who_can">List who can do one thing in one place</a></h3><code>access.who_can</code><p>List the people and assistants who can do one thing in one place.</p>
+    <dl><dt>Action</dt><dd>Reads</dd><dt>Permission</dt><dd>access.people.see</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (2)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;action&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;place&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;action&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="access.explain" data-action>
+    <h3><a href="#access.explain">Why someone can or can't do something</a></h3><code>access.explain</code><p>The role, place and limit that decided it.</p>
+    <dl><dt>Action</dt><dd>Reads</dd><dt>Permission</dt><dd>access.people.see</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (3)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;person&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;action&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;place&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;person&quot;,
+    &quot;action&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="access.invite" data-action>
+    <h3><a href="#access.invite">Invite people</a></h3><code>access.invite</code><p>Send an invite. You can't give more than you have.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>access.people.add</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>access.invite</dd></dl>
+    <details><summary>Inputs (4)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;people&quot;: {
+      &quot;type&quot;: &quot;array&quot;
+    },
+    &quot;role&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;places&quot;: {
+      &quot;type&quot;: &quot;array&quot;
+    },
+    &quot;until&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;date&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;people&quot;,
+    &quot;role&quot;,
+    &quot;places&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="access.change_person" data-action>
+    <h3><a href="#access.change_person">Change someone's role or place</a></h3><code>access.change_person</code><p>Takes effect at once, on every device.</p>
+    <dl><dt>Action</dt><dd>Needs a yes</dd><dt>Permission</dt><dd>access.people.approve</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>Yes</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (4)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;person&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;role&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;places&quot;: {
+      &quot;type&quot;: &quot;array&quot;
+    },
+    &quot;until&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;date&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;person&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="access.remove_person" data-action>
+    <h3><a href="#access.remove_person">Close everything someone can open</a></h3><code>access.remove_person</code><p>Signs them out, stops their keys and assistants, passes on open work. Their name stays in the log.</p>
+    <dl><dt>Action</dt><dd>Needs a yes</dd><dt>Permission</dt><dd>access.people.remove</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>Yes</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (3)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;person&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;last_day&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;date&quot;
+    },
+    &quot;work_goes_to&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;person&quot;,
+    &quot;last_day&quot;,
+    &quot;work_goes_to&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="access.list_roles" data-action>
+    <h3><a href="#access.list_roles">See roles</a></h3><code>access.list_roles</code><p>What each role can do, action by action.</p>
+    <dl><dt>Action</dt><dd>Reads</dd><dt>Permission</dt><dd>access.roles.see</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (1)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;role&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    }
+  },
+  &quot;required&quot;: [],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="access.draft_role" data-action>
+    <h3><a href="#access.draft_role">Draft a role, or a change to one</a></h3><code>access.draft_role</code><p>Shows who gains and who loses before it is saved.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>access.roles.change</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>access.draft_role</dd></dl>
+    <details><summary>Inputs (4)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;role&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;name&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;can&quot;: {
+      &quot;type&quot;: &quot;object&quot;
+    },
+    &quot;limits&quot;: {
+      &quot;type&quot;: &quot;object&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;can&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="access.change_role" data-action>
+    <h3><a href="#access.change_role">Save a role</a></h3><code>access.change_role</code><p>Tests run first. A failing test stops the save.</p>
+    <dl><dt>Action</dt><dd>Needs a yes</dd><dt>Permission</dt><dd>access.roles.approve</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>Yes</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (2)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;role&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;version&quot;: {
+      &quot;type&quot;: &quot;integer&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;role&quot;,
+    &quot;version&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="access.list_places" data-action>
+    <h3><a href="#access.list_places">See hubs, depots and shops</a></h3><code>access.list_places</code><p>Places and who works in each.</p>
+    <dl><dt>Action</dt><dd>Reads</dd><dt>Permission</dt><dd>access.places.see</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (1)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;text&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  },
+  &quot;required&quot;: [],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="access.change_place" data-action>
+    <h3><a href="#access.change_place">Add, change or close a place</a></h3><code>access.change_place</code><p>A place with stock, parcels or cash can't be closed.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>access.places.change</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>access.change_place</dd></dl>
+    <details><summary>Inputs (5)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;place&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;name&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;kind&quot;: {
+      &quot;enum&quot;: [
+        &quot;hub&quot;,
+        &quot;depot&quot;,
+        &quot;shop&quot;,
+        &quot;office&quot;,
+        &quot;van&quot;
+      ]
+    },
+    &quot;area&quot;: {
+      &quot;type&quot;: &quot;object&quot;
+    },
+    &quot;closed&quot;: {
+      &quot;type&quot;: &quot;boolean&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;name&quot;,
+    &quot;kind&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="access.list_approvals" data-action>
+    <h3><a href="#access.list_approvals">See requests that wait for a yes</a></h3><code>access.list_approvals</code><p>What was asked, by whom and what will change.</p>
+    <dl><dt>Action</dt><dd>Reads</dd><dt>Permission</dt><dd>access.approvals.see</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (1)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;state&quot;: {
+      &quot;enum&quot;: [
+        &quot;waiting&quot;,
+        &quot;answered&quot;
+      ]
+    }
+  },
+  &quot;required&quot;: [],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="access.answer" data-action>
+    <h3><a href="#access.answer">Say yes or no to a request</a></h3><code>access.answer</code><p>You can't answer your own request. No answer means it runs out.</p>
+    <dl><dt>Action</dt><dd>Needs a yes</dd><dt>Permission</dt><dd>access.approvals.approve</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>Yes</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (3)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;request&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;yes&quot;: {
+      &quot;type&quot;: &quot;boolean&quot;
+    },
+    &quot;note&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;request&quot;,
+    &quot;yes&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="access.take_back" data-action>
+    <h3><a href="#access.take_back">Take back a request</a></h3><code>access.take_back</code><p>Only the person who asked.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>access.approvals.add</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (1)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;request&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;request&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="access.ask" data-action>
+    <h3><a href="#access.ask">Ask for access</a></h3><code>access.ask</code><p>Ask for a short time. It ends by itself.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>access.approvals.add</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>access.take_back</dd></dl>
+    <details><summary>Inputs (4)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;action&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;place&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;until&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;date-time&quot;
+    },
+    &quot;why&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;action&quot;,
+    &quot;until&quot;,
+    &quot;why&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="access.set_limits" data-action>
+    <h3><a href="#access.set_limits">Change who says yes to how much</a></h3><code>access.set_limits</code><p>Money limits for each role.</p>
+    <dl><dt>Action</dt><dd>Needs a yes</dd><dt>Permission</dt><dd>access.roles.approve</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>Yes</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (1)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;limits&quot;: {
+      &quot;type&quot;: &quot;object&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;limits&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="access.start_review" data-action>
+    <h3><a href="#access.start_review">Start a review of access</a></h3><code>access.start_review</code><p>Every 90 days by default.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>access.reviews.change</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (2)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;who&quot;: {
+      &quot;enum&quot;: [
+        &quot;everyone&quot;,
+        &quot;role&quot;,
+        &quot;place&quot;
+      ]
+    },
+    &quot;due&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;date&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;who&quot;,
+    &quot;due&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="access.list_reviews" data-action>
+    <h3><a href="#access.list_reviews">See reviews of access</a></h3><code>access.list_reviews</code><p>Each person, what they can open and when they last used it.</p>
+    <dl><dt>Action</dt><dd>Reads</dd><dt>Permission</dt><dd>access.reviews.see</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (1)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;review&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    }
+  },
+  &quot;required&quot;: [],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="access.review" data-action>
+    <h3><a href="#access.review">Keep or take away one access</a></h3><code>access.review</code><p>Nothing unused is kept by default.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>access.reviews.change</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>access.review</dd></dl>
+    <details><summary>Inputs (3)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;item&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;keep&quot;: {
+      &quot;type&quot;: &quot;boolean&quot;
+    },
+    &quot;note&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;item&quot;,
+    &quot;keep&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="access.connect_assistant" data-action>
+    <h3><a href="#access.connect_assistant">Connect an assistant or app</a></h3><code>access.connect_assistant</code><p>Makes a key, shown once. 90 days at most, and never more than the person it acts for.</p>
+    <dl><dt>Action</dt><dd>Needs a yes</dd><dt>Permission</dt><dd>access.assistants.approve</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>Yes</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (6)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;name&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;acts_for&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;can&quot;: {
+      &quot;type&quot;: &quot;array&quot;
+    },
+    &quot;names_and_phones&quot;: {
+      &quot;type&quot;: &quot;boolean&quot;,
+      &quot;default&quot;: false
+    },
+    &quot;a_day&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 1,
+      &quot;default&quot;: 200
+    },
+    &quot;until&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;date&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;name&quot;,
+    &quot;acts_for&quot;,
+    &quot;can&quot;,
+    &quot;until&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="access.list_assistants" data-action>
+    <h3><a href="#access.list_assistants">See assistants and app keys</a></h3><code>access.list_assistants</code><p>Who each one acts for, what it reaches, what it did and what was refused.</p>
+    <dl><dt>Action</dt><dd>Reads</dd><dt>Permission</dt><dd>access.assistants.see</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (1)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;assistant&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    }
+  },
+  &quot;required&quot;: [],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="access.stop_assistant" data-action>
+    <h3><a href="#access.stop_assistant">Stop one assistant, or all of them</a></h3><code>access.stop_assistant</code><p>Works at once.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>access.assistants.change</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (2)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;assistant&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;all&quot;: {
+      &quot;type&quot;: &quot;boolean&quot;,
+      &quot;default&quot;: false
+    }
+  },
+  &quot;required&quot;: [],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="access.list_actions" data-action>
+    <h3><a href="#access.list_actions">See every action and its schema</a></h3><code>access.list_actions</code><p>This list.</p>
+    <dl><dt>Action</dt><dd>Reads</dd><dt>Permission</dt><dd>access.actions.see</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (1)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;tool&quot;: {
+      &quot;enum&quot;: [
+        &quot;parcels&quot;,
+        &quot;pay&quot;,
+        &quot;visits&quot;,
+        &quot;plan&quot;,
+        &quot;checks&quot;,
+        &quot;access&quot;
+      ]
+    }
+  },
+  &quot;required&quot;: [],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="access.log" data-action>
+    <h3><a href="#access.log">See every change</a></h3><code>access.log</code><p>Who, what, when, why, and before and after.</p>
+    <dl><dt>Action</dt><dd>Reads</dd><dt>Permission</dt><dd>access.log.see</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (6)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;who&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;action&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;parcel&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;pattern&quot;: &quot;^[A-Z]{2}-\\d{5}$&quot;
+    },
+    &quot;from&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;date-time&quot;
+    },
+    &quot;to&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;date-time&quot;
+    },
+    &quot;page&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 1,
+      &quot;default&quot;: 1
+    }
+  },
+  &quot;required&quot;: [],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="access.undo" data-action>
+    <h3><a href="#access.undo">Undo a change</a></h3><code>access.undo</code><p>Runs the action's own undo, if it has one and time is left.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>access.log.change</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (2)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;entry&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;why&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;entry&quot;,
+    &quot;why&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="access.system_check" data-action>
+    <h3><a href="#access.system_check">Run the system check</a></h3><code>access.system_check</code><p>Pass, fail or left for a person. Only this decides if setup worked.</p>
+    <dl><dt>Action</dt><dd>Reads</dd><dt>Permission</dt><dd>access.system.see</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (1)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;part&quot;: {
+      &quot;enum&quot;: [
+        &quot;install&quot;,
+        &quot;backup&quot;,
+        &quot;people&quot;,
+        &quot;money&quot;,
+        &quot;phones&quot;,
+        &quot;assistants&quot;,
+        &quot;files&quot;,
+        &quot;updates&quot;
+      ]
+    }
+  },
+  &quot;required&quot;: [],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="access.backup" data-action>
+    <h3><a href="#access.backup">Back up now</a></h3><code>access.backup</code><p>Copies the database and files, opens the copy and counts it.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>access.system.change</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (1)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;note&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  },
+  &quot;required&quot;: [],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="access.restore" data-action>
+    <h3><a href="#access.restore">Go back to a backup</a></h3><code>access.restore</code><p>Backs up first, then restores. Everyone is signed out.</p>
+    <dl><dt>Action</dt><dd>Needs a yes</dd><dt>Permission</dt><dd>access.system.approve</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>Yes</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (1)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;backup&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;backup&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article></section></div></div></main><footer><div class="container footer sm"><div><a href="../" class="brand"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24"><path fill="currentColor" d="M1 1h7v7h15v15h-7v-8H8v8H1z"/></svg>Inhouse</a><p>Open source tools for running operations.<br>Demo data is made up.</p></div>
+<div><b>Tools</b><a href="../parcels/">Parcels</a><a href="../pay/">Pay</a><a href="../visits/">Visits</a><a href="../plan/">Plan</a><a href="../checks/">Checks</a><a href="../access/">Access</a></div><div><b>Use cases</b><a href="../use-cases/#courier-with-a-few-hubs">Couriers</a><a href="../use-cases/#distributor-to-small-shops">Distributors</a><a href="../use-cases/#online-seller-using-couriers">Online sellers</a><a href="../use-cases/#solar-and-appliance-service">Service teams</a><a href="../use-cases/">All eight</a></div>
+<div><b>Build</b><a href="../guide/">Setup guide</a><a href="../schema/">Schema</a><a href="../guide/assistants/">Server for assistants</a><a href="../guide/system-check/">System check</a></div>
+<div><b>Project</b><a href="https://github.com/tanzir71/inhouse">GitHub</a><a href="https://github.com/tanzir71/inhouse/blob/main/LICENSE">Apache 2.0 licence</a><a href="../security/">Security</a><a href="../changes/">Change log</a></div></div>
+<div class="container credit sm">Designed by <a href="https://tanziro.com">Tanzir Rahman, tanziro.com</a></div></footer>
+<div role="status" class="notice"></div>
+
+</body></html>

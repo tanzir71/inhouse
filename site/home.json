@@ -1,0 +1,247 @@
+{
+  "panels": [
+    [
+      "Parcels",
+      "Every parcel, and who has it",
+      "Each line is one parcel. The red one is missing."
+    ],
+    [
+      "Visits",
+      "1,970 of 2,386 shops seen",
+      "Darker routes are further along."
+    ],
+    [
+      "Pay",
+      "42 of 1,204 orders don’t add up",
+      "PKR 17,827 is still owed to you."
+    ],
+    [
+      "Plan",
+      "Buy 240 cases of sardines",
+      "Christmas sells faster. It shows the sum."
+    ],
+    [
+      "Checks",
+      "8 of 112 deliveries look odd",
+      "Six in one evening, far from the address."
+    ],
+    [
+      "Access",
+      "64 people, 4 assistants",
+      "One check before every step."
+    ]
+  ],
+  "steps": [
+    [
+      "Plan",
+      "Suggested",
+      "9:42 am, Rosa says yes",
+      "PHP 2,280"
+    ],
+    [
+      "Parcels",
+      "Packed and sent",
+      "Monday, run S-204",
+      "5 items"
+    ],
+    [
+      "Parcels",
+      "Paid at the door",
+      "10:31 am, cash",
+      "PHP 2,280"
+    ],
+    [
+      "Pay",
+      "Matched",
+      "Cash, order and stock agree",
+      "Gap 0"
+    ],
+    [
+      "Checks",
+      "Looked at",
+      "Nothing odd",
+      "0 flags"
+    ],
+    [
+      "Visits",
+      "Seen on the shelf",
+      "4 January, with a photo",
+      "24 strips"
+    ]
+  ],
+  "assistants": [
+    [
+      "The page itself",
+      "Every browser",
+      "Real labels, fields and buttons. Any assistant that can use a browser can use it, and so can a screen reader."
+    ],
+    [
+      "The page’s own tools",
+      "Trial in Chrome and Edge",
+      "Forms and actions announce themselves with a schema, so an assistant calls them instead of guessing where to click."
+    ],
+    [
+      "A server beside it",
+      "Any MCP client",
+      "The same actions over MCP or the command line, for work that runs at night with no browser open."
+    ]
+  ],
+  "questions": [
+    [
+      "Where does our data live?",
+      "On your server, in one database you can copy. Nothing is sent to us.",
+      "Backup opened and counted every night"
+    ],
+    [
+      "Who can see what?",
+      "Roles, places and limits, checked on every page and every action. New pages are blocked until someone decides.",
+      "41 checks you can run yourself"
+    ],
+    [
+      "Can we see every change?",
+      "One log for people and assistants: who, what, when, why, and what it looked like before.",
+      "Download it, or query it"
+    ],
+    [
+      "What can the AI do?",
+      "Only what the person it acts for can do, for a set time, under a daily limit. Money, permissions and deleting wait for a yes.",
+      "Off until you turn it on"
+    ],
+    [
+      "Can we keep our own sign-in?",
+      "Yes. Connect the service your company already uses, and leavers lose access with it.",
+      "Passkeys or phone codes if you have none"
+    ],
+    [
+      "How do we leave?",
+      "Every list downloads as a plain file. The database is yours, and the code stays open.",
+      "No contract to end"
+    ]
+  ],
+  "team": [
+    [
+      "",
+      "3 to 50 people",
+      "50 to 5,000 people"
+    ],
+    [
+      "Runs on",
+      "Shared hosting",
+      "Your servers or cloud"
+    ],
+    [
+      "Database",
+      "SQLite, one file",
+      "Postgres, with a test copy beside it"
+    ],
+    [
+      "Sign-in",
+      "Phone and a code",
+      "The service you already use"
+    ],
+    [
+      "Approvals",
+      "One person",
+      "Two people, by amount and place"
+    ],
+    [
+      "Set up by",
+      "Your assistant and you",
+      "Your assistant, with IT’s yes"
+    ],
+    [
+      "If you want help",
+      "We set it up for a fixed fee",
+      "We run it, with agreed reply times"
+    ]
+  ],
+  "prices": [
+    [
+      "For",
+      "One product people use",
+      "List price",
+      "What that covers",
+      "Seen"
+    ],
+    [
+      "Parcels",
+      "Onfleet, Launch",
+      "$619 a month",
+      "2,500 deliveries a month",
+      "onfleet.com, 16 Dec 2026"
+    ],
+    [
+      "Pay",
+      "Pak Shipping Recon",
+      "$10 to $75 a month",
+      "Goes up with orders. Pakistan only",
+      "Shopify, 18 Dec 2026"
+    ],
+    [
+      "Visits",
+      "Mitti, Premium",
+      "$480 a month",
+      "20 people at $24 each, paid yearly",
+      "mitti.com, 17 Dec 2026"
+    ],
+    [
+      "Plan",
+      "Inventory Planner, Essentials",
+      "$120 a month",
+      "One warehouse, Shopify shops",
+      "eightx.co, 18 Jun 2026"
+    ],
+    [
+      "Checks",
+      "SEON, Starter",
+      "$699 a month",
+      "2,500 checks, no case list",
+      "seon.io, 16 Dec 2026"
+    ],
+    [
+      "Access",
+      "Clerk, Pro with the B2B add-on",
+      "$125 a month",
+      "Needed to make your own roles",
+      "clerk.com, 17 Dec 2026"
+    ]
+  ],
+  "other": [
+    [
+      "In Inhouse",
+      "Ask yourself",
+      "For a funeral home",
+      "For an event hire firm"
+    ],
+    [
+      "A thing",
+      "What do you move, count or fix?",
+      "Casket, flowers",
+      "Tent, 200 chairs"
+    ],
+    [
+      "A place",
+      "Where does it rest?",
+      "Chapel, store",
+      "Yard, venue"
+    ],
+    [
+      "A trip",
+      "Who takes it where, and when?",
+      "Service on Thursday",
+      "Out Friday, back Sunday"
+    ],
+    [
+      "A sum",
+      "Who owes what, after what?",
+      "Family plan, paid monthly",
+      "Deposit, less damage"
+    ],
+    [
+      "A rule",
+      "What must never happen?",
+      "Two families, one time",
+      "Sent out without a count"
+    ]
+  ]
+}

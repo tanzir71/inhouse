@@ -1,0 +1,2627 @@
+{
+ "tools": {
+  "parcels": {
+   "headline": "Run a courier, from the first scan to the merchant’s payout",
+   "intro": "Parcels follows each order through your hubs, onto a rider’s run, to the door and back with the cash. At the end it tells you what each merchant is owed, and shows the sum.",
+   "facts": [
+    [
+     "Who uses it",
+     "Merchants, hub staff, riders, accounts"
+    ],
+    [
+     "Starts from",
+     "An order file, a form or your shop"
+    ],
+    [
+     "Runs on",
+     "Shared hosting, or your own server"
+    ],
+    [
+     "Release",
+     "First"
+    ]
+   ],
+   "hero_picture": [
+    "parcels/hubs",
+    184,
+    44
+   ],
+   "lanes": [
+    "Merchant",
+    "Hub",
+    "Rider",
+    "Customer",
+    "Accounts"
+   ],
+   "flow": [
+    [
+     0,
+     "Sends orders",
+     "File, form or shop"
+    ],
+    [
+     1,
+     "Scans them in",
+     "Weight, bag, shelf"
+    ],
+    [
+     1,
+     "Plans runs",
+     "By area, load and time"
+    ],
+    [
+     2,
+     "Goes to the door",
+     "Calls, scans, takes a photo"
+    ],
+    [
+     3,
+     "Pays, or picks a time",
+     "Cash, card or mobile money"
+    ],
+    [
+     2,
+     "Hands in the cash",
+     "Counted against the list"
+    ],
+    [
+     4,
+     "Pays the merchant",
+     "Fees and returns taken off"
+    ]
+   ],
+   "loop": [
+    4,
+    2,
+    "Up to three tries, then back to the merchant"
+   ],
+   "steps": [
+    [
+     "Orders come in",
+     "Merchant",
+     "Send a file, fill in a form or connect a shop. Parcels checks each phone number and address, and asks about the ones it can’t place.",
+     "Who sent it, and how much to collect",
+     "No clear address? The customer gets a link to drop a pin.",
+     [
+      "parcels/import",
+      0.74,
+      184,
+      44
+     ]
+    ],
+    [
+     "The hub takes it in",
+     "Hub staff",
+     "Scan the parcel, weigh it, put it in a bag or on a shelf. When a bag moves between hubs, both ends count it.",
+     "Who held it, where, and from when",
+     "A count that’s one short names the missing parcel.",
+     [
+      "pane",
+      "parcels/bag",
+      [
+       0.74,
+       184,
+       44
+      ],
+      [
+       1044,
+       44
+      ],
+      0.8156565656565656
+     ]
+    ],
+    [
+     "Tonight’s runs are planned",
+     "Hub manager",
+     "Parcels groups stops by area, load and time, and says which ones don’t fit. Move a stop and the run is worked out again.",
+     "The plan, and who changed it",
+     "Too many parcels? It lists what to keep for the morning.",
+     [
+      "parcels/runs",
+      0.74,
+      184,
+      44
+     ]
+    ],
+    [
+     "The rider goes out",
+     "Rider",
+     "One stop at a time: the address, the amount and a call button. It opens from a link and works with no signal.",
+     "Time, place and photo at each door",
+     "Nobody home? Pick a reason, and the customer picks a new time.",
+     [
+      "phones",
+      [
+       "parcels/phone-next-stop",
+       "parcels/phone-could-not-deliver",
+       "parcels/phone-pick-time"
+      ]
+     ]
+    ],
+    [
+     "The cash is counted",
+     "Rider and hub",
+     "The rider counts notes against the list before handing over. Mobile money is kept apart, so nobody counts it twice.",
+     "What was due, what was counted, and who took it",
+     "Short? The gap stays with a name until it’s settled.",
+     [
+      "phones",
+      [
+       "parcels/phone-hand-in-cash"
+      ],
+      [
+       "parcels/cash-count",
+       0.9036,
+       776,
+       44
+      ]
+     ]
+    ],
+    [
+     "The merchant is paid",
+     "Accounts",
+     "Fees, returns and discounts are taken off parcel by parcel. One person makes the payout, another approves it.",
+     "The sum behind every payout",
+     "A merchant can question one line without holding up the rest.",
+     [
+      "pay/merchant-payables",
+      0.9,
+      184,
+      44
+     ]
+    ]
+   ],
+   "noun": "Parcel",
+   "merchants_and_customers": {
+    "title": "A page for merchants, a link for customers",
+    "intro": "Merchants add and follow their own orders, so nobody types them twice. Customers see their one parcel. Both pages carry your name and colours, not ours.",
+    "parts": [
+     {
+      "title": "Merchants place and track in bulk",
+      "text": "Paste a sheet, send a file or connect a shop. Rows with a problem show up before anything is placed.",
+      "lines": [
+       [
+        "Place",
+        "Up to 500 orders at once. Take them back within an hour"
+       ],
+       [
+        "Track",
+        "Paste order numbers or phones, then act on all of them"
+       ],
+       [
+        "Answer",
+        "Nobody home or a wrong number: settle eight together"
+       ],
+       [
+        "Get paid",
+        "Every line shows how its price was made"
+       ]
+      ],
+      "picture": [
+       "merchant/orders",
+       184,
+       44
+      ],
+      "phone_pictures": [
+       "merchant/phone-today",
+       "merchant/phone-answer"
+      ]
+     },
+     {
+      "title": "Customers track without signing in",
+      "text": "They open the link you send, or type the number. It works on any phone and in their language.",
+      "lines": [
+       [
+        "With the number",
+        "The place, the day and the area. Nothing about them"
+       ],
+       [
+        "With the link",
+        "The hour, what to pay, and another time if they’re out"
+       ],
+       [
+        "Never",
+        "Where the rider is. The page counts stops"
+       ],
+       [
+        "On a shop’s site",
+        "One line of code adds a tracking box"
+       ]
+      ],
+      "picture": [
+       "track/one",
+       128,
+       70
+      ],
+      "phone_pictures": [
+       "track/phone-find",
+       "parcels/phone-track"
+      ]
+     }
+    ]
+   },
+   "cards": [
+    [
+     "Courier",
+     "Parcel TC-60481",
+     [
+      [
+       "Inside",
+       "3 cosmetics, 1.4 kg"
+      ],
+      [
+       "Collect",
+       "KES 3,480 in cash"
+      ],
+      [
+       "At the door",
+       "Photo, or a name"
+      ],
+      [
+       "If nobody’s home",
+       "Three tries"
+      ],
+      [
+       "Paid out to",
+       "The merchant, weekly"
+      ]
+     ]
+    ],
+    [
+     "Pharmacy",
+     "Order RX-2093",
+     [
+      [
+       "Inside",
+       "Insulin, keep cold",
+       1
+      ],
+      [
+       "Collect",
+       "KES 1,150, or insured",
+       1
+      ],
+      [
+       "At the door",
+       "ID check and signature",
+       1
+      ],
+      [
+       "If nobody’s home",
+       "Back the same day",
+       1
+      ],
+      [
+       "Paid out to",
+       "The pharmacy, daily",
+       1
+      ]
+     ]
+    ],
+    [
+     "Water and gas",
+     "Refill GS-0718",
+     [
+      [
+       "Inside",
+       "2 full cylinders, 12 kg",
+       1
+      ],
+      [
+       "Collect",
+       "KES 4,200 by mobile money",
+       1
+      ],
+      [
+       "At the door",
+       "Two empties come back",
+       1
+      ],
+      [
+       "If nobody’s home",
+       "Leave with the guard",
+       1
+      ],
+      [
+       "Paid out to",
+       "Nobody, it’s your stock",
+       1
+      ]
+     ]
+    ]
+   ],
+   "industries": [
+    [
+     "Pharmacy delivery",
+     "Medicine orders",
+     "Adds an ID check and a cold-box note. Drops “leave with a neighbour”.",
+     "Two tries, then back to the pharmacy the same day"
+    ],
+    [
+     "Water and gas refills",
+     "Cylinders out, empties back",
+     "Adds empties to every stop and repeats the round each week.",
+     "A deposit owed for each cylinder not returned"
+    ],
+    [
+     "Lab samples",
+     "Sample boxes",
+     "Turns deliveries into pick-ups. Drops cash. Adds a time limit.",
+     "Flag any box on the road for over 4 hours"
+    ],
+    [
+     "Furniture and appliances",
+     "Large items",
+     "Adds a second person, a van and a fitting time.",
+     "Deposit paid before it leaves the warehouse"
+    ],
+    [
+     "Laundry and repairs",
+     "Bags out and back",
+     "Joins two trips into one order, with an item count at both ends.",
+     "Pay when it comes back"
+    ],
+    [
+     "Farm collection",
+     "Crates of produce",
+     "Weighs at the farm gate, sets a price by grade and pays the farmer.",
+     "Weigh again at the hub, flag a gap over 3%"
+    ]
+   ],
+   "ask_in_your_own_words": [
+    [
+     "r",
+     "Where is TC-60481, and who has it?",
+     "parcels.track"
+    ],
+    [
+     "r",
+     "Which parcels have been here over a day?",
+     "parcels.list_orders"
+    ],
+    [
+     "c",
+     "Plan tonight’s runs, nobody over 14",
+     "parcels.plan_run"
+    ],
+    [
+     "c",
+     "Move this stop to Kevin",
+     "parcels.assign_rider"
+    ],
+    [
+     "y",
+     "Send the runs to the riders",
+     "parcels.send_runs"
+    ],
+    [
+     "y",
+     "Close Brian’s cash for today",
+     "parcels.close_cash"
+    ]
+   ],
+   "schema_shown": [
+    "parcels.track",
+    "Where one parcel is, who has it, and what happens next.",
+    [
+     [
+      "parcel",
+      "\"pattern\": \"^TC-\\\\d{5}$\""
+     ],
+     [
+      "show",
+      "\"enum\": [\"now\", \"history\"]"
+     ]
+    ],
+    "parcels.orders.see"
+   ],
+   "comes_in": [
+    "Shop orders from Plan",
+    "Riders and places from Access",
+    "Order files, one row a parcel"
+   ],
+   "goes_out": [
+    "Cash and fees to Pay",
+    "Scans and tries to Checks",
+    "Labels, run sheets, plain files"
+   ],
+   "does_not_do": [
+    "Track riders between stops",
+    "Move money. It writes the payout file, you send it",
+    "Book airlines or sea freight"
+   ]
+  },
+  "pay": {
+   "headline": "Know who is owed what, and prove it",
+   "intro": "Pay lines up two files that should agree, finds the rows that don’t, and gives each one a reason and an owner. It also works out what you owe riders, merchants and partners.",
+   "facts": [
+    [
+     "Who uses it",
+     "Sellers, accounts, hub managers"
+    ],
+    [
+     "Starts from",
+     "Two files, or your Parcels data"
+    ],
+    [
+     "Runs on",
+     "Your browser. A server for approvals"
+    ],
+    [
+     "Release",
+     "Second"
+    ]
+   ],
+   "hero_picture": [
+    "pay/merchant-payables",
+    184,
+    0
+   ],
+   "lanes": [
+    "You",
+    "Pay",
+    "The other side",
+    "Approver"
+   ],
+   "flow": [
+    [
+     0,
+     "Drop in two files",
+     "Your orders, their statement"
+    ],
+    [
+     1,
+     "Names the columns",
+     "Asks when it isn’t sure"
+    ],
+    [
+     1,
+     "Matches each order",
+     "Fees, weight, returns"
+    ],
+    [
+     0,
+     "Settles the gaps",
+     "One owner, one reason"
+    ],
+    [
+     2,
+     "Gets the claim",
+     "With proof for each line"
+    ],
+    [
+     3,
+     "Approves the payout",
+     "Never who made it"
+    ]
+   ],
+   "loop": [
+    4,
+    3,
+    "They pay it, or say why not"
+   ],
+   "steps": [
+    [
+     "Drop in two files",
+     "Seller or accounts",
+     "Your order list and their statement, straight from Excel. On one computer, nothing is uploaded.",
+     "Which files, and which version",
+     "A file added twice changes nothing.",
+     [
+      "pay/files",
+      0.74,
+      184,
+      84
+     ]
+    ],
+    [
+     "Gaps are found and named",
+     "Pay",
+     "Never paid, charged twice, wrong weight, return fee on a delivered order. Each gap says how it was worked out.",
+     "The rule, the rate card and the sum",
+     "Not a mistake? Say so once and it learns the exception.",
+     [
+      "pane",
+      "pay/match",
+      [
+       0.74,
+       184,
+       165
+      ],
+      [
+       1144,
+       209
+      ]
+     ]
+    ],
+    [
+     "You send the claim",
+     "Seller or accounts",
+     "A list with proof for each order and a message you can edit. You send it yourself, from your own email.",
+     "What you asked for, and when",
+     "They disagree with one line? Hold that one, settle the rest.",
+     [
+      "pane",
+      "pay/claim",
+      [
+       0.74,
+       184,
+       84
+      ],
+      [
+       1060,
+       84
+      ],
+      0.7631578947368421
+     ]
+    ],
+    [
+     "Riders and partners are worked out",
+     "Accounts",
+     "Parcels, distance, bonuses and cash still held, all in one sum per person. They see the same lines on their phone.",
+     "The pay rule that was used, by version",
+     "Someone questions a line before it’s paid, not after.",
+     [
+      "pay/run",
+      0.74,
+      184,
+      44
+     ]
+    ],
+    [
+     "A second person approves",
+     "Approver",
+     "Whoever made the run can’t approve it. Held lines stay out, and the rest goes ahead.",
+     "Who made it, who approved it, what was held",
+     "Nobody free to approve? It asks the next person in line.",
+     [
+      "pane",
+      [
+       "pay/confirm-approve",
+       "pay/run"
+      ],
+      [
+       0.9961538461538462,
+       460,
+       215
+      ],
+      [
+       1140,
+       349
+      ]
+     ]
+    ],
+    [
+     "Money goes out, from your bank",
+     "Accounts",
+     "Pay writes the file your bank or mobile money service expects. It never holds or sends money.",
+     "The payout file, and the reference that came back",
+     "A payment bounces? The line opens again.",
+     [
+      "pay/merchant-payables",
+      0.9,
+      184,
+      44
+     ]
+    ]
+   ],
+   "noun": "Line",
+   "cards": [
+    [
+     "Online seller",
+     "Order NH-20841",
+     [
+      [
+       "Yours",
+       "Order list"
+      ],
+      [
+       "Theirs",
+       "Courier statement"
+      ],
+      [
+       "Taken off",
+       "Delivery, 1% cash fee"
+      ],
+      [
+       "Usual gap",
+       "Never in a payout"
+      ],
+      [
+       "Who settles it",
+       "The courier"
+      ]
+     ]
+    ],
+    [
+     "Restaurant",
+     "Ticket 5512",
+     [
+      [
+       "Yours",
+       "Till report",
+       1
+      ],
+      [
+       "Theirs",
+       "Delivery app payout",
+       1
+      ],
+      [
+       "Taken off",
+       "Commission, shared discount",
+       1
+      ],
+      [
+       "Usual gap",
+       "A discount you didn’t agree to",
+       1
+      ],
+      [
+       "Who settles it",
+       "The app’s partner team",
+       1
+      ]
+     ]
+    ],
+    [
+     "Clinic",
+     "Claim C-0938",
+     [
+      [
+       "Yours",
+       "Treatment list",
+       1
+      ],
+      [
+       "Theirs",
+       "Insurer’s payment advice",
+       1
+      ],
+      [
+       "Taken off",
+       "Patient’s share",
+       1
+      ],
+      [
+       "Usual gap",
+       "A code they turned down",
+       1
+      ],
+      [
+       "Who settles it",
+       "The insurer",
+       1
+      ]
+     ]
+    ]
+   ],
+   "industries": [
+    [
+     "Marketplace sellers",
+     "Orders against platform payouts",
+     "Adds commission, advert charges and refunds.",
+     "Commission by category"
+    ],
+    [
+     "Restaurants on delivery apps",
+     "Till tickets against app payouts",
+     "Adds shared discounts and cancelled orders.",
+     "Which discounts you agreed to fund"
+    ],
+    [
+     "Agent and wallet networks",
+     "Transactions against commission statements",
+     "Adds float in and out, and tiers by volume.",
+     "Commission by band, per service"
+    ],
+    [
+     "Clinics",
+     "Claims against insurer payments",
+     "Adds claim codes and patient share.",
+     "How long to wait before chasing"
+    ],
+    [
+     "Truck owners",
+     "Trips against customer payments",
+     "Adds tolls, fuel advances and waiting time.",
+     "Rate by route and tonne"
+    ],
+    [
+     "Field sales teams",
+     "Sales against commission",
+     "Adds targets and shared accounts.",
+     "Bonus bands, and who splits a sale"
+    ]
+   ],
+   "ask_in_your_own_words": [
+    [
+     "r",
+     "How much does Swiftline owe us for November?",
+     "pay.gaps"
+    ],
+    [
+     "r",
+     "Why is Brian’s pay lower this week?",
+     "pay.explain"
+    ],
+    [
+     "c",
+     "Match these two files",
+     "pay.match"
+    ],
+    [
+     "c",
+     "Put NH-21011 on hold",
+     "pay.hold_line"
+    ],
+    [
+     "y",
+     "Approve this week’s rider pay",
+     "pay.approve_run"
+    ],
+    [
+     "y",
+     "Change the rate for Nakuru",
+     "pay.change_rate"
+    ]
+   ],
+   "schema_shown": [
+    "pay.match",
+    "Compare an order file with a statement. Reads both, changes neither.",
+    [
+     [
+      "orders",
+      "\"type\": \"string\", \"format\": \"file\""
+     ],
+     [
+      "statement",
+      "\"type\": \"string\", \"format\": \"file\""
+     ],
+     [
+      "rate_card",
+      "\"type\": \"string\""
+     ]
+    ],
+    "pay.statements.see"
+   ],
+   "comes_in": [
+    "Cash and fees from Parcels",
+    "Orders and stock from Plan",
+    "Any Excel or CSV file"
+   ],
+   "goes_out": [
+    "Payout files for bank and mobile money",
+    "Duplicate and cash rules to Checks",
+    "Claims and statements"
+   ],
+   "does_not_do": [
+    "Hold or send money",
+    "File your taxes",
+    "Replace your accounting system"
+   ]
+  },
+  "visits": {
+   "headline": "Know what happened at every stop your team made",
+   "intro": "Describe a visit in plain words and it becomes steps on a phone. Your team checks in, answers, takes photos and moves on. You see what was covered, what was missed and why.",
+   "facts": [
+    [
+     "Who uses it",
+     "Field staff, supervisors, area managers"
+    ],
+    [
+     "Starts from",
+     "A list of places and a checklist"
+    ],
+    [
+     "Runs on",
+     "A server, and any phone with a browser"
+    ],
+    [
+     "Release",
+     "Third"
+    ]
+   ],
+   "hero_picture": [
+    "visits/coverage",
+    184,
+    44
+   ],
+   "lanes": [
+    "Area manager",
+    "Field person",
+    "The shop",
+    "Supervisor"
+   ],
+   "flow": [
+    [
+     0,
+     "Describes the visit",
+     "In plain words"
+    ],
+    [
+     0,
+     "Sets the routes",
+     "Who goes, how often"
+    ],
+    [
+     1,
+     "Checks in",
+     "Place saved once"
+    ],
+    [
+     2,
+     "Shows the shelf",
+     "Open, shut, what sold out"
+    ],
+    [
+     1,
+     "Takes the photo",
+     "Live, marked by hand"
+    ],
+    [
+     3,
+     "Reviews odd ones",
+     "Not every photo"
+    ],
+    [
+     0,
+     "Sees the misses",
+     "And sends someone back"
+    ]
+   ],
+   "loop": [
+    6,
+    1,
+    "Missed shops go into next week’s route"
+   ],
+   "steps": [
+    [
+     "Describe the visit",
+     "Area manager",
+     "Write it as you’d say it, or drop in your old checklist. You get steps to check, and a phone beside them that shows what your team will see.",
+     "Each version, so old answers still make sense",
+     "A step confuses people? Change it and publish again.",
+     [
+      "visits/steps-edit",
+      0.74,
+      184,
+      44
+     ]
+    ],
+    [
+     "The day’s route is ready",
+     "Field person",
+     "Stops in order, with what’s owed and what went wrong last time. It opens from a link, on an ordinary phone.",
+     "Who was meant to go where",
+     "A shop moved? Report it from the stop.",
+     [
+      "phones",
+      [
+       "visits/phone-today",
+       "visits/phone-check-in",
+       "visits/phone-photo"
+      ]
+     ]
+    ],
+    [
+     "Photos are marked by a person",
+     "Field person",
+     "Your own products, the rival’s, the poster. The person counts. A model can suggest a number later, and never overrules them.",
+     "Where and when it was taken, and what was marked",
+     "An old photo, or one used before, is flagged.",
+     [
+      "visits/photo-review",
+      0.74,
+      184,
+      44
+     ]
+    ],
+    [
+     "No signal, no problem",
+     "Field person",
+     "Visits are saved on the phone and sent when it’s back. The phone always shows how many are waiting.",
+     "When it happened, and when it arrived",
+     "Two people edited the same shop? Both versions are kept.",
+     [
+      "phones",
+      [
+       "visits/phone-saved"
+      ],
+      [
+       "visits/team",
+       0.74,
+       184,
+       44
+      ]
+     ]
+    ],
+    [
+     "The day, at a glance",
+     "Supervisor",
+     "Every check-in on one line per person. A place is saved at check-in only. Nobody is followed between shops.",
+     "Check-ins, gaps and late starts",
+     "Two visits a minute apart? It asks you to ask them.",
+     [
+      "visits/team",
+      0.74,
+      184,
+      44
+     ]
+    ],
+    [
+     "Missed places get another go",
+     "Area manager",
+     "Coverage by area and route, with the reason beside each miss. Turn a list of missed shops into a catch-up route.",
+     "Planned, visited, missed and why",
+     "Missed twice? It goes to the top.",
+     [
+      "visits/catch-up",
+      0.74,
+      184,
+      44
+     ]
+    ]
+   ],
+   "noun": "Visit",
+   "cards": [
+    [
+     "Consumer brand",
+     "Visit to JR Mini Mart",
+     [
+      [
+       "Place",
+       "Corner shop"
+      ],
+      [
+       "Steps",
+       "Stock, photo, order"
+      ],
+      [
+       "Photo shows",
+       "Our rack and the rival’s"
+      ],
+      [
+       "Follow-up",
+       "Refill the rack"
+      ],
+      [
+       "Score",
+       "Display, price, poster"
+      ]
+     ]
+    ],
+    [
+     "Solar service",
+     "Visit to House 22",
+     [
+      [
+       "Place",
+       "Customer’s roof",
+       1
+      ],
+      [
+       "Steps",
+       "Meter reading, clean, test",
+       1
+      ],
+      [
+       "Photo shows",
+       "Panels before and after",
+       1
+      ],
+      [
+       "Follow-up",
+       "Order a new inverter",
+       1
+      ],
+      [
+       "Score",
+       "Output against last visit",
+       1
+      ]
+     ]
+    ],
+    [
+     "Farm adviser",
+     "Visit to Plot 9",
+     [
+      [
+       "Place",
+       "Field, no address",
+       1
+      ],
+      [
+       "Steps",
+       "Crop stage, pests, rain",
+       1
+      ],
+      [
+       "Photo shows",
+       "Leaf close-up",
+       1
+      ],
+      [
+       "Follow-up",
+       "Advice by text message",
+       1
+      ],
+      [
+       "Score",
+       "Risk of losing the crop",
+       1
+      ]
+     ]
+    ]
+   ],
+   "industries": [
+    [
+     "Solar and appliance service",
+     "Customer homes",
+     "Adds a reading, the parts used and a customer signature.",
+     "Photo before and after, or it isn’t finished"
+    ],
+    [
+     "Lending and agent networks",
+     "Customers and agents",
+     "Adds consent, an ID check and a call back.",
+     "Call back one visit in twenty"
+    ],
+    [
+     "Clinic and vaccine supply",
+     "Health posts",
+     "Adds stock, fridge temperature and expiry dates.",
+     "Anything under two weeks’ stock"
+    ],
+    [
+     "Cleaning and facilities",
+     "Buildings and rooms",
+     "Turns shops into rooms, with a round each shift.",
+     "A fault opens a ticket at once"
+    ],
+    [
+     "Farm advice",
+     "Plots",
+     "Adds crop stage, rainfall and a leaf photo.",
+     "Visit again in 10 days if pests are seen"
+    ],
+    [
+     "Shop audits for hire",
+     "Shops for many clients",
+     "Adds a client to each visit, with its own steps and report.",
+     "A client sees only its own shops"
+    ]
+   ],
+   "ask_in_your_own_words": [
+    [
+     "r",
+     "Who has missed Minglanilla twice?",
+     "visits.list_missed"
+    ],
+    [
+     "r",
+     "Show photos where our rack was empty",
+     "visits.find_photos"
+    ],
+    [
+     "c",
+     "Make a visit for our new coffee rack",
+     "visits.draft_steps"
+    ],
+    [
+     "c",
+     "Plan a catch-up route for Tuesday",
+     "visits.plan_route"
+    ],
+    [
+     "y",
+     "Publish version 5 to 38 routes",
+     "visits.publish"
+    ],
+    [
+     "y",
+     "Take Jomar’s two visits off the count",
+     "visits.reject"
+    ]
+   ],
+   "schema_shown": [
+    "visits.draft_steps",
+    "Turn a description into visit steps. Saves a draft, publishes nothing.",
+    [
+     [
+      "describe",
+      "\"type\": \"string\""
+     ],
+     [
+      "shop_kind",
+      "\"enum\": [\"corner shop\", …]"
+     ],
+     [
+      "minutes",
+      "\"maximum\": 20"
+     ]
+    ],
+    "visits.steps.change"
+   ],
+   "comes_in": [
+    "Suggested orders from Plan",
+    "People and places from Access",
+    "Shop lists from any file"
+   ],
+   "goes_out": [
+    "Shop orders to Plan",
+    "Odd visits to Checks",
+    "Reports and photos, as files"
+   ],
+   "does_not_do": [
+    "Follow people all day",
+    "Count products on its own",
+    "Pay people on a photo score alone"
+   ]
+  },
+  "plan": {
+   "headline": "Buy what will sell, and suggest what each shop needs",
+   "intro": "Plan looks at what you hold, what sells and how late suppliers run, then gives you a short buying list with the reason beside each number. It does the same for every shop you supply.",
+   "facts": [
+    [
+     "Who uses it",
+     "Buyers, warehouse, sales team, shops"
+    ],
+    [
+     "Starts from",
+     "A stock file and a sales file"
+    ],
+    [
+     "Runs on",
+     "Your browser. A server for shop orders"
+    ],
+    [
+     "Release",
+     "Fourth"
+    ]
+   ],
+   "hero_picture": [
+    "plan/reorder",
+    184,
+    44
+   ],
+   "lanes": [
+    "Buyer",
+    "Warehouse",
+    "Supplier",
+    "Shop"
+   ],
+   "flow": [
+    [
+     1,
+     "Counts the stock",
+     "By place and van"
+    ],
+    [
+     0,
+     "Sees what runs out",
+     "And what it costs"
+    ],
+    [
+     0,
+     "Orders to a budget",
+     "Most urgent first"
+    ],
+    [
+     2,
+     "Sends the goods",
+     "Late? Plan remembers"
+    ],
+    [
+     1,
+     "Moves stock first",
+     "Before buying more"
+    ],
+    [
+     3,
+     "Gets a suggestion",
+     "By text, or a link"
+    ],
+    [
+     3,
+     "Says yes",
+     "Or changes it first"
+    ]
+   ],
+   "loop": [
+    6,
+    0,
+    "What shops took changes next week’s list"
+   ],
+   "steps": [
+    [
+     "Bring in two files",
+     "Buyer",
+     "What you hold and what you sold. Plan asks about the columns it isn’t sure of and leaves your files alone.",
+     "Which file, and the day it covers",
+     "Counts and books don’t agree? Settle those first.",
+     [
+      "plan/first-day",
+      0.74,
+      184,
+      44
+     ]
+    ],
+    [
+     "See what runs out first",
+     "Buyer",
+     "Days left for each item, set against how long the supplier takes. Each number opens to show the sum.",
+     "The number suggested, and the one you chose",
+     "A supplier is often late? It adds spare days.",
+     [
+      "plan/reorder",
+      0.95,
+      184,
+      113
+     ]
+    ],
+    [
+     "Fit it to your money",
+     "Buyer",
+     "Set this week’s budget. The items that would cost you most in lost sales come first.",
+     "What you left out, and why",
+     "Over budget? It shows what to drop.",
+     [
+      "pane",
+      "plan/supplier-order",
+      [
+       0.74,
+       184,
+       44
+      ],
+      [
+       1110,
+       44
+      ],
+      0.89
+     ]
+    ],
+    [
+     "Move before you buy",
+     "Warehouse",
+     "One depot is full and another is empty. Plan finds the moves that save an order.",
+     "From, to and who signed",
+     "A van didn’t sign? The count stays open.",
+     [
+      "plan/stock",
+      0.92,
+      184,
+      456
+     ]
+    ],
+    [
+     "Suggest an order to each shop",
+     "Sales team",
+     "Based on the shop’s own last orders, inside limits you set. The reason is on every line.",
+     "Suggested, changed and turned down",
+     "The shop owes money? It says so before you send.",
+     [
+      "plan/shop-orders",
+      0.74,
+      184,
+      44
+     ]
+    ],
+    [
+     "The shop says yes from a link",
+     "Shop owner",
+     "Change a number, or order the usual. No app and no password, and they can see when it’s coming.",
+     "Who said yes, and at what price",
+     "Short on the day? It’s taken off before they pay.",
+     [
+      "phones",
+      [
+       "plan/phone-shop-order",
+       "plan/phone-order-coming"
+      ],
+      [
+       "plan/shop-orders",
+       0,
+       1162,
+       119
+      ]
+     ]
+    ]
+   ],
+   "noun": "Item",
+   "cards": [
+    [
+     "Distributor",
+     "Sardines 155 g",
+     [
+      [
+       "Runs out in",
+       "4 days"
+      ],
+      [
+       "Buy",
+       "240 cases"
+      ],
+      [
+       "Because",
+       "Christmas week sells more"
+      ],
+      [
+       "Keep at least",
+       "14 days"
+      ],
+      [
+       "Watch",
+       "Late supplier"
+      ]
+     ]
+    ],
+    [
+     "Pharmacy",
+     "Amoxicillin 500 mg",
+     [
+      [
+       "Runs out in",
+       "11 days",
+       1
+      ],
+      [
+       "Buy",
+       "30 boxes",
+       1
+      ],
+      [
+       "Because",
+       "Older stock goes out first",
+       1
+      ],
+      [
+       "Keep at least",
+       "21 days, it’s essential",
+       1
+      ],
+      [
+       "Watch",
+       "Expiry in March",
+       1
+      ]
+     ]
+    ],
+    [
+     "Bakery",
+     "White bread flour",
+     [
+      [
+       "Runs out in",
+       "2 days",
+       1
+      ],
+      [
+       "Buy",
+       "18 bags",
+       1
+      ],
+      [
+       "Because",
+       "640 loaves planned",
+       1
+      ],
+      [
+       "Keep at least",
+       "3 days, no space",
+       1
+      ],
+      [
+       "Watch",
+       "Price moves weekly",
+       1
+      ]
+     ]
+    ]
+   ],
+   "industries": [
+    [
+     "Pharmacies and clinics",
+     "Medicine",
+     "Adds expiry dates and batch numbers. Oldest goes out first.",
+     "Essential items never go below 21 days"
+    ],
+    [
+     "Dairy and bakery",
+     "Short-life goods",
+     "Plans by day, not week. Adds returns and waste.",
+     "Never suggest more than one day can sell"
+    ],
+    [
+     "Spare parts",
+     "Thousands of slow items",
+     "Groups by vehicle. Orders only when one is sold.",
+     "Keep one of each fast part"
+    ],
+    [
+     "Restaurants and kitchens",
+     "Ingredients",
+     "Works back from recipes and covers booked.",
+     "Order by kilo, rounded to the pack"
+    ],
+    [
+     "Building supplies",
+     "Heavy, bulky goods",
+     "Adds truck loads and yard space.",
+     "Fill the truck before ordering"
+    ],
+    [
+     "School and office suppliers",
+     "Seasonal goods",
+     "Adds term dates and tenders.",
+     "Start buying 8 weeks before term"
+    ]
+   ],
+   "ask_in_your_own_words": [
+    [
+     "r",
+     "What runs out before Christmas?",
+     "plan.runs_out"
+    ],
+    [
+     "r",
+     "Why 240 cases of sardines?",
+     "plan.explain"
+    ],
+    [
+     "c",
+     "Make a buying list for PHP 1.1 million",
+     "plan.draft_orders"
+    ],
+    [
+     "c",
+     "Suggest Monday’s orders for Talisay",
+     "plan.suggest_shops"
+    ],
+    [
+     "y",
+     "Send 3 orders to suppliers",
+     "plan.send_orders"
+    ],
+    [
+     "y",
+     "Accept 55 shop orders",
+     "plan.accept_orders"
+    ]
+   ],
+   "schema_shown": [
+    "plan.draft_orders",
+    "Make a buying list inside a budget. Sends nothing.",
+    [
+     [
+      "budget",
+      "\"type\": \"number\", \"minimum\": 0"
+     ],
+     [
+      "keep_days",
+      "\"default\": 14"
+     ],
+     [
+      "supplier",
+      "\"type\": \"string\""
+     ]
+    ],
+    "plan.orders.change"
+   ],
+   "comes_in": [
+    "Shop orders from Visits",
+    "Deliveries and shortages from Parcels",
+    "Stock and sales files"
+   ],
+   "goes_out": [
+    "Deliveries to Parcels",
+    "What shops owe to Pay",
+    "Purchase orders, as files"
+   ],
+   "does_not_do": [
+    "Promise higher sales",
+    "Place an order without a person",
+    "Replace your accounting or till"
+   ]
+  },
+  "checks": {
+   "headline": "Say what looks wrong. See it the day it happens",
+   "intro": "Write a check in plain words and it becomes a rule you can read. Try it on last month, then let it run. Each flag opens a case with the evidence, and a person decides.",
+   "facts": [
+    [
+     "Who uses it",
+     "Risk, accounts, operations"
+    ],
+    [
+     "Starts from",
+     "Your other tools, or any file"
+    ],
+    [
+     "Runs on",
+     "Your browser once, a server on a schedule"
+    ],
+    [
+     "Release",
+     "Fifth"
+    ]
+   ],
+   "hero_picture": [
+    "checks/case",
+    184,
+    44
+   ],
+   "lanes": [
+    "Risk lead",
+    "Checks",
+    "The person flagged",
+    "Manager"
+   ],
+   "flow": [
+    [
+     0,
+     "Says what to catch",
+     "In plain words"
+    ],
+    [
+     1,
+     "Writes the rule",
+     "Steps you can read"
+    ],
+    [
+     0,
+     "Tries it out",
+     "On last month’s rows"
+    ],
+    [
+     1,
+     "Runs on time",
+     "And says if it fails"
+    ],
+    [
+     2,
+     "Sees why, answers",
+     "Before any decision"
+    ],
+    [
+     3,
+     "Decides",
+     "Name, time and reason"
+    ],
+    [
+     0,
+     "Fixes the rule",
+     "By how often it was right"
+    ]
+   ],
+   "loop": [
+    6,
+    1,
+    "Wrong more than half the time? Change it"
+   ],
+   "steps": [
+    [
+     "Say what you want to catch",
+     "Risk lead",
+     "“Riders who mark a parcel delivered far from the address, three times in a week.” Your model writes the rule from column names. It never sees your rows.",
+     "Your words, and the rule they became",
+     "A word means two things? It asks which one.",
+     [
+      "checks/new",
+      0.74,
+      184,
+      44
+     ]
+    ],
+    [
+     "Try it on last month",
+     "Risk lead",
+     "See how many it would have flagged, who, and how many of those were cleared before. Change a number and look again.",
+     "Each version and its result",
+     "It flags half the team? The rule is wrong, not the team.",
+     [
+      "pane",
+      "checks/new",
+      [
+       0.74,
+       184,
+       176
+      ],
+      [
+       744,
+       44
+      ],
+      0.74
+     ]
+    ],
+    [
+     "Let it run",
+     "Checks",
+     "Every hour, every night or before each pay run. If it fails, its owner is told.",
+     "When it ran, what it read, what it found",
+     "The data is late? It waits and tries again.",
+     [
+      "checks/scheduled",
+      0.74,
+      184,
+      44
+     ]
+    ],
+    [
+     "Open the case",
+     "Risk lead",
+     "The rows come first, then the map and the pattern, then what else could explain it. The summary is written last.",
+     "Everything that was looked at",
+     "Too little to go on? It says what would settle it.",
+     [
+      "checks/case",
+      0.838,
+      430,
+      86
+     ]
+    ],
+    [
+     "The person can answer",
+     "The person flagged",
+     "They see why they were flagged and can reply with a photo or a note. Nobody is suspended by a rule.",
+     "Their answer, in their words",
+     "No reply in two days? It goes to a manager, not to a penalty.",
+     [
+      "pane",
+      [
+       "checks/case",
+       "checks/phone-answer"
+      ],
+      [
+       0.741,
+       430,
+       465
+      ],
+      [
+       1181,
+       0
+      ],
+      1
+     ]
+    ],
+    [
+     "A manager decides",
+     "Manager",
+     "Confirm, clear or ask for more. The reason is kept, and the rule learns how often it was right.",
+     "Who decided, when, and why",
+     "They disagree later? Open it again.",
+     [
+      "checks/decided",
+      0.74,
+      184,
+      44
+     ]
+    ]
+   ],
+   "noun": "Check",
+   "cards": [
+    [
+     "Courier",
+     "Far from the address",
+     [
+      [
+       "Looks at",
+       "Deliveries"
+      ],
+      [
+       "Flags when",
+       "Over 500 m, 3 times a week"
+      ],
+      [
+       "Could also be",
+       "Weak signal, moved pin"
+      ],
+      [
+       "Asks",
+       "The rider"
+      ],
+      [
+       "Settles it",
+       "Call two customers"
+      ]
+     ]
+    ],
+    [
+     "Retail shops",
+     "Refunds after closing",
+     [
+      [
+       "Looks at",
+       "Till records",
+       1
+      ],
+      [
+       "Flags when",
+       "Refund with no sale nearby",
+       1
+      ],
+      [
+       "Could also be",
+       "End of day correction",
+       1
+      ],
+      [
+       "Asks",
+       "The cashier",
+       1
+      ],
+      [
+       "Settles it",
+       "Camera at that time",
+       1
+      ]
+     ]
+    ],
+    [
+     "Aid programme",
+     "One phone, many names",
+     [
+      [
+       "Looks at",
+       "Enrolment list",
+       1
+      ],
+      [
+       "Flags when",
+       "4 people share a number",
+       1
+      ],
+      [
+       "Could also be",
+       "One phone in a family",
+       1
+      ],
+      [
+       "Asks",
+       "The enrolment team",
+       1
+      ],
+      [
+       "Settles it",
+       "A home visit",
+       1
+      ]
+     ]
+    ]
+   ],
+   "industries": [
+    [
+     "Distributors",
+     "Invoices and claims",
+     "Same invoice twice, claims just under the limit, two suppliers with one account.",
+     "Run before every payment"
+    ],
+    [
+     "Fleets",
+     "Fuel and trips",
+     "Two fills in an hour, more litres than the tank holds, trips with no distance.",
+     "Compare with the odometer"
+    ],
+    [
+     "Retail shops",
+     "Till records",
+     "Refunds with no sale, many voids by one person, drawer opened with no sale.",
+     "Same cashier, three times a week"
+    ],
+    [
+     "Aid programmes",
+     "Enrolment and payouts",
+     "One phone for many names, the same photo twice, a village that’s too neat.",
+     "Ask the family before removing anyone"
+    ],
+    [
+     "Agent networks",
+     "Transactions",
+     "One payment split into many, cash in and out within minutes.",
+     "Follow the limit for each service"
+    ],
+    [
+     "Payroll",
+     "Staff and hours",
+     "People paid after leaving, two people with one bank account.",
+     "Run the day before pay day"
+    ]
+   ],
+   "ask_in_your_own_words": [
+    [
+     "r",
+     "What’s still open from this week?",
+     "checks.list_cases"
+    ],
+    [
+     "r",
+     "How often is this check right?",
+     "checks.accuracy"
+    ],
+    [
+     "c",
+     "Write a check for fuel bought twice",
+     "checks.draft_rule"
+    ],
+    [
+     "c",
+     "Try it on November",
+     "checks.test_rule"
+    ],
+    [
+     "y",
+     "Turn it on",
+     "checks.turn_on"
+    ],
+    [
+     "y",
+     "Hold KES 11,380 until it’s checked",
+     "checks.hold_pay"
+    ]
+   ],
+   "schema_shown": [
+    "checks.draft_rule",
+    "Write a rule from a sentence. Saves a draft that flags nobody.",
+    [
+     [
+      "catch",
+      "\"type\": \"string\""
+     ],
+     [
+      "look_at",
+      "\"enum\": [\"parcels\", \"pay\", …]"
+     ],
+     [
+      "last_days",
+      "\"default\": 30"
+     ]
+    ],
+    "checks.rules.change"
+   ],
+   "comes_in": [
+    "Scans, tries and cash from Parcels",
+    "Pay runs and invoices from Pay",
+    "Any file with rows"
+   ],
+   "goes_out": [
+    "Holds to Pay",
+    "Catch-up visits to Visits",
+    "A case file for your auditor"
+   ],
+   "does_not_do": [
+    "Punish anyone on its own",
+    "Score people in secret",
+    "Send your rows to a model"
+   ]
+  },
+  "access": {
+   "headline": "Decide who can do what, for people and their AI",
+   "intro": "Roles, places and limits in words anyone can check. Every tool asks Access before anything happens. You can add it to an app you already have.",
+   "facts": [
+    [
+     "Who uses it",
+     "Owners, IT, team leads"
+    ],
+    [
+     "Starts from",
+     "A staff list, or your sign-in service"
+    ],
+    [
+     "Runs on",
+     "The same server as your tools"
+    ],
+    [
+     "Release",
+     "Inside every tool. On its own, last"
+    ]
+   ],
+   "hero_picture": [
+    "access/roles",
+    184,
+    44
+   ],
+   "lanes": [
+    "Owner",
+    "Access",
+    "Person or assistant",
+    "Approver"
+   ],
+   "flow": [
+    [
+     0,
+     "Picks a template",
+     "Courier, distributor, shop"
+    ],
+    [
+     0,
+     "Invites people",
+     "From a spreadsheet"
+    ],
+    [
+     2,
+     "Asks to do it",
+     "On a page, or by schema"
+    ],
+    [
+     1,
+     "Checks the rules",
+     "Role, place and limit"
+    ],
+    [
+     3,
+     "Says yes or no",
+     "Money, deleting, access"
+    ],
+    [
+     1,
+     "Writes it down",
+     "Who, what, when, why"
+    ],
+    [
+     0,
+     "Reviews access",
+     "Every 90 days"
+    ]
+   ],
+   "loop": [
+    6,
+    1,
+    "Unused access is taken away"
+   ],
+   "steps": [
+    [
+     "Start from a template",
+     "Owner",
+     "Six roles for a courier with hubs, seven for a distributor. Change the words to yours.",
+     "Each version of each role",
+     "Two jobs one person shouldn’t hold? It tells you first.",
+     [
+      "access/roles",
+      0.95,
+      184,
+      44
+     ]
+    ],
+    [
+     "Bring your people in",
+     "Owner or IT",
+     "Paste a list or connect the sign-in you already use. Each person gets a role, a place and an end date.",
+     "Who let them in, and why",
+     "Someone left? One button closes everything.",
+     [
+      "access/invite",
+      0.74,
+      184,
+      44
+     ]
+    ],
+    [
+     "Give assistants their own keys",
+     "Anyone, within their role",
+     "An assistant can never do more than the person it acts for. It gets a daily limit and an end date.",
+     "Every call, in the same log as people",
+     "It asks for too much? It’s refused, and you see it.",
+     [
+      "access/assistants",
+      0.74,
+      184,
+      44
+     ]
+    ],
+    [
+     "Ask for a yes when it matters",
+     "Approver",
+     "Money, permissions and deleting wait for a person. They see what will change before they say yes.",
+     "What it looked like before and after",
+     "Nobody answers? It runs out and nothing happens.",
+     [
+      "pane",
+      [
+       "access/approvals",
+       "access/assistants"
+      ],
+      [
+       0.66,
+       184,
+       44
+      ],
+      [
+       1088,
+       44
+      ]
+     ]
+    ],
+    [
+     "Publish what can be done",
+     "Developer",
+     "Every action has one definition. The form, the schema and the permission all come from it.",
+     "Who used each action, and how often",
+     "A page with no rule is blocked, not open.",
+     [
+      "access/actions",
+      0.74,
+      184,
+      44
+     ]
+    ],
+    [
+     "Add it to your own app",
+     "Developer",
+     "Your coding assistant lists every page and endpoint. You decide, it protects them, and the tests prove it.",
+     "A log of who would have been blocked, before you turn it on",
+     "Something broke? Go back to log only.",
+     [
+      "access/add-to-app",
+      0.74,
+      184,
+      44
+     ]
+    ]
+   ],
+   "noun": "Person",
+   "cards": [
+    [
+     "Courier",
+     "Rumana, hub manager",
+     [
+      [
+       "Places",
+       "Two hubs"
+      ],
+      [
+       "Can",
+       "Change orders, plan runs"
+      ],
+      [
+       "Can’t",
+       "Change pay"
+      ],
+      [
+       "Needs a yes for",
+       "Cash over KES 100,000"
+      ],
+      [
+       "Ends",
+       "No end date"
+      ]
+     ]
+    ],
+    [
+     "Clinic",
+     "Amina, ward nurse",
+     [
+      [
+       "Places",
+       "One ward, this shift",
+       1
+      ],
+      [
+       "Can",
+       "Read charts, record doses",
+       1
+      ],
+      [
+       "Can’t",
+       "See other wards",
+       1
+      ],
+      [
+       "Needs a yes for",
+       "Controlled medicine",
+       1
+      ],
+      [
+       "Ends",
+       "When her shift does",
+       1
+      ]
+     ]
+    ],
+    [
+     "Agency",
+     "Lars, freelance designer",
+     [
+      [
+       "Places",
+       "One client’s folder",
+       1
+      ],
+      [
+       "Can",
+       "Add and change files",
+       1
+      ],
+      [
+       "Can’t",
+       "See prices",
+       1
+      ],
+      [
+       "Needs a yes for",
+       "Sending to the client",
+       1
+      ],
+      [
+       "Ends",
+       "31 January",
+       1
+      ]
+     ]
+    ]
+   ],
+   "industries": [
+    [
+     "Clinics",
+     "Wards and shifts",
+     "Access follows the shift. Opening a record in an emergency is allowed, and logged.",
+     "Two people for controlled medicine"
+    ],
+    [
+     "Schools",
+     "Classes and terms",
+     "Parents see one child. Teachers see their classes, for the year.",
+     "Remove last year’s staff in August"
+    ],
+    [
+     "Agencies",
+     "Clients and folders",
+     "Freelancers get one client and an end date.",
+     "Nothing is sent without the account lead"
+    ],
+    [
+     "Factories",
+     "Lines and stores",
+     "Who may release a batch, write off stock or change a machine setting.",
+     "Maker and checker are never the same person"
+    ],
+    [
+     "Charities",
+     "Projects and funders",
+     "Volunteers see one project. Funders see totals, not names.",
+     "Two signatures over a set amount"
+    ],
+    [
+     "Software teams",
+     "Your own app",
+     "One question in your code: can this person do this, here?",
+     "Deny by default, tested on every change"
+    ]
+   ],
+   "ask_in_your_own_words": [
+    [
+     "r",
+     "What can Rumana do in Kasarani?",
+     "access.explain"
+    ],
+    [
+     "r",
+     "Who can approve pay runs?",
+     "access.who_can"
+    ],
+    [
+     "c",
+     "Invite these 12 riders",
+     "access.invite"
+    ],
+    [
+     "c",
+     "Draft a role for night staff",
+     "access.draft_role"
+    ],
+    [
+     "y",
+     "Give Accounts the cash approval",
+     "access.change_role"
+    ],
+    [
+     "y",
+     "Imran has left, close everything",
+     "access.remove_person"
+    ]
+   ],
+   "schema_shown": [
+    "access.who_can",
+    "List the people and assistants who can do one thing in one place.",
+    [
+     [
+      "action",
+      "\"type\": \"string\""
+     ],
+     [
+      "place",
+      "\"type\": \"string\""
+     ]
+    ],
+    "access.people.see"
+   ],
+   "comes_in": [
+    "Your sign-in service",
+    "Staff lists from any file",
+    "Roles as a file in your repo"
+   ],
+   "goes_out": [
+    "A yes or no to every tool",
+    "One log for people and assistants",
+    "Reviews and leavers, for your auditor"
+   ],
+   "does_not_do": [
+    "Replace your sign-in service",
+    "Store passwords",
+    "Guess a role from a job title"
+   ]
+  }
+ },
+ "use_cases": [
+  [
+   "Courier with a few hubs",
+   "Parcels arrive late, riders come back with cash, and merchants ask where their money is.",
+   [
+    "parcels",
+    "pay",
+    "checks"
+   ],
+   [
+    [
+     "parcels",
+     "Orders from 84 merchants"
+    ],
+    [
+     "parcels",
+     "Sorted and on the road"
+    ],
+    [
+     "parcels",
+     "Cash counted at the hub"
+    ],
+    [
+     "pay",
+     "Merchants paid, sums shown"
+    ],
+    [
+     "checks",
+     "Odd deliveries looked at"
+    ]
+   ],
+   [
+    [
+     "Words",
+     "Parcel, hub, rider, merchant"
+    ],
+    [
+     "Added",
+     "Bags between hubs"
+    ],
+    [
+     "First rule",
+     "No rider leaves holding over KES 60,000"
+    ]
+   ],
+   "We’re a courier with 3 hubs and 31 riders. Orders are in Excel."
+  ],
+  [
+   "Distributor to small shops",
+   "Vans go out half full, shops run out early, and nobody is sure which shops were visited.",
+   [
+    "plan",
+    "visits",
+    "parcels",
+    "pay"
+   ],
+   [
+    [
+     "plan",
+     "Suggested order for each shop"
+    ],
+    [
+     "visits",
+     "Rep checks the shelf"
+    ],
+    [
+     "parcels",
+     "Van leaves with the load"
+    ],
+    [
+     "parcels",
+     "Paid or put on credit"
+    ],
+    [
+     "pay",
+     "Van and books agree"
+    ]
+   ],
+   [
+    [
+     "Words",
+     "Shop, rep, van, case"
+    ],
+    [
+     "Added",
+     "Credit limits and empties"
+    ],
+    [
+     "First rule",
+     "No new order while over the limit"
+    ]
+   ],
+   "We supply 142 shops from one warehouse and two depots."
+  ],
+  [
+   "Online seller using couriers",
+   "Three couriers, three statements, and none of them match the orders.",
+   [
+    "pay",
+    "plan"
+   ],
+   [
+    [
+     "plan",
+     "Sees what will run out"
+    ],
+    [
+     "pay",
+     "Statement arrives"
+    ],
+    [
+     "pay",
+     "42 orders don’t add up"
+    ],
+    [
+     "pay",
+     "Claim sent with proof"
+    ],
+    [
+     "plan",
+     "Buys with the money back"
+    ]
+   ],
+   [
+    [
+     "Words",
+     "Order, courier, payout"
+    ],
+    [
+     "Dropped",
+     "Hubs and riders"
+    ],
+    [
+     "First rule",
+     "Chase anything unpaid after 10 days"
+    ]
+   ],
+   "I sell online and use three couriers. I have last month’s files."
+  ],
+  [
+   "Pharmacy group",
+   "Essential medicine runs out in one branch while it expires in another.",
+   [
+    "plan",
+    "parcels",
+    "access"
+   ],
+   [
+    [
+     "plan",
+     "Expiry and days left"
+    ],
+    [
+     "plan",
+     "Move between branches"
+    ],
+    [
+     "parcels",
+     "Cold box goes out"
+    ],
+    [
+     "parcels",
+     "ID checked at the door"
+    ],
+    [
+     "access",
+     "Two people sign"
+    ]
+   ],
+   [
+    [
+     "Words",
+     "Branch, batch, patient"
+    ],
+    [
+     "Added",
+     "Expiry, cold box, ID check"
+    ],
+    [
+     "First rule",
+     "Essentials stay above 21 days"
+    ]
+   ],
+   "We run 9 pharmacies and deliver from two of them."
+  ],
+  [
+   "Solar and appliance service",
+   "Customers pay monthly, and each needs a visit that someone can prove happened.",
+   [
+    "visits",
+    "pay",
+    "plan"
+   ],
+   [
+    [
+     "visits",
+     "Route for the day"
+    ],
+    [
+     "visits",
+     "Reading, clean, photo"
+    ],
+    [
+     "plan",
+     "Parts taken from the van"
+    ],
+    [
+     "pay",
+     "Customer’s month settled"
+    ],
+    [
+     "visits",
+     "Next visit booked"
+    ]
+   ],
+   [
+    [
+     "Words",
+     "Home, system, reading"
+    ],
+    [
+     "Added",
+     "Parts used, signature"
+    ],
+    [
+     "First rule",
+     "No photo, not finished"
+    ]
+   ],
+   "We look after 1,900 home solar systems with 14 technicians."
+  ],
+  [
+   "Farm collection and processing",
+   "Farmers want to know the weight, the grade and when they’ll be paid.",
+   [
+    "parcels",
+    "pay",
+    "visits"
+   ],
+   [
+    [
+     "visits",
+     "Adviser sees the crop"
+    ],
+    [
+     "parcels",
+     "Crates weighed at the gate"
+    ],
+    [
+     "parcels",
+     "Weighed again at the plant"
+    ],
+    [
+     "pay",
+     "Price by grade"
+    ],
+    [
+     "pay",
+     "Farmer paid by phone"
+    ]
+   ],
+   [
+    [
+     "Words",
+     "Farmer, crate, grade"
+    ],
+    [
+     "Added",
+     "Two weights, price by grade"
+    ],
+    [
+     "First rule",
+     "Flag a gap over 3%"
+    ]
+   ],
+   "We collect milk from 260 farmers and pay them every week."
+  ],
+  [
+   "Agent and wallet network",
+   "Hundreds of agents, small sums, and a few people who find the gaps.",
+   [
+    "visits",
+    "checks",
+    "pay",
+    "access"
+   ],
+   [
+    [
+     "visits",
+     "Agent visited and verified"
+    ],
+    [
+     "access",
+     "Agent gets a limit"
+    ],
+    [
+     "pay",
+     "Commission worked out"
+    ],
+    [
+     "checks",
+     "Split payments flagged"
+    ],
+    [
+     "visits",
+     "Someone goes to look"
+    ]
+   ],
+   [
+    [
+     "Words",
+     "Agent, float, commission"
+    ],
+    [
+     "Added",
+     "Limits by service"
+    ],
+    [
+     "First rule",
+     "Call back one visit in twenty"
+    ]
+   ],
+   "We manage 480 agents in four regions."
+  ],
+  [
+   "Aid and health programme",
+   "Supplies reach the district. Showing they reached people is harder.",
+   [
+    "plan",
+    "parcels",
+    "visits",
+    "checks",
+    "access"
+   ],
+   [
+    [
+     "plan",
+     "Stock by health post"
+    ],
+    [
+     "parcels",
+     "Boxes sent and signed for"
+    ],
+    [
+     "visits",
+     "Fridge and shelf checked"
+    ],
+    [
+     "checks",
+     "Doubles looked at, gently"
+    ],
+    [
+     "access",
+     "Funders see totals only"
+    ]
+   ],
+   [
+    [
+     "Words",
+     "Post, kit, household"
+    ],
+    [
+     "Added",
+     "Cold box, consent"
+    ],
+    [
+     "First rule",
+     "Nobody is removed by a rule"
+    ]
+   ],
+   "We supply 64 health posts and report to two funders."
+  ]
+ ],
+ "setup_prompt": "Set up Inhouse for us from github.com/tanzir71/inhouse. Read SETUP.md first and follow it.\nAsk me what we run, how many places we have, which files we keep and where this should live. Then show me the plan and wait for my yes.\nStart with made-up data. Don’t ask for passwords, keys or customer files in this chat.\nWhen it works, run the system check and tell me what is left for a person to do."
+}
