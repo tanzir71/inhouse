@@ -96,8 +96,8 @@ export async function approvals(ctx){
       ${r?panel(title(r),html`${line('Asked by',r.author||r.asked_by)}${r.assistant?line('Assistant',r.assistant):nothing}
         ${line('Expires',date(r.until)+' UTC')}${r.grant_until?line('Access ends',date(r.grant_until)):nothing}${r.place?line('Place',r.place):nothing}
         <p>${r.note}</p>${r.input?html`<pre class="rule-sql">${JSON.stringify(r.input,null,2)}</pre>`:nothing}
-        ${r.state==='waiting'?html`<p>${own&&!r.assistant?'Someone else has to decide your request.':r.assistant?'Assistant requests expire after 15 minutes.':'Check the details before approving.'}</p>
-          ${!own||r.assistant?[button('Decline',()=>answer(ctx,r,false)),button('Approve',()=>answer(ctx,r,true),'p')]:nothing}
+        ${r.state==='waiting'?html`<p>${own?'Someone else has to decide your request.':r.assistant?'Assistant requests expire after 15 minutes.':'Check the details before approving.'}</p>
+          ${!own&&r.reviewable!==false?[button('Decline',()=>answer(ctx,r,false)),button('Approve',()=>answer(ctx,r,true),'p')]:nothing}
           ${own?button('Take it back',()=>ask(ctx,'Withdraw this request?',title(r),'Withdraw','access.take_back',{request:r.id})):nothing}`:html`<p>${r.answer}</p>${line('Decision',r.state)}`}`):nothing}</div>`})
 }
 async function start(ctx){

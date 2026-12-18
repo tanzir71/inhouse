@@ -15,10 +15,15 @@ final class Context {
         $this->action=catalog()[$name]??denied('There is no rule for that action.');
         $this->via=$options['via']??'page';
         $this->input=validate($this->action['input'],$input);
+        if(isAssistant($who,$this->via)){
+            insist(can($who,$this->action,null,null,0,$this->via));
+            $input=$this->input=resolveNames($this,$this->input);
+        }
         $place=$input['hub']??$input['place']??null;
         $this->place=is_string($place)?$place:null;
         $this->guard();
         if($this->action['asks_a_person']&&!$approver&&empty($options['confirm']))$this->waiting??='Review and confirm this action.';
+        if(!$approver&&$name==='parcels.add_order'&&isset($who['merchant'])&&isAssistant($who,$this->via))$this->waiting='Review the orders in Connect your shop.';
         if($name==='access.answer'&&isAssistant($who,$this->via))denied('A person must answer this request.');
         if($name==='access.answer'&&empty($options['confirm']))bad('Confirm the decision before submitting it.');
     }
@@ -95,6 +100,7 @@ function dispatch(Context $c):mixed {
 function approval(Context $c):array {
     $db=$c->db;
     $who=$c->who;
+    if($c->name==='parcels.add_order'&&isset($who['merchant'])&&isAssistant($who,$c->via))return shopProposal($c);
     if(!$who['id']||isset($who['link'])||isset($who['key']))denied();
     $id=uid();
     $context=['merchant'=>$who['merchant']??null,'via'=>$c->via,'version'=>$c->checked['version']??null,'record'=>$c->checked['id']??null];
@@ -169,7 +175,7 @@ function act(Database $db,string $name,array $input,array $auth,array $options=[
                     return decode($db->open($old['answer']));
                 }
             }
-            if(!$dry)chargeLimit($db,$who);
+            if(!$dry&&empty($options['charged']))chargeLimit($db,$who);
             $reply=$db->atomic(function()use($c,$dry){
                 $result=dispatch($c);
                 if($dry){
@@ -177,7 +183,10 @@ function act(Database $db,string $name,array $input,array $auth,array $options=[
                     if(is_array($result))unset($result['secret'],$result['token'],$result['link']);
                     return ['ok'=>true,'result'=>['preview'=>$result,'changes'=>$changes,'waiting'=>$c->waiting]];
                 }
-                if($c->waiting)throw new Waiting();
+                if($c->waiting){
+                    if($c->name==='parcels.add_order')$c->options['quote']=orderQuote($result);
+                    throw new Waiting();
+                }
                 return ['ok'=>true,'result'=>$result];
             },$dry);
             if($dry)return $reply;

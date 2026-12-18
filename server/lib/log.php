@@ -25,6 +25,8 @@ function journal(Database $db,array $who,string $name,array $answer,array $optio
     $place=$first['after']['hub_id']??$first['after']['place_id']??$options['place']??null;
     $author=$who['name']??'Visitor';
     if(isset($who['assistant']))$author=$who['assistant']['name'].', for '.$author;
+    if(isset($who['key']['assistant_until']))$author=$who['key']['name'].', for '.$author;
+    if(($options['via']??'')==='browser_tool')$author='Browser assistant, for '.$author;
     $says=$author.' · '.($description??$task['title']??'Unknown action');
     $entry=['id'=>$id,'n'=>$n,'at'=>now(),'action'=>$name,'about_kind'=>$first['table']??null,'about_id'=>$first['id']??null,
         'about_code'=>$first['after']['code']??null,'place_id'=>$place,'person_id'=>$who['id']??null,'assistant_id'=>$who['assistant']['id']??null,

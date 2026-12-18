@@ -20,11 +20,19 @@ function requests(Context $c):array {
         return ['request'=>$row['id'],'state'=>'withdrawn'];
     }
     [$scope,$args]=$c->scope('a.place_id',null,null,'a.asked_by');
-    $rows=$db->all("SELECT a.id,a.action,a.why AS note,a.amount,a.place_id AS place,a.asked_by,a.asked_by_assistant AS assistant,a.asked_at AS at,
+    $rows=$db->all("SELECT a.id,a.action,a.context,a.input,a.why AS note,a.amount,a.place_id AS place,a.asked_by,a.asked_by_assistant AS assistant,a.asked_at AS at,
         a.ends_at AS until,a.state,a.answered_by,a.answered_at,a.note AS answer,p.name AS author
         FROM approval a JOIN person p ON a.asked_by=p.id WHERE ($scope) OR a.asked_by=? ORDER BY a.asked_at DESC",[...$args,$who['id']]);
     $out=[];
     foreach($rows as $r){
+        $meta=decode($r['context']);$body=$r['input'];unset($r['input'],$r['context']);
+        if(!empty($meta['merchant'])&&$meta['merchant']!==($who['merchant']??null))continue;
+        if(($meta['via']??null)==='browser_tool')$r['assistant']='Browser assistant';
+        if(isset($meta['kind'])){$r['kind']=$meta['kind'];$r['grant_until']=$meta['until']??null;}
+        $action=catalog()[$r['action']]??null;
+        $v=$action?can($who,$action,null,$r['place'],$r['amount']??0):['ok'=>false];
+        $r['reviewable']=$v['ok']&&empty($v['waiting'])&&$r['asked_by']!==$who['id'];
+        if(!isAssistant($who,$c->via)&&($r['reviewable']||$r['asked_by']===$who['id']))$r['input']=decode($db->open($body));
         $r['state']=match($r['state']){'waiting'=>$r['until']>now()?'waiting':'expired','yes'=>'approved','no'=>'declined','taken_back'=>'withdrawn',default=>'expired'};
         if(!isset($i['state'])||($r['state']==='waiting')===($i['state']==='waiting'))$out[]=$r;
     }
@@ -97,6 +105,7 @@ function assistants(Context $c):array {
     if($c->name==='access.connect_assistant'){
         if(isAssistant($c->who,$c->via)||isset($c->who['key']))denied();
         $owner=personnel($db,$i['acts_for']);
+        if(isset($owner['merchant']))denied('Connect a shop assistant in the shop.');
         if(!$all&&$owner['id']!==$c->who['id'])denied();
         $rights=many($i['can']);
         foreach($rights as $name){

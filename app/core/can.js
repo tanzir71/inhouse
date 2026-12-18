@@ -7,7 +7,7 @@ const differentPeople={
   'pay.approve_run':'made_by','pay.release_line':'held_by','pay.change_account':'entered_by',
   'access.answer':'asked_by','checks.decide':'flagged_person'
 }
-const keyProhibitions=new Set(['pay.ask_new_account','pay.change_account','parcels.make_shop_key','parcels.stop_shop_key','parcels.invite_merchant','parcels.set_shop_person','parcels.remove_shop_person'])
+const keyProhibitions=new Set(['pay.ask_new_account','pay.change_account','parcels.make_shop_key','parcels.answer_shop_request','parcels.stop_shop_key','parcels.invite_merchant','parcels.set_shop_person','parcels.remove_shop_person'])
 
 function covers(grant,role,who,row,place){
   if(role.where==='all')return true
@@ -42,6 +42,7 @@ export function can(policy,who,action,{place,record,at=demoTime,amount=0,via='pa
   }
   if(who.merchant){
     if(record&&(record.merchant??record.merchant_id)!==who.merchant)return outside()
+    if(assistant&&(!policy.shop_keys.may_have.includes(action.needs)||action.kind!=='read'&&name!=='parcels.add_order'))return no('The owner must do this in person.')
     if(who.shop_can&&!who.shop_can.includes(action.needs))return no('The courier has not enabled this for your shop.')
     if(who.shop_rules?.[action.needs]===false||who.shop_rules?.[name]===false)return no('The courier has turned this off for your shop.')
     if(who.person_can&&!who.person_can.includes(action.needs))return no('Ask your shop owner for access.')
@@ -69,6 +70,6 @@ export function can(policy,who,action,{place,record,at=demoTime,amount=0,via='pa
   if(!held)return no('Your role does not allow this action.')
   if(!scope)return outside()
   if(!allowed)return {...yes,waiting:'The amount is above your approval limit.'}
-  if(assistant&&action.asks_a_person)return {...yes,waiting:'A person must confirm this action.'}
+  if(assistant&&(action.asks_a_person||who.merchant&&name==='parcels.add_order'))return {...yes,waiting:'A person must confirm this action.'}
   return yes
 }

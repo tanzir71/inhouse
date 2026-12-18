@@ -35,9 +35,14 @@ function getShopPage(Context $c):array {
         $out['activity']=$db->all('SELECT l.n AS id,l.says,l.at,l.result FROM log l JOIN merchant_person m ON l.person_id=m.person_id WHERE m.merchant_id=? ORDER BY l.n DESC LIMIT 15',[$id]);
     }
     if($c->may('parcels.stop_shop_key')){
-        $out['keys']=$db->all('SELECT id,name,kind,can,a_day,last_used_at AS last_at,last_used_at AS last,used AS orders FROM shop_key WHERE merchant_id=? AND stopped_at IS NULL',[$id]);
+        $out['keys']=$db->all('SELECT id,name,kind,can,a_day,assistant_until AS until,last_used_at AS last_at,last_used_at AS last,used AS orders FROM shop_key WHERE merchant_id=? AND stopped_at IS NULL',[$id]);
         foreach($out['keys'] as &$key)$key['can']=decode($key['can']);
         unset($key);
+        $out['requests']=[];
+        if(!empty($c->who['shop_owner'])&&!isAssistant($c->who,$c->via)){
+            $pending=$db->all('SELECT s.*,k.name FROM shop_request s LEFT JOIN shop_key k ON k.id=s.key_id WHERE s.merchant_id=? AND s.person_id=? AND s.decision IS NULL AND s.ends_at>? AND (s.key_id IS NULL OR k.stopped_at IS NULL AND k.assistant_until>?) ORDER BY s.ends_at LIMIT 10',[$id,$c->who['id'],now(),now()]);
+            foreach($pending as $r)$out['requests'][]=fields($r,['id','name','ends_at'])+['input'=>decode($db->open($r['input'])),'quote'=>decode($db->open($r['quote']))];
+        }
         $out['news']=$db->all('SELECT url,events,is_on AS "on",last_ok_at,fails FROM shop_news WHERE merchant_id=?',[$id]);
         foreach($out['news'] as &$r)$r['events']=decode($r['events']);
         unset($r);
@@ -155,7 +160,7 @@ function shopKey(Context $c):array {
     }
     if($isSheet)externalAddress($i['url']);
     $key=$c->add('shop_key',['merchant_id'=>$m['id'],'name'=>$i['name']??'Order sheet','kind'=>$isSheet?'sheet':'site',
-        'key_hash'=>digest($secret),'ends_with'=>substr($secret,-4),'can'=>encode($can),'a_day'=>$i['a_day']??2000,
+        'assistant_until'=>!$isSheet&&!empty($i['assistant'])?now(90*86400):null,'key_hash'=>digest($secret),'ends_with'=>substr($secret,-4),'can'=>encode($can),'a_day'=>$i['a_day']??2000,
         'made_by'=>$c->who['id'],'made_at'=>now()]);
     if($isSheet){
         $old=$db->one('SELECT * FROM shared_sheet WHERE merchant_id=?',[$m['id']]);
@@ -185,6 +190,7 @@ function merchants(Context $c):mixed {
                 $c->update('merchant',$id,['invited_at'=>now(),'state'=>'Invited']);
             }
             return ['invited'=>count($list)];
+        case 'parcels.answer_shop_request':return answerBatch($c);
         case 'parcels.shop_page':return getShopPage($c);
         case 'parcels.set_shop_page':return setShopPage($c);
         case 'parcels.set_merchant_can':return setMerchantCan($c);

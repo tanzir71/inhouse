@@ -15,7 +15,7 @@ function parcels(Context $c):mixed {
         'list_cash','count_cash','close_cash','bank_cash'=>cash($c),
         'list_riders','pause_rider','scan','list_hubs','close_bag','send_bag','trace'=>depot($c),
         'list_merchants','add_merchant','shop_page','set_shop_page','set_merchant_can','invite_merchant',
-        'set_shop_person','remove_shop_person','make_shop_key','stop_shop_key','set_shop_news','set_shop_sheet'=>merchants($c),
+        'answer_shop_request','set_shop_person','remove_shop_person','make_shop_key','stop_shop_key','set_shop_news','set_shop_sheet'=>merchants($c),
         'list_messages','set_message','answer_customer','message_customers'=>messages($c),
         'make_links','open_tracking_link','track_number','send_track_code','open_with_code','say_how','ask_shop','ask_to_return','pick_time'=>tracking($c),
         default=>denied()
@@ -234,7 +234,7 @@ function addOrders(Context $c):array {
         $db->add('file',['id'=>$fileId,'name'=>'Typed orders','path'=>'','kind'=>'virtual','bytes'=>0,'sha256'=>digest(encode($valid)),
             'added_by'=>$c->who['id'],'added_at'=>now(),'merchant_id'=>$m['id']]);
     }
-    $kind=isset($c->who['key'])?'key':(isset($c->who['assistant'])?'assistant':(isset($input['file_id'])?'file':(isset($c->who['merchant'])?'page':'staff')));
+    $kind=isAssistant($c->who,$c->via)?'assistant':(isset($c->who['key'])?'key':(isset($input['file_id'])?'file':(isset($c->who['merchant'])?'page':'staff')));
     $batch=$c->add('import',['kind'=>$kind,'file_id'=>$fileId,'columns'=>'{}','merchant_id'=>$m['id'],'hub_id'=>$hub['id'],'added'=>count($valid),'skipped'=>count($fix)+count($already),'by'=>$c->who['id'],'at'=>now()]);
     $out['import']=$batch['id'];
     $pickup=null;

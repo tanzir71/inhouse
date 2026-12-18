@@ -93,19 +93,34 @@ export function createActions({store,contracts,handlers}){
       const request={id,company:who.company,merchant:who.merchant,asked_by:who.id,assistant:who.assistant?.id,
         action:action.name,input,note:options.why??'',at:state.now,until:after(state.now,assistant?hour/4:3*day),
         state:'waiting',different:ctx.mustBeDifferent,reason:ctx.waiting,version:ctx.record?.version}
+      if(who.merchant&&action.name==='parcels.add_order'&&assistant){
+        const copy=structuredClone(state)
+        const test=prepare(copy,action,input,who,{...options,dry_run:true})
+        const quote=test.impl.run(test.ctx)
+        request.quote={orders:quote.orders,ready:quote.ready??quote.added?.length,cash_shown:quote.cash_shown,charge_shown:quote.charge_shown,fix:quote.fix,already_here:quote.already_here}
+        request.key=who.key?.id
+        state.approvals[id]=request
+        return {reply:{ok:false,code:'waiting',say:ctx.waiting,request:id,link:'#/m/connect?request='+id}}
+      }
       state.approvals[id]=request
       return {reply:{ok:false,code:'waiting',say:ctx.waiting,request:id,link:'#/access/approvals?request='+id}}
+    }
+    if(action.name==='parcels.answer_shop_request'){
+      const req=state.approvals[input.request]
+      if(!req?.quote||req.asked_by!==who.id||!who.merchant||req.merchant!==who.merchant||req.action!=='parcels.add_order'||who.key||who.assistant||options.via!=='page')missing()
+      if(req.key&&!active(byId(state,'shop_key',req.key),state.now))missing()
+      return approve(ctx,true)
     }
     if(action.name==='access.answer')return approve(ctx)
     const result=impl.run(ctx)
     return {reply:{ok:true,result},changes:[...ctx.changes.values()],says:ctx.says,waiting:ctx.waiting}
   }
 
-  function approve({state,input,who,options}){
+  function approve({state,input,who,options},shop=false){
     const req=state.approvals[input.request]
     if(!req||req.company!==who.company||who.merchant&&who.merchant!==req.merchant)missing()
     if(!pending(req,state.now))refuse('too_late','This request was answered or expired.')
-    if(req.asked_by===who.id&&(req.different||!req.assistant))refuse('not_allowed','Ask another person to decide this request.')
+    if(req.asked_by===who.id&&!shop)refuse('not_allowed','Ask another person to decide this request.')
     let changes=[],result
     if(input.yes&&req.kind==='grant'){
       const ctx={state,input,who,options,actions,at:state.now,policy:policyFor(contracts.roles,state,who.company),can}
@@ -113,7 +128,7 @@ export function createActions({store,contracts,handlers}){
       result=handlers['access.answer'].grant(ctx,req)
       changes=[...ctx.changes.values()]
     }else if(input.yes){
-      const requester=identity(state,{id:req.asked_by,assistant:req.assistant})
+      const requester=identity(state,{id:req.asked_by,assistant:req.assistant,key:req.key})
       const task=actions.get(req.action)
       if(!active(requester,state.now)||!task)refuse('not_allowed','The original access has ended.')
       const original=prepare(state,task,req.input,requester,{confirm:true,seen_version:req.version})
@@ -125,6 +140,7 @@ export function createActions({store,contracts,handlers}){
       ctx.approved_by=who.id
       ctx.requester=requester
       result=impl.run(ctx)
+      if(shop&&canonical([result.orders,result.fix,result.already_here])!==canonical([req.quote.orders,req.quote.fix,req.quote.already_here]))refuse('conflict','Ask for a new preview. The available orders changed.')
       changes=[...ctx.changes.values()]
       appendLog(state,who,task,{ok:true,result},options,changes,ctx.says)
     }

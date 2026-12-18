@@ -66,6 +66,7 @@ function context(Database $db,array $auth):array {
         try{
             $who=identity($db,$auth);
             $user=fields($who,['id','name','company','role','merchant','shop_name','language']);
+            $user['allowed']=array_keys(assistantTools($who));
         }catch(ActionError $err){}
     }
     $firm=company($db);
@@ -80,7 +81,13 @@ function context(Database $db,array $auth):array {
 function serve(Database $db,string $path,string $base,bool $secure):never {
     securityHeaders($db->setting('map_tiles')['url']??'');
     $method=$_SERVER['REQUEST_METHOD'];$address=$_SERVER['REMOTE_ADDR']??'';
+    if($path==='mcp'&&$method!=='POST'){header('Allow: POST');reply(['code'=>'not_allowed'],405);}
     $auth=httpAuth();
+    if($path==='mcp'){
+        if(isset($_SERVER['HTTP_ORIGIN'])&&$_SERVER['HTTP_ORIGIN']!==($secure?'https':'http').'://'.$_SERVER['HTTP_HOST'])denied();
+        mcp($db,$auth);
+    }
+    if(isset($auth['bearer'])&&!in_array($path,['api/can','api/act'],true))denied();
     if($method==='GET'||$method==='HEAD'){
         if($path==='api/context')reply(context($db,$auth));
         if($path==='config.json')reply(['demo'=>false,'tools'=>company($db)['tools'],'labels'=>$db->setting('setup',[])['labels']??[],'passkeys'=>passkeyEnabled($db),'check_model'=>(bool)getenv('INHOUSE_CHECK_MODEL')]);
@@ -108,7 +115,6 @@ function serve(Database $db,string $path,string $base,bool $secure):never {
     if($path==='api/upload'){
         reply(saveUpload($db,$auth,$_FILES['file']??[],(string)($_POST['purpose']??'')));
     }
-    if($path==='mcp'&&function_exists(__NAMESPACE__.'\mcp'))mcp($db,$auth);
     $body=payload();
     if($path==='api/can')reply(appDecision($db,$auth,$body));
     if(isset($auth['bearer'])&&$path!=='api/act')denied();
@@ -148,7 +154,10 @@ function serve(Database $db,string $path,string $base,bool $secure):never {
     $options['via']=($body['via']??'')==='browser_tool'?'browser_tool':'page';
     $options['address']=$address;
     if(isset($auth['session']))$db->sql('UPDATE session SET seen_at=? WHERE id_hash=? AND ends_at>? AND revocation IS NULL AND (shared_device=0 OR seen_at>?)',[now(),$auth['session'],now(),now(-1200)]);
+    if(isset($auth['bearer'])&&isAssistant(identity($db,$auth),'page'))denied('Use POST /mcp with an assistant key.');
+    if($options['via']==='browser_tool'&&!isset($auth['session']))denied();
     $answer=act($db,$name,$input,$auth,$options);
+    if($options['via']==='browser_tool')reply(assistantResult($db,$answer,[]));
     if(empty($options['dry_run'])&&$name==='parcels.send_track_code')sendDue($db,3);
     if(in_array($name,contract('roles')['links']['anyone'],true)||isset($auth['link']))unset($answer['log'],$answer['undo_until']);
     reply($answer);

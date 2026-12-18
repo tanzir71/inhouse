@@ -23,6 +23,18 @@ function command(string $name,array $args,string $data):array {
         return restore($args['from'],$args['keys']??$data.'/secrets.php',$args['to']);
     }
     $db=new Database($data);
+    if(in_array($name,['actions','act'],true)){
+        $token=getenv('INHOUSE_ASSISTANT_KEY');
+        if(!$token)denied('Set INHOUSE_ASSISTANT_KEY in the local environment.');
+        $input=$args['input']??'{}';
+        if($input==='-')$input=stream_get_contents(STDIN,12582913);
+        $argsIn=decode($input);
+        if(!is_array($argsIn)||$argsIn&&array_is_list($argsIn))bad('Use a JSON object for input.');
+        if(isset($args['dry-run']))$argsIn['dry_run']=true;
+        if(isset($args['once']))$argsIn['once']=$args['once'];
+        $action=$name==='actions'?null:($args['action']??$args['part']??bad('Give an action name.'));
+        return assistantCommand($db,['bearer'=>digest($token)],$action,$argsIn);
+    }
     if($name==='check')return systemCheck($db,$args['part']??null);
     if($name==='backup')return backup($db);
     if($name==='undo'){
@@ -30,13 +42,13 @@ function command(string $name,array $args,string $data):array {
         $auth=['internal_person'=>$db->setting('owner')];
         return act($db,'access.undo',fields($args,['entry','why']),$auth,['via'=>'cli','confirm'=>true,'why'=>$args['why']]);
     }
-    bad('Choose plan, install, check, backup, restore or undo.');
+    bad('Choose plan, install, check, actions, act, backup, restore or undo.');
 }
 try{
     $result=command($command,$args,$data);
     if(!empty($args['json']))echo encode($result)."\n";
     else echo json_encode($result,JSON_FLAGS|JSON_PRETTY_PRINT)."\n";
-    if(($result['ok']??true)===false||!empty($result['failed']))exit(1);
+    if(($result['ok']??true)===false&&($result['code']??'')!=='waiting'||!empty($result['failed']))exit(1);
 }catch(\Throwable $error){
     $text=$error instanceof ActionError?$error->getMessage():'The command stopped. Check the data location, host requirements and private log.';
     fwrite(STDERR,encode(['ok'=>false,'say'=>$text])."\n");

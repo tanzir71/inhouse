@@ -80,6 +80,7 @@ function identity(Database $db,array $auth):array {
         if($key){
             $p=personnel($db,$key['made_by']);
             if(($p['merchant']??null)!==$key['merchant_id'])denied();
+            if($key['assistant_until']&&($key['assistant_until']<=now()||empty($p['shop_owner'])))denied('This assistant key has ended.');
             $key['can']=decode($key['can']);
             return $p+['key'=>$key];
         }
@@ -97,7 +98,7 @@ function identity(Database $db,array $auth):array {
     return ['id'=>null,'name'=>'Visitor'];
 }
 function isAssistant(array $who,string $via):bool {
-    return isset($who['assistant'])||in_array($via,['browser_tool','mcp'],true);
+    return isset($who['assistant'])||isset($who['key']['assistant_until'])||in_array($via,['browser_tool','mcp'],true);
 }
 function scopeAllows(array $who,array $grant,?array $row,?string $place):bool {
     return match($grant['scope']){
@@ -122,7 +123,8 @@ function can(array $who,array $action,?array $row=null,?string $place=null,int $
     if(empty($who['id']))return $no;
     if($row&&isset($row['company_id'])&&$row['company_id']!==$who['company'])return $outside;
     $assistant=isAssistant($who,$via);
-    if($assistant&&in_array($name,$rules['assistants']['never'],true))return $no;
+    if($assistant&&(in_array($name,$rules['assistants']['never'],true)||in_array($name,['parcels.answer_shop_request','access.undo'],true)))return $no;
+    if($assistant&&isset($who['merchant'])&&(!in_array($permission,$rules['shop_keys']['may_have'],true)||($action['kind']!=='read'&&$name!=='parcels.add_order')||$name==='parcels.add_order'&&empty($who['shop_owner'])))return $no;
     if(isset($who['assistant'])&&!in_array($name,$who['assistant']['can'],true))return $no;
     if(isset($who['merchant'])){
         if($row&&($row['merchant_id']??$row['merchant']??null)!==$who['merchant'])return $outside;

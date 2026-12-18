@@ -121,9 +121,11 @@ async function issueKey(ctx){
   const permissions=ctx.contracts.roles.shop_keys
   const answer=await dialog({title:'New shop key',body:html`<label class="field">Name<input name="name" required placeholder="My website"></label>
     <label class="field">Daily limit<input type="number" min="1" name="limit" value="2000" required></label>
+    ${toggle('assistant','Assistant key · expires after 90 days',false)}
+    <p>Assistant keys use POST /mcp. You review each proposed batch here before any orders are placed.</p>
     ${permissions.may_have.map(k=>toggle(k,labels[k],['parcels.orders.add','parcels.orders.see'].includes(k)))}
     <p>A shop key cannot change accounts, people or other keys. ${ctx.demo?'This key only exists in the demo.':''}</p>`,yes:'Make key',
-    submit:data=>ctx.act('parcels.make_shop_key',{name:data.get('name'),can:permissions.may_have.filter(k=>data.has(k)),a_day:Number(data.get('limit'))},{confirm:true})})
+    submit:data=>ctx.act('parcels.make_shop_key',{name:data.get('name'),assistant:data.has('assistant'),can:permissions.may_have.filter(k=>data.has(k)),a_day:Number(data.get('limit'))},{confirm:true})})
   if(answer?.ok){await secret(answer.result.secret);ctx.refresh()}
 }
 async function callbacks(ctx,page){
@@ -162,10 +164,22 @@ function connections(ctx,page){
     const summary=reply.ok?reply.result.preview:reply.say
     await dialog({title:'Example response',body:html`<p>No orders were placed. This preview uses your current permissions.</p><pre class="shop-code">${JSON.stringify(summary,null,2)}</pre>`})
   }
+  async function review(req,yes){
+    const result=await dialog({title:yes?'Place the ready orders?':'Decline these orders?',yes:yes?'Place orders':'Decline',
+      body:html`<p>${req.name??'Browser assistant'} · ${req.quote.ready} ready · delivery charges ${req.quote.charge_shown} · collect ${req.quote.cash_shown}</p>
+        <p>Check each order and the delivery charges. Rows with errors and duplicate orders will be skipped.</p>
+        <details open><summary>Review order details</summary><pre class="shop-code">${JSON.stringify(req.input,null,2)}</pre></details>
+        <details><summary>Prices and skipped rows</summary><pre class="shop-code">${JSON.stringify(req.quote,null,2)}</pre></details>`,
+      submit:()=>ctx.act('parcels.answer_shop_request',{request:req.id,yes},{confirm:true,once:req.id+'-'+yes})})
+    if(result?.ok){notify(yes?'Orders placed.':'Request declined.');ctx.refresh()}
+  }
   return shell(ctx,{title:'Connect your shop',hint:'Send orders and follow them from your own site',actions:[button('Connect a sheet',()=>connectSheet(ctx)),button('Hear about changes',()=>callbacks(ctx,page)),button('New key',()=>issueKey(ctx),'p','plus')],
     body:html`<div class="merchant-scroll"><div class="shop-columns"><div class="shop-stack">
+      ${(page.requests??[]).map(req=>html`<section class="shop-card"><h2>${req.name??'Browser assistant'} needs your approval</h2>
+        <p>${req.quote.ready} ready to place · expires ${new Date(req.ends_at).toLocaleTimeString()}</p>
+        <div class="shop-actions">${button('Review orders',()=>review(req,true),'p')}${button('Decline',()=>review(req,false))}</div></section>`)}
       <section class="shop-card"><h2>Connections</h2>${page.keys.map(k=>html`<div class="shop-lane">
-        <div><b>${k.name}</b><small>${k.note}</small></div><p>${k.last??'Not used yet'}</p>${k.orders??0} today
+        <div><b>${k.name}</b><small>${k.until?'Assistant · ends '+k.until.slice(0,10):k.note}</small></div><p>${k.last??'Not used yet'}</p>${k.orders??0} today
         ${Date.parse(ctx.now)-Date.parse(k.last_at)>=60*day?badge('Unused for 60 days','ho'):badge('On','ok')}${button('Open',()=>key(k),'s')}</div>`)}</section>
       <section class="shop-card"><div class="shop-actions">${Object.keys(samples).map(k=>button(k,()=>filters({example:k}),selected===k?'p':'n'))}</div>
         <pre class="shop-code">POST /api/act

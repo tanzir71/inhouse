@@ -118,7 +118,8 @@ function shopPage(ctx){
   const keys=allows(ctx,'parcels.stop_shop_key')?ctx.rows('shop_key').filter(r=>r.merchant===merchant.id).map(k=>select(k,['id','name','kind','note','last','orders','can','a_day','last_at','until'])):[]
   const news=allows(ctx,'parcels.set_shop_news')?ctx.rows('shop_news').filter(r=>r.merchant===merchant.id).map(r=>select(r,['url','events','on','state'])):[]
   const activity=people.length?ctx.state.log.filter(e=>e.company===ctx.who.company&&e.merchant===merchant.id&&e.changes.length).slice(-15).reverse().map(e=>select(e,['id','author','says','at','result'])):[]
-  return {...data,plan:merchant.plan,people,keys,news,activity,can:ctx.who.shop_rules}
+  const requests=Object.values(ctx.state.approvals).filter(r=>r.asked_by===ctx.who.id&&r.merchant===merchant.id&&r.quote&&r.state==='waiting'&&r.until>ctx.at).map(r=>({...select(r,['id','input','quote']),ends_at:r.until}))
+  return {...data,plan:merchant.plan,people,keys,news,activity,requests,can:ctx.who.shop_rules}
 }
 const reserved=new Set('api app demo docs m t r o v q c mcp data contracts assets admin setup access login track parcels visits plan pay checks guide index server'.split(' '))
 function setPage(ctx){
@@ -169,7 +170,7 @@ function remove(ctx){
 function makeKey(ctx){
   const {name,can,a_day}=ctx.input
   if(!ctx.who.merchant||!can.length||can.some(k=>!ctx.policy.shop_keys.may_have.includes(k)||!ctx.contracts.actions.some(a=>a.needs===k&&allows(ctx,a.name))))invalid('Choose permissions available to this shop.')
-  const key=ctx.put('shop_key',{name,can:unique(can),a_day,merchant:ctx.who.merchant,person_id:ctx.who.id,used:0,hash:ctx.options.keyHash,at:ctx.at})
+  const key=ctx.put('shop_key',{name,until:ctx.input.assistant?new Date(Date.parse(ctx.at)+90*86400000).toISOString():null,can:unique(can),a_day,merchant:ctx.who.merchant,person_id:ctx.who.id,used:0,hash:ctx.options.keyHash,at:ctx.at})
   return {id:key.id,issued:ctx.options.keyHash}
 }
 function news(ctx){
@@ -207,6 +208,7 @@ export const merchantActions={
   'parcels.set_merchant_can':{run:merchantCan},'parcels.invite_merchant':{run:invite},
   'parcels.set_shop_person':{run:person},'parcels.remove_shop_person':{run:remove},
   'parcels.make_shop_key':{run:makeKey},
+  'parcels.answer_shop_request':{lookup:ctx=>ctx.state.approvals[ctx.input.request]},
   'parcels.stop_shop_key':{lookup:ctx=>ctx.get('shop_key',ctx.input.key),run:ctx=>{
     ctx.put('shop_key',{id:ctx.record.id,revoked:true,closed:true})
     return {stopped:true}
