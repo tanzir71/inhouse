@@ -6,7 +6,7 @@ import {ask,input,check,select,note,tools,col,num,empty,datePlus} from '../../ui
 import {go,filters} from '../../router.js'
 import {marker} from '../../ui/camera.js'
 import {cachedPage} from '../../core/outbox.js'
-import {checkSteps} from './rules.js'
+import {checkSteps,productCount} from './rules.js'
 import {reject} from './team.js'
 
 const root='/visits/steps'
@@ -111,9 +111,9 @@ export async function photosPage(ctx){
     html`<label>Area <select @change=${e=>filters({area:e.target.value,photo:null})}><option value="">All</option>${[...new Set(res.result.map(p=>p.area))].map(a=>html`<option ?selected=${a===q.get('area')}>${a}</option>`)}</select></label>`)
   if(!r)return shell(ctx,{title:'Photo review',body:html`${bar}${empty('No photos waiting','New visits with photos will appear here.')}`})
   const url=await photoURL(ctx,r).catch(()=>null),marks=structuredClone(r.marks)
-  const update=()=>{document.getElementById('new-count').textContent=marks.length}
+  const update=()=>{document.getElementById('new-count').textContent=productCount(marks)}
   const decide=result=>ask(ctx,result==='accept'?'Accept this count?':result==='fix_count'?'Use the marks as the count?':'Ask for a new photo?',html`
-    ${line('Person’s count',r.counted)}${line('Marks now',marks.length)}${note('Note for the person','note','',result==='new_photo')}`,'Save decision','visits.review_photo',d=>({photo:r.id,marks,result,note:d.get('note')}))
+    ${line('Person’s count',r.counted)}${line('Product marks',productCount(marks))}${note('Note for the person','note','',result==='new_photo')}`,'Save decision','visits.review_photo',d=>({photo:r.id,marks,result,note:d.get('note')}))
   return shell(ctx,{title:'Photo review',hint:rows.length+' waiting',actions:controls,body:html`${bar}
     <div class="workspace"><aside class="visit-list proofs">${rows.map(p=>html`<a href=${'#/visits/photos?'+new URLSearchParams({...Object.fromEntries(q),photo:p.id})} class=${p===r?'on':''}>
       ${ctx.demo&&p.file.startsWith('data/photos/')?html`<img src=${p.file} alt="" loading="lazy">`:badge('View')}<span><b>${p.name}</b><small>${p.area}</small>${p.reason}</span></a>`)}</aside>
@@ -124,8 +124,8 @@ export async function photosPage(ctx){
         <a href=${'#/visits/photos?'+new URLSearchParams({...Object.fromEntries(q),photo:p.id})}><img src=${p.file} alt=""><small>${p.name}</small></a>`)}</nav>`:nothing}
     </div>
     ${panel(r.name,html`<p>${r.area} · ${r.day}</p>${badge(r.reason,'ho')}
-      ${line('Counted',r.counted)}${line('Suggested',r.suggested??'None')}${line('Last visit',r.previous??'None')}${line('Marks now',html`<b id="new-count">${marks.length}</b>`)}
-      <p>Tap to add or remove marks. The original count stays until you confirm a change.</p>
+      ${line('Counted',r.counted)}${line('Suggested',r.suggested??'None')}${line('Last visit',r.previous??'None')}${line('Product marks',html`<b id="new-count">${productCount(marks)}</b>`)}
+      <p>Tap to add or remove marks. The product count leaves out racks and rival strips. Your changes need confirmation.</p>
       ${button('Accept count',()=>decide('accept'),'p','',!url)} ${button('Use marked count',()=>decide('fix_count'),'','',!url)}
       ${button('Ask for new photo',()=>decide('new_photo'))} ${button('Reject visit',()=>reject(ctx,r.visit),'bad')}`)}</div>`})
 }

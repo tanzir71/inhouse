@@ -39,20 +39,42 @@ export function marker(src,marks,onUpdate,tag=()=>'Our strips'){
   const image=document.createElement('img')
   image.src=src;image.alt='Display at the shop. Tap each item to add a mark.'
   area.append(image)
+  // These three areas were identified by hand on the example shop photo.
+  if(src==='data/photos/photo-01.jpg'){
+    area.classList.add('sample-display')
+    for(const [label,name] of [['Our sachets','sachets'],['Our rack','rack'],['Rival sachets','others']]){
+      const box=document.createElement('span')
+      box.className='product-area '+name
+      const title=document.createElement('span')
+      title.textContent=label
+      box.append(title)
+      area.append(box)
+    }
+    const toggle=document.createElement('button')
+    toggle.type='button'
+    toggle.className='mark-mode'
+    toggle.textContent='Edit marks'
+    toggle.addEventListener('click',()=>{
+      const zones=area.classList.toggle('sample-display')
+      toggle.textContent=zones?'Edit marks':'Show areas'
+    })
+    area.append(toggle)
+  }
   function draw(){
-    area.querySelectorAll('button').forEach(b=>b.remove())
+    area.querySelectorAll('button[data-tag]').forEach(b=>b.remove())
     marks.forEach((m,i)=>{
       const b=document.createElement('button')
       b.type='button';b.title='Remove '+m.tag+' '+(i+1);b.setAttribute('aria-label',b.title)
       b.dataset.tag=m.tag;b.style.left=(m.x*100)+'%';b.style.top=(m.y*100)+'%'
-      b.addEventListener('click',()=>{marks.splice(i,1);draw();onUpdate(marks)})
+      b.addEventListener('click',()=>{marks.splice(i,1);draw();onUpdate(marks,m.tag)})
       area.append(b)
     })
   }
   image.addEventListener('click',e=>{
+    if(area.classList.contains('sample-display'))area.querySelector('.mark-mode').click()
     const r=image.getBoundingClientRect()
     marks.push({tag:tag(),x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height})
-    draw();onUpdate(marks)
+    draw();onUpdate(marks,marks.at(-1).tag)
   })
   draw()
   return area

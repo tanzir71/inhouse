@@ -13,11 +13,17 @@ try{
     const phone=row[2]==='phone'||file.includes('-phone-')
     const viewport=phone?{width:300,height:620}:{width:1440,height:900}
     const page=await browser.newPage({viewport,deviceScaleFactor:2,serviceWorkers:'block'})
+    const failures=[]
+    page.on('pageerror',e=>failures.push(e.message))
+    page.on('response',r=>{if(r.status()>=400)failures.push(r.url())})
+    page.on('requestfailed',r=>failures.push(r.url()))
     try{
       await page.goto(new URL('#/see/'+row[0],root).href)
       await page.locator('#app main, #app .phone, #app h1').first().waitFor({timeout:12000})
       await page.waitForLoadState('networkidle')
       await page.evaluate(()=>document.fonts.ready)
+      if(failures.length)throw Error(row[0]+' failed to load '+failures.join(', '))
+      if(!await page.evaluate(()=>[...document.querySelectorAll('link[rel=stylesheet]')].every(link=>link.sheet)))throw Error('Missing styles on '+row[0])
       if(await page.getByText(/Couldn’t open the page|You can’t open this page|Check the connection and try again|That page isn’t here/).count())throw Error(row[0])
       const client=await page.context().newCDPSession(page)
       const {data}=await client.send('Page.captureScreenshot',{format:'webp',quality:91,captureBeyondViewport:false})

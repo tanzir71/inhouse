@@ -172,7 +172,8 @@ function visitPhotos(Context $c):array {
     if($r['state']!=='new')bad('This photo has already been reviewed.');
     $marks=validMarks($i['marks']??decode($r['marks']));
     $state=match($i['result']){'fix_count'=>'fixed','new_photo'=>'asked_again','accept'=>'accepted'};
-    $c->update('photo',$r['id'],['marks'=>encode($marks),'counted'=>$state==='fixed'?count($marks):$r['counted'],'state'=>$state,'note'=>$i['note']??null,'reviewed_by'=>$c->who['id']]);
+    $products=array_filter($marks,fn($m)=>!in_array($m['tag'],['Rival strips','Our rack'],true));
+    $c->update('photo',$r['id'],['marks'=>encode($marks),'counted'=>$state==='fixed'?count($products):$r['counted'],'state'=>$state,'note'=>$i['note']??null,'reviewed_by'=>$c->who['id']]);
     if($state==='asked_again'){
         $phone=$db->row('person',$r['person_id'])['phone'];
         if($phone)queueNotice($db,$phone,'Take a new photo at '.$r['name'].'. '.($i['note']??''),'visits');

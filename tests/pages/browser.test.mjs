@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {test,before,after} from 'node:test'
 import {staticServer,launch} from './screens.mjs'
-import {orderSums,coverageSums} from './sums.mjs'
+import {orderSums,coverageSums,dispatchSums,purchaseSums,paySums,payableSums,reviewSums,evidenceSums} from './sums.mjs'
 
 let server,browser
 before(async()=>{server=await staticServer();browser=await launch()})
@@ -25,10 +25,14 @@ const task=(title,run)=>test(title,{timeout:50000},async()=>{
 })
 task('A transient failure loading demo data recovers without refreshing',async({page,visit})=>{
   let attempts=0
+  let styles=0
+  await page.route('**/ui/base.css',route=>++styles===1?route.abort('connectionreset'):route.continue())
   await page.route('**/contracts/rules.json',route=>++attempts===1?route.fulfill({status:503,body:'Busy'}):route.continue())
   await visit('see/parcels/orders')
   await page.getByRole('table',{name:'Orders',exact:true}).waitFor()
   assert.equal(attempts,2)
+  await page.waitForFunction(()=>getComputedStyle(document.body).fontFamily.includes('Anek Latin'))
+  assert.equal(styles,2)
   await page.route('**/data/tracking.json',route=>++attempts===3?route.abort('connectionreset'):route.continue())
   await visit('t/TC-60481')
   await page.getByRole('button',{name:'Send me a code'}).waitFor()
@@ -46,6 +50,44 @@ task('Desktop import, sum selection and issue rider links',async({page,visit,but
   const link=page.getByRole('dialog').getByRole('link',{name:/Open rider page/}).first()
   await link.click()
   await button('Delivered and paid').waitFor()
+})
+task('Print 14 labels on A4 and both thermal sizes',async({page,visit,button})=>{
+  await page.addInitScript(()=>{window.print=()=>{window.printRequested=true}})
+  await visit('parcels/labels')
+  for(const [format,w,h,count] of [['thermal_100x150',100,150,14],['thermal_50x30',50,30,14],['a4_8',100,71,2]]){
+    await page.getByRole('combobox',{name:'Size'}).selectOption(format)
+    await page.locator('.preview-label.'+format).waitFor()
+    await button('Print 14 labels').click()
+    await page.waitForFunction(()=>window.printRequested)
+    await page.emulateMedia({media:'print'})
+    const print=page.locator('.print-labels.'+format)
+    assert.equal(await print.locator('.sticker .barcode').count(),14)
+    assert.equal(new Set(await print.locator('.label-id').allTextContents()).size,14)
+    const box=await print.locator('.sticker').first().boundingBox()
+    assert.ok(Math.abs(box.width*25.4/96-w)<0.3,format+' width')
+    assert.ok(Math.abs(box.height*25.4/96-h)<0.3,format+' height')
+    const pdf=await page.pdf({preferCSSPageSize:true})
+    assert.equal(pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)?.length,count,format)
+    await page.evaluate(()=>{window.printRequested=false;dispatchEvent(new Event('afterprint'))})
+    await page.emulateMedia({media:'screen'})
+  }
+})
+task('Small phone with CPU throttled can open a stop and use a keyboard',async({page,context,visit,button})=>{
+  await page.setViewportSize({width:320,height:620})
+  page.setDefaultTimeout(18000)
+  const cdp=await context.newCDPSession(page)
+  await cdp.send('Emulation.setCPUThrottlingRate',{rate:4})
+  await visit('r/example-run')
+  const deliver=button('Delivered and paid')
+  await deliver.waitFor()
+  const tree=await page.locator('#app').ariaSnapshot()
+  assert.match(tree,/button "Delivered and paid"/)
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),320)
+  await deliver.focus()
+  await page.keyboard.press('Enter')
+  await button('Record delivery').waitFor()
+  await page.keyboard.press('Escape')
+  await deliver.waitFor()
 })
 task('Shop worksheet survives interruption in two tabs',async({context,page,visit,button})=>{
   await visit('m/add')
@@ -96,6 +138,15 @@ task('WebMCP filter, execute, abort and fallback',async({page,visit,button})=>{
   await visit('parcels/orders')
   await page.waitForFunction(()=>registered.has('parcels_list_orders')&&!registered.has('parcels_list_runs'))
 })
+for(const [path,check] of Object.entries({
+  'parcels/runs':dispatchSums,'plan/reorder':purchaseSums,'pay/run':paySums,
+  'pay/merchant-payables':payableSums,'access/reviews':reviewSums,'checks/case':evidenceSums
+})){
+  task('Displayed totals match rows in '+path,async({visit,page})=>{
+    await visit('see/'+path)
+    await check(page)
+  })
+}
 task('Coverage table totals match the visit count',async({page,visit})=>{
   await visit('visits/coverage')
   await page.locator('table tbody tr').first().waitFor()
@@ -159,6 +210,11 @@ task('Photo, visit count and check-in survive a reload offline',async({page,visi
   await context.setOffline(true)
   await start.click()
   await button('Next').click()
+  await button('Edit marks').click()
+  await page.getByRole('combobox',{name:'What to mark'}).selectOption('Rival strips')
+  await button('Remove Our strips 1').click()
+  assert.equal(await page.locator('#count-strips').inputValue(),'10')
+  assert.equal(await page.locator('#count-rival').inputValue(),'22')
   await page.locator('#count-strips').fill('15')
   await page.locator('#count-strips').blur()
   await page.reload()

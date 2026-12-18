@@ -2,7 +2,7 @@
 
 Six open source tools for firms that move goods, send people out and settle money. Built in the open, starting with Parcels.
 
-[Website](https://tanzir71.github.io/inhouse/) · [Build plan](BUILD.md) · [Changes](CHANGELOG.md) · [Security](SECURITY.md)
+[Website](https://tanzir71.github.io/inhouse/) · [Build plan](BUILD.md) · [Verification](TESTING.md) · [Changes](CHANGELOG.md) · [Security](SECURITY.md)
 
 | Tool | Purpose |
 |---|---|

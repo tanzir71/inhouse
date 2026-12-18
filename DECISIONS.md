@@ -46,3 +46,11 @@ A private installation includes a trial under trial/ with synthetic examples and
 The sample stock write-off opens as Rosa, the distributor owner. The warehouse role in the picture cannot remove stock or see the second depot. The example preserves the permission boundary. A stopped historical check opens the replacement rule editor because there is no executable source for the old field in the supplied history.
 
 The website now uses double-resolution captures of the running demo. The assistant walkthrough links to the interactive planner. Browser registration was exercised with a test implementation and the PHP protocol with a local client. The public demo runs in the visitor's browser and has no hosted MCP service.
+
+## Verification and remaining work
+
+A visit records the count typed by the worker. If a reviewer replaces that count with the photo marks, rack and rival marks are excluded. The three areas on the first shop photo were identified by hand for the example. No image recognition runs on the visitor's device.
+
+The demo keeps working controls, current totals and permission checks even when the reference picture shows a different number or a different role. It leaves out simulated phone status bars. Screen comparisons still flag differences in spacing, row content, mobile controls and page length. Several website sections depend on which features are verified. Keep the site at demo status while these differences and the [remaining checks](TESTING.md) are open.
+
+Local PHP verification uses SQLite and a file sender. Testing has covered locally generated passkey assertions, a simulated camera, browser print output and throttled Chrome. Real phone, reader, printer and authenticator checks, an independent Access review, an HTTPS host and a real messaging service remain outstanding. A private development archive is built locally. No production release has been published.

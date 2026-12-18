@@ -9,7 +9,17 @@
 .visit-bottom .bt{min-width:0;white-space:normal;flex:1;height:auto}
 .photo-marks{position:relative;margin:auto;width:fit-content;max-width:100%;background:#12171c}
 .photo-marks img{display:block;max-width:100%;max-height:58vh;cursor:crosshair}
-.photo-marks button{position:absolute;width:20px;height:20px;border-radius:50%;background:#2586557a;border:2px solid #effff7;box-shadow:0 0 0 1px #134f37;transform:translate(-50%,-50%)}
+.photo-marks button[data-tag]{position:absolute;width:20px;height:20px;border-radius:50%;background:#2586557a;border:2px solid #effff7;box-shadow:0 0 0 1px #134f37;transform:translate(-50%,-50%)}
+.photo-marks .mark-mode{position:absolute;right:8px;top:8px;color:white;border:1px solid #ffffff80;background:#17191cd9;border-radius:5px;padding:5px 9px;font-size:12px;z-index:1}
+.sample-display button[data-tag],.photo-marks:not(.sample-display) .product-area{display:none}
+.product-area{position:absolute;border:1px solid #fff;border-radius:4px;pointer-events:none}
+.product-area.sachets{top:35%;left:42%;width:27.5%;height:21%}
+.product-area.rack{top:55.5%;left:55.5%;width:12.5%;height:33%}
+.product-area.others{top:55.5%;left:1%;width:37%;height:26%;border-style:dashed}
+.product-area span{position:absolute;bottom:calc(100% + 3px);left:-1px;white-space:nowrap;background:#245731;color:white;font:500 11px/15px var(--font);padding:1px 5px;border-radius:3px}
+.product-area:not(.sachets) span{top:calc(100% + 3px);bottom:auto}
+.product-area.others span{background:#17191ce6}
+.visit-phone .photo-marks button[data-tag]{width:13px;height:13px}
 .photo-marks button[data-tag^=Rival]{background:#fd705098}
 .photo-marks button[data-tag$=rack]{background:#4c64edaa}
 .v-stop,.mark-choices,.visit-count{display:flex;align-items:center;gap:7px;padding:9px 0;border-bottom:1px solid var(--line)}

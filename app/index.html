@@ -7,10 +7,18 @@
   <title>Inhouse</title>
   <link rel="icon" type="image/svg+xml" href="mark.svg">
   <link rel="manifest" href="manifest.webmanifest">
+  <style>
+    #opening{display:none}
+    #app:empty + #opening{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;gap:10px;color:#1c1f23;background:#fff;font:500 15px/22px system-ui,sans-serif;animation:reveal .1s .25s both}
+    @keyframes reveal{from{opacity:0}to{opacity:1}}
+    @media(prefers-reduced-motion:reduce){#app:empty + #opening{animation:none}}
+  </style>
+  <noscript><style>#opening{visibility:hidden}</style></noscript>
   <script type="module" src="entry.js"></script>
 </head>
 <body>
   <div id="app"></div>
+  <div id="opening" role="status"><img src="mark.svg" width="24" height="24" alt="">Opening Inhouse…</div>
   <div id="notice" role="status"></div>
   <noscript>Enable JavaScript to use the tools.</noscript>
 </body>

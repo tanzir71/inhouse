@@ -44,3 +44,7 @@ export function validMarks(marks){
   if(!Array.isArray(marks)||marks.length>1000||marks.some(m=>!m||![m.x,m.y].every(n=>Number.isFinite(n)&&n>=0&&n<=1)||typeof m.tag!=='string'))throw new RangeError('Keep each mark inside the photo.')
   return marks
 }
+export const exampleMarks=n=>Array.from({length:n},(_,i)=>({
+  x:.44+(i%6)*.046,y:.405+Math.floor(i/6)*.07,tag:'Our strips'
+}))
+export const productCount=marks=>marks.filter(m=>m.tag!=='Rival strips'&&m.tag!=='Our rack').length

@@ -2,6 +2,10 @@
 
 ## In development
 
+- Keep photo counts numeric when a phone reconnects. Exclude rival products and racks when a supervisor counts the marks. Added shop photo annotations to the example, label print checks and tests for the totals shown across all six tools.
+
+- Show a loading message and retry interrupted styles and read-only data files. The browser never resubmits a change as part of loading a page.
+
 - Deferred off-screen homepage captures. Verified Node, PHP and Python permission checks over local HTTPS, including revoked keys. Fixed read-only Checks on Windows when the installed PHP location differs from the build default.
 
 - Added route lines, field and delivery maps in the demo, first-day steps, payment and stock comparisons, and a printable customer receipt. Checked all six tools on an unpacked installation.

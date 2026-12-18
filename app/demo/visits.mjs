@@ -1,3 +1,4 @@
+import {exampleMarks} from '../tools/visits/rules.js'
 import {cents} from '../core/money.js'
 const rec=(id,obj)=>({id,version:1,company:'rosa',place:'cebu',...obj})
 const key=name=>name.toLowerCase().split(' ')[0]
@@ -81,7 +82,7 @@ export function visitsData({tables,random,read}){
         const idx=photos.length
         photos.push(rec('photo-'+idx,{visit:r.id,shop:r.shop,route:r.route,area,person_id:r.person_id,day:r.day,state:'new',
           file:'data/photos/photo-'+String(idx%18+1).padStart(2,'0')+'.jpg',reason:['Our strips down by half','Looks used before','Rival rack is new','Closed, gate photo','Poster gone'][idx%5],
-          print:(idx+32768).toString(16).repeat(4),counted:11+i,suggested:12+i,previous:24,marks:Array.from({length:11+i},(_,j)=>({x:.15+(j%6)*.118,y:.34+Math.floor(j/6)*.21,tag:'Our strips'}))}))
+          print:(idx+32768).toString(16).repeat(4),counted:11+i,suggested:12+i,previous:24,marks:idx===0?exampleMarks(11+i):Array.from({length:11+i},(_,j)=>({x:.15+(j%6)*.118,y:.34+Math.floor(j/6)*.21,tag:'Our strips'}))}))
       }
     })
   }

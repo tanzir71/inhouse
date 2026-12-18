@@ -146,6 +146,10 @@ test('A saved visit, photo and replay',async()=>{
   const first=await doIt(staff,'visits.save_visit',input,job)
   assert.equal(first.state,'done')
   assert.deepEqual(await doIt(staff,'visits.save_visit',input,job),first)
+  const photo=state.tables.visit_photo.find(p=>p.file==='display.jpg')
+  const marks=['Our strips','Our rack','Rival strips'].map((tag,i)=>({tag,x:.3*i,y:.5}))
+  await doIt('carmela','visits.review_photo',{photo:photo.id,marks,result:'fix_count'},yes)
+  assert.equal(state.tables.visit_photo.find(p=>p.id===photo.id).counted,1)
 })
 test('Budget, second approval and actual cases received',async()=>{
   const {doIt,act,state}=trial()

@@ -1,6 +1,6 @@
 import {distance,orderStops} from '../../rules/routes.js'
 import {checkIn,planCatchup} from '../../rules/coverage.js'
-import {areasOf,routeStats,weekday,checkSteps,printDistance,validMarks} from './rules.js'
+import {areasOf,routeStats,weekday,checkSteps,printDistance,validMarks,productCount} from './rules.js'
 import {after,day} from '../../core/clock.js'
 import {missing,refuse} from '../../core/schema.js'
 const bad=msg=>refuse('bad_input',msg)
@@ -156,6 +156,7 @@ function save(ctx){
     if(step.type==='number'&&v!=null&&(!Number.isSafeInteger(v)||v<0))bad('Enter a whole count for '+step.label+'.')
   }
   for(const photo of photos){
+    if(!Number.isSafeInteger(photo.counted??0)||(photo.counted??0)<0)bad('Enter the count first.')
     if(!/^[a-f0-9]{16}$/.test(photo.print)||!photo.live||!photo.file)bad('Take a clear photo here.')
     const match=visible(ctx,'visit_photo').find(p=>printDistance(photo.print,p.print)<=6)
     ctx.put('visit_photo',{shop:r.shop,person_id:me(ctx),route:r.route,day:r.day,visit:r.id,area:row(ctx,'shop',r.shop).area,
@@ -182,7 +183,7 @@ function review(ctx){
   const r=ctx.get('visit_photo',ctx.input.photo),{marks=r.marks,result,note}=ctx.input
   if(ctx.who.link)bad('Send your count with the visit. A supervisor reviews it.')
   validMarks(marks)
-  return ctx.put('visit_photo',{id:r.id,marks,state:result,reviewed_by:me(ctx),note,counted:result==='fix_count'?marks.length:r.counted})
+  return ctx.put('visit_photo',{id:r.id,marks,state:result,reviewed_by:me(ctx),note,counted:result==='fix_count'?productCount(marks):r.counted})
 }
 function reject(ctx){
   const r=ctx.get('visit',ctx.input.visit)

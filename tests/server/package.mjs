@@ -8,6 +8,7 @@ import {spawn,execFileSync} from 'node:child_process'
 import {once} from 'node:events'
 import {setTimeout as delay} from 'node:timers/promises'
 import assert from 'node:assert/strict'
+import {privateVisit} from './field.mjs'
 import {testClients} from './clients.mjs'
 import {launch} from '../pages/screens.mjs'
 const sha=file=>createHash('sha256').update(fs.readFileSync(file)).digest('hex')
@@ -80,6 +81,7 @@ test('Build and verify the private package, sign in, open all six tools and a se
     await page.getByText('Example Only').first().waitFor()
     assert.ok(!(await page.locator('body').innerText()).includes('TC-60481'))
     assert.deepEqual(errors,[])
+    await privateVisit(browser,base,php)
   }catch(e){
     e.message+=' '+JSON.stringify({errors,route:page.url().split('#/').at(-1),body:(await page.locator('body').innerText()).slice(-235)})
     throw e

@@ -11,7 +11,14 @@ function style(file){
   return new Promise(resolve=>{
     const link=document.createElement('link')
     link.rel='stylesheet';link.href=file
-    link.onload=link.onerror=resolve
+    let retried=false
+    link.onload=resolve
+    link.onerror=()=>{
+      if(retried||!navigator.onLine){resolve();return}
+      retried=true
+      link.removeAttribute('href')
+      setTimeout(()=>{link.href=file},250)
+    }
     document.head.append(link)
   })
 }
@@ -41,7 +48,14 @@ if(!publicPage){
 const script=document.createElement('script')
 script.type='module'
 script.src=publicPage?'track/public.js':'main.js'
-script.onerror=()=>{document.getElementById('app').textContent='This page could not load. Reconnect and reload it.'}
+script.onerror=()=>{
+  const retry=document.createElement('button')
+  retry.type='button'
+  retry.textContent='Try again'
+  retry.onclick=()=>location.reload()
+  document.getElementById('app').replaceChildren('This page could not load. Check your connection. ',retry)
+  retry.focus()
+}
 const ready=Promise.all(styles.map(style))
 document.head.append(script)
 await ready

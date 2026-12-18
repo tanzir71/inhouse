@@ -3,6 +3,7 @@ import {html,button,jump,iconButton,notify,nothing,line,badge} from '../../ui/vi
 import {input,note,select,datePlus} from '../../ui/forms.js'
 import {dialog} from '../../ui/dialog.js'
 import {camera,photoPrint,marker} from '../../ui/camera.js'
+import {exampleMarks,productCount} from './rules.js'
 import {go} from '../../router.js'
 import {money} from '../../core/money.js'
 import {distance} from '../../rules/routes.js'
@@ -74,7 +75,7 @@ async function visitPage(ctx,shop,key,base){
     let photo=draft.photos[step.id]
     if(!photo&&ctx.demo){
       const file='data/photos/photo-01.jpg'
-      photo=draft.photos[step.id]={file,live:true,step:step.id,print:await photoPrint(await (await fetch(file)).blob()),marks:Array.from({length:11},(_,i)=>({x:.15+.105*(i%6),y:.35+Math.floor(i/6)*.22,tag:'Our strips'}))}
+      photo=draft.photos[step.id]={file,live:true,step:step.id,print:await photoPrint(await (await fetch(file)).blob()),marks:exampleMarks(11)}
     }
     const capture=async()=>{
       try{
@@ -88,11 +89,11 @@ async function visitPage(ctx,shop,key,base){
     }
     const url=photo?.file.startsWith('data/photos/')?photo.file:photo?asUrl(await cachedPage('photo:'+photo.file)):null
     let tag='Our strips'
-    function update(marks){
+    function update(marks,changed){
       const label=document.getElementById('marks-'+step.id)
       if(label)label.textContent=marks.length+' marks'
       for(const [type,id] of [['Our strips','strips'],['Our rack','rack'],['Rival strips','rival']]){
-        if(type!==tag)continue
+        if(type!==changed)continue
         const n=marks.filter(m=>m.tag===type).length
         const input=document.getElementById('count-'+id)
         if(input){input.value=n;draft.answers[id]=n}
@@ -115,9 +116,9 @@ async function visitPage(ctx,shop,key,base){
     const form=document.getElementById('visit')
     if(!form.reportValidity())return
     if(shop.steps.some(s=>s.must&&s.type==='photo'&&!draft.photos[s.id]))return notify('Take the required photo first.')
-    const photos=Object.values(draft.photos).map(p=>({...p,counted:draft.answers.strips??p.marks.length}))
     const answers={...draft.answers,...Object.fromEntries(new FormData(form))}
     for(const step of shop.steps)if(step.type==='number'&&answers[step.id]!=null)answers[step.id]=Number(answers[step.id])
+    const photos=Object.values(draft.photos).map(p=>({...p,counted:Number.isSafeInteger(answers.strips)?answers.strips:productCount(p.marks)}))
     const started=shop.started??now(ctx)
     if(!shop.started)await enqueue(key,'visits.check_in',{shop:shop.id,place:await geo(ctx,shop),at:started,open:'open'})
     await enqueue(key,'visits.save_visit',{shop:shop.id,kind:shop.kind,version:shop.step_version,started,ended:now(ctx),answers,photos})
