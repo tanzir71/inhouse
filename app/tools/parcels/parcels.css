@@ -16,17 +16,27 @@
   .message-row{grid-template-columns:75px 1fr auto;gap:8px}
 }
 .parcel-stages button:hover{color:var(--deep)}
-.hub-chain{font-size:10px;color:var(--ink-2);display:flex;gap:3px}
-.hub-chain span{padding:1px 3px;background:var(--line-2);border-radius:3px}
-.hub-chain span:last-child{background:var(--soft);color:var(--deep)}
+.hub-chain{font-size:11px;color:var(--ink-2);display:flex;gap:4px;overflow:hidden}
+.hub-chain span{overflow:hidden;text-overflow:ellipsis}
+.hub-chain span+span:before{content:'›';color:var(--ink-2);margin-right:4px}
+.hub-chain span:last-child{font-weight:600;color:var(--deep)}
+.parcel-stages .emphasis{background:var(--soft);box-shadow:inset 0 -2px var(--deep)}
+.order-filters .f{min-width:0}
+.order-filters .f select{min-width:44px;width:48px;max-width:96px;font-weight:500;color:var(--ink)}
+.order-filters .f select:has(option:checked:not([value=""])){width:82px;color:var(--deep)}
+.order-filters{flex-wrap:wrap}
+.order-filters input[type=search]{width:184px;max-width:100%}
+.order-filters .f:focus-within{outline:1px solid var(--deep)}
+@media(min-width:900px) and (max-width:1340px){.order-filters{padding-block:5px}.order-filters .f{padding-inline:4px}}
+@media(max-width:899px){.order-filters{max-height:145px;overflow:auto}.records .sb{flex:none}}
 .fl select{max-width:164px}
 .records:has(.hub-chain) .interactive{table-layout:fixed}
 .records:has(.hub-chain) .interactive :is(td,th){overflow:hidden;text-overflow:ellipsis}
 .records:has(.hub-chain) .interactive small{text-overflow:ellipsis;overflow:hidden}
 .records:has(.hub-chain) th:nth-child(2){width:90px}
 .records:has(.hub-chain) th:nth-child(3){width:48px}
-.records:has(.hub-chain) th:nth-child(6){width:17%}
-.records:has(.hub-chain) th:nth-child(7){width:105px}
+.records:has(.hub-chain) th:nth-child(6){width:14.5%}
+.records:has(.hub-chain) th:nth-child(7){width:16%}
 .records:has(.hub-chain) th:nth-child(8),.records:has(.hub-chain) th:nth-child(9){width:74px}
 .records:has(.hub-chain) th:nth-child(10){width:15%}
 .records:has(.hub-chain) th:last-child{width:40px}

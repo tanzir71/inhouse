@@ -15,17 +15,19 @@ export class DemoStore{
     this.channel=typeof BroadcastChannel!=='undefined'?new BroadcastChannel('inhouse-demo'):null
   }
   // Keep read, decision, effects, receipt and log in one IDB transaction across tabs.
-  async transaction(change,{readOnly=false}={}){
+  async transaction(change,{readOnly=false,logOnly=false}={}){
     const db=await this.database
     return new Promise((resolve,reject)=>{
       const tx=db.transaction('state',readOnly?'readonly':'readwrite')
       const object=tx.objectStore('state')
       const key='revision-'+this.seed.revision
+      const history=object.get(key+'-history')
       const request=object.get(key)
       let reply,err
       request.onsuccess=()=>{
         try{
-          const state=request.result??fresh(this.seed)
+          const state=request.result??(logOnly||readOnly?{...this.seed,log:[...(this.seed.log??[])],receipts:{},approvals:this.seed.approvals??{},sequence:this.seed.sequence??0}:fresh(this.seed))
+          if(history.result)Object.assign(state,history.result)
           if((state.contentVersion??0)<this.seed.contentVersion){
             for(const [table,records] of Object.entries(this.seed.tables)){
               const current=state.tables[table]??=[]
@@ -52,7 +54,10 @@ export class DemoStore{
           }
           reply=change(state)
           if(reply?.then)throw Error('Changes must finish inside the transaction.')
-          if(!readOnly)object.put(state,key)
+          if(!readOnly){
+            if(logOnly)object.put({sequence:state.sequence,log:state.log},key+'-history')
+            else{object.put(state,key);object.delete(key+'-history')}
+          }
         }catch(e){err=e;tx.abort()}
       }
       tx.oncomplete=()=>{if(!readOnly)this.channel?.postMessage('changed');resolve(reply)}

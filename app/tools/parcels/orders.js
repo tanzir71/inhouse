@@ -15,7 +15,7 @@ const columns=[
   {key:'merchant_name',label:'From',priority:2,render:r=>preview(r.merchant_name,r.store)},
   {key:'recipient',label:'To',render:r=>preview(r.recipient,r.phone)},
   {key:'address',label:'Address',priority:3,render:r=>preview(r.address,r.detail??r.area)},
-  {key:'hubs',label:'Hubs',priority:4,render:r=>html`<span class="hub-chain" title=${r.hubs?.join(' to ')}>${r.hubs?.map(v=>html`<span>${v.slice(0,3).toUpperCase()}</span>`)}</span>`},
+  {key:'hubs',label:'Hubs',priority:4,render:r=>html`<span class="hub-chain" title=${r.hubs?.join(' to ')}>${r.hubs?.map(v=>html`<span>${v}</span>`)}</span>`},
   {key:'cash',label:'Collect',numeric:true,render:r=>preview(money(r.cash),r.cash?'COD':'Prepaid')},
   {key:'price',label:'Charge',priority:4,numeric:true,render:r=>money(r.service_fee??r.price)},
   {key:'status',label:'Status',render:r=>preview(statusBadge(r),r.info)},
@@ -41,29 +41,39 @@ export async function orders(ctx){
     ids.forEach(id=>checked?selected.add(id):selected.delete(id))
     filters({picked:[...selected].filter(id=>id&&id!=='none').join(',')||'none'})
   }
-  const display=q.has('sort_hub')?rows.filter(p=>Boolean(p.sorting)===(q.get('sort_hub')==='yes')):rows
+  const day=q.get('placed'),age=q.get('age'),source=q.get('source'),destination=q.get('destination')
+  const display=rows.filter(p=>(!q.has('sort_hub')||Boolean(p.sorting)===(q.get('sort_hub')==='yes'))&&
+    (!day||p.created_at?.slice(0,10)===day)&&(!age||Date.parse(ctx.now)-Date.parse(p.created_at)>=Number(age)*3600000)&&
+    (!source||p.hubs?.[0]===source)&&(!destination||p.hubs?.at(-1)===destination))
+  const filter=(key,label,values)=>html`<label class="f">${label}<select aria-label=${label} @change=${e=>filters({[key]:e.target.value,page:null,picked:'none'})}>
+    <option value="">All</option>${values.map(([value,name])=>html`<option value=${value} ?selected=${q.get(key)===value}>${name}</option>`)}</select></label>`
+  const choices=items=>[...new Set(items.filter(Boolean))].sort().map(v=>[v,v])
   const list=items.length?items:display
   const exportRows=()=>download('orders.csv',csv([['Parcel','Order','Merchant','Recipient','Phone','Address','Area','Cash','Status'],...list.map(r=>[r.id,r.their_number,r.merchant_name,r.recipient,r.phone,r.address,r.area,r.cash/100,statusOf(r)])]))
   const merchants=[...new Map(rows.map(row=>[row.merchant,row.merchant_name])).entries()]
-  return shell(ctx,{title:'Orders',selected:'/parcels/orders',hint:'Kilimani hub · '+number(total)+' orders, KES '+money(cash)+' to collect',
+  return shell(ctx,{title:'Orders',selected:'/parcels/orders',hint:(ctx.demo?'Kilimani hub':ctx.firm.city)+' · '+number(display.length)+' orders, '+ctx.firm.currency+' '+money(sum(display,'cash'))+' to collect',
     actions:[button('Paste orders',()=>pickSheet(ctx,true)),button('Upload a file',()=>pickSheet(ctx)),button('New order',()=>newOrder(ctx),'p','plus')],
     counts:{'/parcels/orders':total},
     body:html`<div class="kp parcel-stages">${summary.map(([name,state,sort])=>{
       const matches=rows.filter(row=>row.status===state&&(sort==null||!!row.sorting===sort))
-      return html`<div><button @click=${()=>filters({page:null,status:state===input.status?null:state,sort_hub:state===input.status||sort==null?null:sort?'yes':'no'})}>
-        <span>${name}</span><b>${matches.length}</b><span>${state==='on_run'?new Set(matches.map(p=>p.run).filter(Boolean)).size+' runs':'KES '+money(sum(matches,'cash'))}</span></button></div>`
+      return html`<div class=${(input.status===state&&(sort==null||q.get('sort_hub')===(sort?'yes':'no'))||!input.status&&state==='at_hub'&&sort===false)?'emphasis':''}><button @click=${()=>filters({page:null,status:state===input.status?null:state,picked:'none',sort_hub:state===input.status||sort==null?null:sort?'yes':'no'})}>
+        <span>${name}</span><b>${matches.length}</b><span>${state==='on_run'?new Set(matches.map(p=>p.run).filter(Boolean)).size+' runs':ctx.firm.currency+' '+money(sum(matches,'cash'))}</span></button></div>`
     })}</div>
-    <form class="fl" @submit=${e=>{e.preventDefault();filters({text:e.target.elements.search.value,page:null,picked:'none'})}}>
+    <form class="fl order-filters" @submit=${e=>{e.preventDefault();filters({text:e.target.elements.search.value,page:null,picked:'none'})}}>
     <input type="search" name="search" aria-label="Search orders" placeholder="Parcel, phone, name or area" .value=${q.get('text')??''} @search=${e=>filters({text:e.target.value,page:null,picked:'none'})}>
+    ${filter('source','Pickup hub',choices(rows.map(p=>p.hubs?.[0])))}
+    ${filter('destination','Last hub',choices(rows.map(p=>p.hubs?.at(-1))))}
     <label class="f">Merchant<select @change=${e=>filters({merchant:e.target.value,page:null,picked:'none'})}><option value="">All</option>
       ${merchants.map(([id,name])=>html`<option value=${id} ?selected=${input.merchant===id}>${name}</option>`)}</select></label>
+    ${filter('age','Age',[['12','12h+'],['24','1 day+'],['48','2 days+']])}
+    ${filter('placed','Created',choices(rows.map(p=>p.created_at?.slice(0,10))).reverse())}
     <label class="f">Status<select @change=${e=>filters({status:e.target.value,page:null,sort_hub:null})}><option value="">All</option>
     ${Object.entries(stages).map(([k,v])=>html`<option value=${k} ?selected=${input.status===k}>${v}</option>`)}</select></label>
     ${q.size?jump('/parcels/orders','Clear filters','bt n'):nothing}
     <span class="sp"></span>${button('Group by merchant',()=>filters({sort:'merchant_name',page:null}),'n')}${button('Export',exportRows)}</form>
-    ${items.length?html`<div class="sb"><b>${items.length} parcels</b><span>KES ${money(sum(items,'cash'))} to collect, ${sum(items,'weight_g')/1000} kg</span>
+    ${grid({caption:'Orders',columns,rows:display,roomy:true,checked:[...selected],select:selection,query:q,size:14,open:r=>go('/parcels/orders/'+r.id),
+    footer:items.length?html`<div class="sb"><b>${items.length} parcels</b><span>${ctx.firm.currency} ${money(sum(items,'cash'))} to collect, ${sum(items,'weight_g')/1000} kg</span>
     <span class="sp"></span>${button('Print labels',()=>printSelection(items.map(p=>p.id)),'s','print')}${button('Change status',()=>changeStatus(ctx,items),'s')}
     ${button('Add to a run',()=>go('/parcels/runs?add='+encodeURIComponent(items.map(p=>p.id).join(','))),'s w')}
-    ${iconButton('x','Clear selection',()=>filters({picked:'none'}))}</div>`:nothing}
-    ${grid({caption:'Orders',columns,rows:display,roomy:true,checked:[...selected],select:selection,query:q,size:14,open:r=>go('/parcels/orders/'+r.id)})}`})
+    ${iconButton('x','Clear selection',()=>filters({picked:'none'}))}</div>`:nothing})}`})
 }

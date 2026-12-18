@@ -36,7 +36,7 @@ export function signIn(ctx){
         ${button('Change the number',resubmit,'n','left')}`:html`
         <p>${ctx.demo?'Try signing in with the made-up phone number.':'Sign in with the phone number you work with.'}</p>
         <label class="field"><span>Phone number</span><span class="phone-input"><select name="prefix" aria-label="Country code"><option>+254</option>${ctx.demo?nothing:html`<option>+63</option><option>+92</option>`}</select>
-        <input type="tel" required name="phone" .value=${ctx.demo?examplePhone:''} autocomplete=${ctx.demo?'off':'tel-national'}></span></label>
+        <input type="tel" required name="phone" aria-label="Phone number" .value=${ctx.demo?examplePhone:''} autocomplete=${ctx.demo?'off':'tel-national'}></span></label>
         ${mode?html`<label class="field">${mode==='starter'?'Starter password':'Owner password'}<input type="password" name="password" required autocomplete="current-password"></label>
         ${mode==='starter'?html`<label class="field">Choose a new password<input type="password" name="replacement" minlength="14" maxlength="72" required autocomplete="new-password"></label>`:nothing}
         <button class="bt p ct" type="submit">Sign in</button><a href="#/sign-in">Use a phone code</a>`:html`<button class="bt p ct" type="submit">Send me a code</button>

@@ -1,3 +1,4 @@
+import {setupExample} from './tools/shared/setup.js'
 import {pageTools,leaveTools} from './core/browser-tools.js'
 import {html,render,button,notify} from './ui/view.js'
 import {denied,offline,toolsMenu} from './ui/shell.js'
@@ -40,6 +41,7 @@ import {actions as actionDirectory,addApp,assistants} from './tools/access/conne
 
 const target=document.getElementById('app')
 const json=async url=>{
+  if(window.inhouseData?.has(url))return window.inhouseData.get(url)
   const response=await fetch(url)
   if(!response.ok)throw Error('Could not load '+url)
   return response.json()
@@ -75,27 +77,32 @@ const views={
   'parcels/orders':orders,'parcels/first-day':orders,'parcels/order':orderPage,'parcels/error-conflict':orderPage,
   'parcels/import':importPage,
   'shared/sign-in':signIn,'shared/code':signIn,'shared/phone-sign-in':signIn,'shared/phone-code':signIn,
-  'shared/log':logPage,'setup/system-check':systemCheck,
+  'shared/log':logPage,'setup/system-check':systemCheck,'setup/in-your-assistant':setupExample,
   'access/error-not-allowed':ctx=>denied({...ctx,tool:'pay'},'pay.list_runs','Hub managers don’t see what riders are paid.')
 }
-async function demoClient(config,contracts){
-  const [{DemoStore},{createActions},{accessActions},data]=await Promise.all([
-    import('./core/store-demo.js'),import('./core/act.js'),import('./tools/access/actions.js'),json('data/seed.json')])
+async function examples(){
+  const data=await json('data/seed.json')
   const parts=await Promise.all(data.chunks.map(([name])=>json('data/'+name+'.json')))
   data.chunks.forEach(([,table],i)=>(data.tables[table]??=[]).push(...parts[i]))
+  window.inhouseData?.clear()
+  return data
+}
+async function demoClient(config,contracts){
+  const [{DemoStore},{createActions},{accessActions},{parcelActions},{dispatchActions},{trackingActions},{merchantActions},{matchingActions},{payActions},{visitActions},{buyActions},{stockActions},{shopActions},{checksActions},data]=await Promise.all([
+    import('./core/store-demo.js'),import('./core/act.js'),import('./tools/access/actions.js'),
+    import('./tools/parcels/actions.js'),
+    import('./tools/parcels/dispatch.js'),
+    import('./track/actions.js'),
+    import('./merchant/actions.js'),
+    import('./tools/pay/matching.js'),
+    import('./tools/pay/actions.js'),
+    import('./tools/visits/actions.js'),
+    import('./tools/plan/buy.js'),
+    import('./tools/plan/stock.js'),
+    import('./tools/plan/shops.js'),
+    import('./tools/checks/actions.js'),examples()])
   const store=new DemoStore(data)
   const files=new Map([['sample',structuredClone(data.sample)]])
-  const {parcelActions}=await import('./tools/parcels/actions.js')
-  const {dispatchActions}=await import('./tools/parcels/dispatch.js')
-  const {trackingActions}=await import('./track/actions.js')
-  const {merchantActions}=await import('./merchant/actions.js')
-  const {matchingActions}=await import('./tools/pay/matching.js')
-  const {payActions}=await import('./tools/pay/actions.js')
-  const {visitActions}=await import('./tools/visits/actions.js')
-  const {buyActions}=await import('./tools/plan/buy.js')
-  const {stockActions}=await import('./tools/plan/stock.js')
-  const {shopActions}=await import('./tools/plan/shops.js')
-  const {checksActions}=await import('./tools/checks/actions.js')
   const handlers={...accessActions,...parcelActions(files),...dispatchActions,...trackingActions,...merchantActions,...matchingActions(files),...payActions,...visitActions,...buyActions,...stockActions,...shopActions,...checksActions(files)}
   const act=createActions({store,contracts,handlers})
   function phoneExample(done){
@@ -252,7 +259,7 @@ async function run(){
     const view=extra?logPage:views[route.key]
     let body
     if(view)body=await view(ctx)
-    else body=html`<main class="empty-page"><h1>This page is still being built</h1><p>Explore the illustrated flow on the website.</p><a href="../">Back to ${words.brand}</a></main>`
+    else body=html`<main class="empty-page"><h1>That page isn’t here</h1><a href="#/log">Go to the log</a></main>`
     if(revision!==generation)return
     render(body,target)
     document.title=(target.querySelector('h1')?.textContent.trim()||'Tools')+' | '+words.brand

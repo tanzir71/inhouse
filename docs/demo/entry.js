@@ -20,6 +20,27 @@ window.addEventListener('hashchange',e=>{
     location.reload()
   }
 })
-await Promise.all(styles.map(style))
-if(publicPage)await import('./track/public.js')
-else await import('./main.js')
+if(!publicPage){
+  const files=window.inhouseData=new Map()
+  function request(file){
+    if(files.has(file))return files.get(file)
+    const response=fetch(file).then(r=>r.json())
+    response.catch(()=>{})
+    files.set(file,response)
+    return response
+  }
+  request('config.json').then(async config=>{
+    if(config.demo){
+      const data=await request('data/seed.json')
+      for(const [key] of data.chunks)request('data/'+key+'.json')
+    }
+  }).catch(()=>{})
+  for(const name of ['words/en.json','ui/menu-icons.json','routes.json','contracts/actions.json','contracts/roles.json','contracts/rules.json'])request(name)
+}
+const script=document.createElement('script')
+script.type='module'
+script.src=publicPage?'track/public.js':'main.js'
+script.onerror=()=>{document.getElementById('app').textContent='This page could not load. Reconnect and reload it.'}
+const ready=Promise.all(styles.map(style))
+document.head.append(script)
+await ready

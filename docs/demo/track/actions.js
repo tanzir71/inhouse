@@ -88,6 +88,11 @@ function changeTime(ctx){
   if(['delivered','cancelled','returning','returned'].includes(p.status))invalid('This parcel is no longer waiting for delivery.')
   if(ctx.input.day<ctx.at.slice(0,10)||new Date(ctx.input.day).getUTCDay()===0)invalid('Choose a day the courier is open.')
   if(ctx.input.instructions==='guard'&&p.cash&&!p.paid)invalid('The courier must confirm payment first.')
+  const issue=ctx.state.tables.problem?.find(r=>r.company===p.company&&r.parcel===p.id&&r.state==='open')
+  if(issue){
+    if(p.tries>=3)invalid('Please contact the courier about this parcel.')
+    ctx.put('problem',{id:issue.id,answer:'customer_picks',day:ctx.input.day,slot:ctx.input.slot,state:'answered',answered_by:'customer',answered_at:ctx.at},{internal:true})
+  }
   ctx.put('parcel',{id:p.id,...ctx.input,time:slotLabel[ctx.input.slot]})
   return {day:ctx.input.day,slot:ctx.input.slot}
 }

@@ -55,7 +55,10 @@ export async function pickups(ctx){
     ${selected.state==='planned'?html`<form @submit=${send}>
       <label class="field">How many did you hand over?<input name="count" type="number" min="0" required .value=${String(selected.count??rows.length)}></label>
       ${unseen.length?html`<h3>Waiting for a scan</h3><p>Ask the rider to scan these, or tick the ones left behind. There is no charge for those.</p>
-        ${unseen.map(p=>html`<label class="shop-toggle"><input type="checkbox" name="left" value=${p.id} ?checked=${selected.left_behind?.includes(p.id)}>${p.their_number} · ${p.recipient}</label>`)}`:nothing}
+        ${unseen.map(p=>html`<label class="shop-toggle"><input type="checkbox" name="left" value=${p.id} @change=${e=>{
+          const form=e.target.form
+          form.elements.count.value=String(rows.length-new FormData(form).getAll('left').length)
+        }} ?checked=${selected.left_behind?.includes(p.id)}>${p.their_number} · ${p.recipient}</label>`)}`:nothing}
       <button class="bt p" type="submit">Confirm hand-over</button>
       ${button('Refresh scans',ctx.refresh)}${ctx.demo?jump('/parcels/pickups?row='+selected.id+'&as=courier','See rider scans as the courier','bt n'):nothing}
     </form>`:badge(selected.state,'ok')}</section>`:nothing
