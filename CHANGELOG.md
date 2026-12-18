@@ -2,6 +2,8 @@
 
 ## In development
 
+- Added route lines, field and delivery maps in the demo, first-day steps, payment and stock comparisons, and a printable customer receipt. Checked all six tools on an unpacked installation.
+
 - Fixed offline reloads of private links, shop batch examples, courier approval visibility and stock review. Added browser journeys and replaced all 45 site screenshots with captures of the demo.
 
 - Added MCP, CLI and optional browser tools, merchant batch review, approval links and a Runs walkthrough.

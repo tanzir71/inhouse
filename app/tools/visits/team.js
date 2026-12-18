@@ -65,7 +65,7 @@ export async function team(ctx){
   const columns=[col('name','Person'),col('route','Route'),col('done','Visits',r=>r.done+' of '+r.planned),col('visits','Visits in order',r=>html`<div class="vis-day">${r.visits.map(v=>html`<i title=${v.shop_name+' · '+v.state} class=${v.state}></i>`)}</div>`),col('last','Last check-in',null,2)]
   const detail=p=>html`${line('Done',p.done+' of '+p.planned)}${p.visits.map(v=>html`<details><summary class="kv">${v.shop_name} ${badge(v.state,v.state==='done'?'ok':'id')}</summary>
     ${line('Time in shop',v.minutes+' min')}${v.why?line('Note',v.why):nothing}${v.state==='done'?button('Reject visit',()=>reject(ctx,v.id),'s'):nothing}</details>`)}`
-  return shell(ctx,{title:'Team today',hint:sum(rows,'done')+' of '+sum(rows,'planned')+' visits done',actions:[jump('/visits/leave','Leave','bt'),jump('/visits/routes','Change routes','bt'),jump('/access/invite','Add a person','bt p')],body:html`
+  return shell(ctx,{title:'Team today',hint:sum(rows,'done')+' of '+sum(rows,'planned')+' visits done',actions:[jump('/visits/leave','Leave','bt'),jump('/visits/routes','Change routes','bt'),jump('/access/people/invite','Add a person','bt p')],body:html`
     ${tools(html`<input aria-label="Day" type="date" .value=${day} @change=${e=>filters({day:e.target.value})}>`,...tabs(q,'team',[[null,'All teams'],...[1,2,3,4,5,6].map(n=>[String(n),'Team '+n])]))}
     ${view(ctx,rows,columns,'Team progress',detail,{roomy:true})}`})
 }

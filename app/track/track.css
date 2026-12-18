@@ -69,3 +69,37 @@ dialog::backdrop{background:#17263850}
 .stop-track{flex-wrap:wrap}
 [hidden]{display:none!important}
 @media(max-width:740px){.track-site .track-buttons{position:fixed;left:0;right:0;justify-content:center;padding:8px 10px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}.track-site{padding-bottom:108px}.track-site .bt{margin:0}.track-site .track-grid .bt{margin-top:10px}}
+.public-status{display:none}
+@media(max-width:540px){
+  .track-site{width:100%;font-size:13px;line-height:17px}
+  .track-site .desktop-track{display:none}
+  .track-site header,.track-site footer{padding:12px 15px;font-size:12px}
+  .track-site header a:first-child{font-size:14px;overflow-wrap:anywhere;max-width:70%}
+  .track-site main{padding:15px}
+  .track-site h1{font-size:18px;line-height:23px;margin:3px 0}
+  .track-site h2{font-size:14px;line-height:19px;margin-bottom:6px}
+  .track-site strong{font-size:16px;line-height:20px}
+  .track-site main>p,.track-site .arrived>p{margin:3px 0 6px}
+  .track-site header .sp{display:none}
+  .track-search{margin:12px 0}
+  .track-search .bt,.track-grid .bt.p{width:100%;justify-content:center}
+  .track-search textarea{height:46px;min-height:46px}
+  .track-grid{margin:13px -15px 0;gap:0}
+  .track-grid section{padding:12px 15px;border-radius:0;border-width:1px 0 0}
+  .progress-steps{margin:20px 0 14px 6px}
+  .progress-steps li,.progress-steps li.reached{padding:0 0 15px 15px;border-left-width:1px}
+  .progress-steps li.reached{border-color:var(--deep)}
+  .progress-steps li:last-child{border-color:transparent;padding-bottom:0}
+  .progress-steps li:before{left:-6px;top:3px}
+  .public-status{display:block}
+  .arrived .progress-steps{display:none}
+  .track-site .track-rating:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .track-rating h2{grid-column:1/-1}
+  .track-site .track-rating .bt{white-space:normal;margin:0;padding:4px 6px;line-height:16px;height:auto}
+  .track-site .track-buttons{gap:6px}
+  .track-site .track-buttons .bt{flex:1;white-space:normal;padding-inline:6px}
+}
+@media print{
+  .track-site .track-buttons,.track-site footer,.track-site .bt,.track-site .arrived section:not(.track-receipt),.track-site .progress-steps,.track-site .desktop-track{display:none}
+  .track-grid{display:block}
+}

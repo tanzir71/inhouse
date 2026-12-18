@@ -1,3 +1,5 @@
+import {bars,comparison} from '../../ui/charts.js'
+import {firstDay} from '../shared/empty.js'
 import {html,button,notify,nothing,jump,line,badge,panel,metrics,csv,download} from '../../ui/view.js'
 import {shell,denied} from '../../ui/shell.js'
 import {ask,tools,col,num,input,select,note,flag,empty,search,includes,datePlus} from '../../ui/forms.js'
@@ -70,8 +72,9 @@ async function one(ctx){
   const r=response.result,rows=r.lines,merchant=r.kind==='merchants'
   const data=rows.filter(row=>includes(row,q.get('q')))
   const total=k=>sum(rows,r=>r[k]??0)
+  const highest=rows.reduce((n,r)=>Math.max(n,r.net),1)
   const selected=q.has('person')?data.find(r=>r.id===q.get('person')):data[0]
-  const columns=[col('name',merchant?'Merchant':'Name'),...merchant?[num('cash','Collected',show),num('fee','Fees',show)]:[col('hub_name','Hub',null,2),num('parcels','Parcels',number),col('first','First try',null,2),num('km','Km',number,2),num('fuel','Fuel',show),num('bonus','Bonus',show),num('cash_held','Cash held',show)],num('held','On hold',show),num('net','Pay now',n=>html`<b>${show(n)}</b>`),col('state','State',state)]
+  const columns=[col('name',merchant?'Merchant':'Name'),...merchant?[num('cash','Collected',show),num('fee','Fees',show)]:[col('hub_name','Hub',null,2),num('parcels','Parcels',number),col('first','First try',null,2),num('km','Km',number,2),num('fuel','Fuel',show),num('bonus','Bonus',show),num('cash_held','Cash held',show)],num('held','On hold',show),num('net','Pay now',n=>comparison(n,highest,show)),col('state','State',state)]
   if(ctx.route.key==='pay/confirm-approve')setTimeout(()=>{if(location.hash.startsWith('#/see/pay/confirm-approve'))approve(ctx,r)},0)
   const answers=(r.questions||[]).filter(r=>r.state==='open')
   const answer=q=>ask(ctx,'Answer this question',html`<p>${q.text||q.plan}</p>${note('Your answer','text')}`,'Send answer','pay.answer_question',d=>({question:q.id,text:d.get('text')}))
@@ -91,7 +94,13 @@ export async function runs(ctx){
   const out=()=>download('pay-runs.csv',csv([['Period','People','Amount','Made by','Approved by','State'],...rows.map(r=>[r.title,r.count,r.total/100,r.maker,r.approved,step(r)])]))
   const columns=[col('title','Pay run'),num('count','People',number),num('total','Total, '+ctx.firm.currency,show),col('maker','Made by'),col('approved','Approved by'),col('speed','Approved in',null,2),col('sent','Sent',null,2),col('state','State',state)]
   const inspect=r=>r.archive?dialog({title:r.title,body:html`${line('Made by',r.maker)}${line('Approved by',r.approved)}${line('People',r.count)}${line('Total',show(r.total))}${line('Arrived',r.arrived)}`}):go(link(r.id))
-  return shell(ctx,{title:'Pay runs',hint:open.length+' open, '+(rows.length-open.length)+' paid',actions:[button('Export',out),button('Make a pay run',start,'p')],body:!rows.length?empty('Nobody has been paid from here yet','Check the rates and the period to include, then make a draft.',[jump('/pay/rates','Rates and fees','bt'),button('Make a pay run',start,'p'),button('Use made-up data',()=>ctx.tryData('/pay/runs'))]):html`
+  return shell(ctx,{title:'Pay runs',hint:open.length+' open, '+(rows.length-open.length)+' paid',actions:[button('Export',out),button('Make a pay run',start,'p')],body:!rows.length?firstDay(ctx,{title:"Nobody has been paid from here yet",description:"Check the rates and the period to include, then make a draft.",
+    options:[
+      ["Check what people earn","Set fees and the amount for each delivery.","Rates and fees","/pay/rates"],
+      ["Check who gets paid","Review names and payout accounts.","People","/pay/people"],
+      ["Make a draft","Choose a period. Another person checks the amounts.","Make a pay run",start]
+    ],fill:()=>ctx.tryData("/pay/runs")}):html`
+  ${bars('Last pay runs, '+ctx.firm.currency,rows.slice(0,12).reverse().map(r=>({label:r.title,value:r.total,muted:r.state==='arrived'})),show)}
   ${tools(search(q,'Find a run'),...open.slice(0,3).map(r=>jump(link(r.id),r.title+' · '+show(r.total),'bt s')))}
   ${grid({columns,rows:rows.filter(r=>includes(r,q.get('q'))),open:inspect,query:q,caption:'Pay runs',roomy:true})}`})
 }
@@ -102,9 +111,11 @@ export async function merchants(ctx){
   const data=req.result.filter(r=>includes(r,q.get('q')))
   const selected=q.has('person')?data.find(r=>r.id===q.get('person')):data[0]
   const columns=[col('name','Merchant'),col('owner','Owner',null,2),col('frequency','Pays out',null,2),col('due','Due'),num('parcels','Parcels',number),num('cash','COD collected',show),num('fee','What you keep',show),num('held','Held',show),num('net','Net, '+ctx.firm.currency,show),col('account','Goes to',null,2)]
+  const days=Array.from({length:14},(_,i)=>datePlus(ctx,i))
   const next=n=>show(sum(data.filter(r=>r.due<=datePlus(ctx,n)&&r.net>0),'net'))
   return shell(ctx,{title:'Merchant payables',hint:data.length+' payments',actions:[jump('/pay/rates','Rates and plans','bt'),button('Make a pay run',()=>make(ctx,'merchants'),'p')],body:html`
     ${metrics([['Due now',next(0)],['By '+datePlus(ctx,7),next(7)],['By '+datePlus(ctx,14),next(14)],['Owed to you',show(-sum(data.filter(r=>r.net<0),'net'))]])}
+    ${data.length?bars('Net due each day, '+ctx.firm.currency,days.map(day=>({label:day.slice(8)+'/'+day.slice(5,7),value:sum(data.filter(r=>r.due===day),'net')})),show):nothing}
     ${tools(search(q,'Find a merchant'),html`<label>Due by <input type="date" .value=${q.get('date')||''} @change=${e=>filters({date:e.target.value})}></label>`)}
     <div class="workspace"><div class="column">${grid({columns,rows:data,query:q,selected:selected?.id,open:r=>filters({person:r.id}),caption:'Merchant payables'})}</div>${selected?detail(ctx,selected,ctx.firm.currency):nothing}</div>`})
 }

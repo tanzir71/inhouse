@@ -35,9 +35,33 @@ class ShopMap extends HTMLElement{
         img.onerror=()=>{label.textContent='Tile unavailable · '+tiles.credit}
         frame.append(img)
       }
+      if(this.options.routes){
+        const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
+        svg.setAttribute('aria-hidden','true')
+        svg.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none'
+        const lines=new Map()
+        positions.forEach(([px,py],i)=>{
+          const group=points[i].person??'all'
+          if(!lines.has(group))lines.set(group,[])
+          lines.get(group).push([px*scale()-left,py*scale()-top])
+        })
+        for(const [n,line] of [...lines.values()].entries()){
+          const path=document.createElementNS(svg.namespaceURI,'polyline')
+          path.setAttribute('points',line.map(pair=>pair.join(',')).join(' '))
+          path.setAttribute('fill','none')
+          path.setAttribute('stroke',['var(--deep)','#89602b','#615398'][n%3])
+          path.setAttribute('stroke-width','2')
+          svg.append(path)
+        }
+        frame.append(svg)
+      }
       positions.forEach(([px,py],i)=>{
-        const s=points[i],b=el('button','pin',String(i+1)+(!demo&&!tiles?.url?' · '+(s.address||s.name):''))
-        b.title=s.name??s.address;b.setAttribute('aria-label',b.title)
+        const s=points[i],b=el(open?'button':'span','pin',String(s.n??i+1)+(!demo&&!tiles?.url?' · '+(s.address||s.name):''))
+        if(this.options.routes&&s.person!=null){
+          const group=[...new Set(points.map(p=>p.person))].indexOf(s.person)
+          b.style.background=['var(--deep)','#89602b','#615398'][group%3]
+        }
+        b.title=s.name??s.address??'Stop '+(i+1);b.setAttribute('aria-label',b.title)
         b.style.left=px*scale()-left+'px';b.style.top=py*scale()-top+'px'
         b.onclick=()=>open?.(s)
         frame.append(b)
@@ -64,10 +88,10 @@ class ShopMap extends HTMLElement{
   disconnectedCallback(){this.observer?.disconnect()}
 }
 customElements.define('shop-map',ShopMap)
-export function stopMap(ctx,stops,open){
+export function stopMap(ctx,stops,open,routes=false){
   const points=stops.filter(s=>Number.isFinite(s.lat)&&Number.isFinite(s.lng))
   if(!points.length)return html`<p class="empty">No stops have coordinates yet.</p>`
   const node=document.createElement('shop-map')
-  node.className='geo-view';node.options={points,demo:ctx.demo,tiles:ctx.firm.tiles,open}
+  node.className='geo-view';node.options={points,routes,demo:ctx.demo,tiles:ctx.firm.tiles,open}
   return node
 }

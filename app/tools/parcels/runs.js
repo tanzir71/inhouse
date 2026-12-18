@@ -10,13 +10,14 @@ function routeMap(runs,selected,demo){
   const stops=runs.flatMap(r=>r.stops)
   const art=document.createElement('div')
   art.className='map-view'
-  const w=620,h=550
+  const w=520,h=750
   const coords=stops.filter(p=>Number.isFinite(p.lat)&&Number.isFinite(p.lng))
   if(!coords.length)return html`<div class="empty">No stops with a place yet.</div>`
   const lats=coords.map(s=>s.lat),lngs=coords.map(s=>s.lng)
   const top=Math.max(...lats),side=Math.min(...lngs)
   const scale=Math.min((w-74)/Math.max(.001,Math.max(...lngs)-side),(h-74)/Math.max(.001,top-Math.min(...lats)))
-  const pos=s=>[Math.round(37+(s.lng-side)*scale),Math.round(37+(top-s.lat)*scale)]
+  const cx=(Math.max(...lngs)+side)/2,cy=(top+Math.min(...lats))/2
+  const pos=s=>[Math.round(w/2+(s.lng-cx)*scale),Math.round(h/2+(cy-s.lat)*scale)]
   const layers=[...runs].sort((a,b)=>Number(a===selected)-Number(b===selected)).map(run=>{
     const active=run===selected
     const points=run.stops.filter(p=>coords.includes(p)).map(pos)
@@ -26,6 +27,7 @@ function routeMap(runs,selected,demo){
   // The generated markup uses only numeric coordinates and stop positions.
   art.innerHTML=demo?map(w,h,layers,{lab:[['KILIMANI',280,112],['WOODLEY',120,372],['HURLINGHAM',480,380]]}):
     `<svg viewBox="0 0 ${w} ${h}">${layers}</svg>`
+  art.firstElementChild.setAttribute('preserveAspectRatio','none')
   art.setAttribute('role','img')
   art.setAttribute('aria-label','Planned routes. Stops for the selected run are listed alongside.')
   return art
@@ -88,6 +90,7 @@ export async function runsPage(ctx){
   const {runs,left}=response.result
   const query=ctx.route.query
   const current=runs.find(r=>r.id===query.get('run'))??runs[0]
+  const single=!query.has('all')
   const ready=runs.filter(r=>r.state==='planned')
   if(!current)return shell(ctx,{title:'Runs',body:html`<div class="empty-page">${button('Plan runs',()=>plan(ctx),'p')}</div>`})
   if(ctx.route.key==='parcels/confirm-send-runs')setTimeout(()=>send(ctx,ready),0)
@@ -108,8 +111,8 @@ export async function runsPage(ctx){
       <table><thead><tr><th>Parcel</th><th>Area</th><th>Why</th><th class="r">Collect</th></tr></thead><tbody>
       ${left.map(p=>html`<tr><td>${jump('/parcels/orders/'+p.id,p.id)}</td><td>${p.area}</td><td>${p.no_run}</td><td class="r">${money(p.cash)}</td></tr>`)}</tbody></table>
       <div class="bh">${jump('/parcels/riders','See available riders','bt s')}</div></section>
-    <section class="column map-pane"><div class="bh"><b>${current.id}</b> ${current.stops.length} stops <span class="sp"></span>${button(query.has('single')?'All runs':'This run only',()=>filters({single:query.has('single')?null:'1'}),'s')}</div>
-    ${ctx.demo?routeMap(query.has('single')?[current]:runs,current,true):stopMap(ctx,current.stops)}
+    <section class="column map-pane"><div class="bh"><b>${current.id}</b> ${current.stops.length} stops <span class="sp"></span>${button(single?'All runs':'This run only',()=>filters({all:single?'1':null}),'s')}</div>
+    ${ctx.demo?routeMap(single?[current]:runs,current,true):stopMap(ctx,current.stops)}
     <div class="bh">${ctx.demo?'Made-up streets':ctx.firm.tiles?.credit||'No map is set up'} · About ${current.km.toFixed(1)} km, ${Math.floor(current.minutes/60)} h ${current.minutes%60} min</div></section>
     <section class="scroll run-stops"><div class="bh"><b>${current.id}</b> ${badge(current.state,readyNow?'ho':'mv')}</div>
     <div class="pad"><div class="person">${avatar(current.rider_name)}<b>${current.rider_name}</b></div>

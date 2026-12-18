@@ -1,3 +1,4 @@
+import {exampleLocation} from '../../ui/location.js'
 import {html,nothing,notify,button,jump,line,badge} from '../../ui/view.js'
 import {shell,denied} from '../../ui/shell.js'
 import {dialog} from '../../ui/dialog.js'
@@ -89,7 +90,7 @@ export async function orderPage(ctx){
       <div class="bh"><b>Cash to collect</b><span class="sp"></span><b>KES ${money(p.cash)}</b></div>
       <div class="pad">${line('To '+p.merchant_name,money(p.cash-p.price))}${line('Delivery, weight and cash fee',money(p.price,true))}${line('Return fee','KES 140')}</div></section>
     <section><div class="bh"><b>To the customer</b></div>
-    <form id="order-edit" class="pad" @submit=${save}>${['recipient','phone','address','area','note','contents','weight_g'].map(k=>field(k,p))}</form>
+    ${exampleLocation(ctx)}<form id="order-edit" class="pad" @submit=${save}>${['recipient','phone','address','area','note','contents','weight_g'].map(k=>field(k,p))}</form>
     ${p.items?html`<table><thead><tr><th>Item</th><th>Qty</th><th>Price</th></tr></thead><tbody>${p.items.map(row=>html`<tr>${row.map(v=>html`<td>${v}</td>`)}</tr>`)}</tbody></table>`:nothing}</section>
     <section><div class="bh"><b>Messages to the customer</b></div>
     <div class="pad">${messages.length?messages.map(m=>html`<p>${m.text} <small>${m.state}</small></p>`):'No messages yet.'}</div>

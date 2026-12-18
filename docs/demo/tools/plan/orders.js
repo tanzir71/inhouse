@@ -1,3 +1,4 @@
+import {firstDay} from '../shared/empty.js'
 import {html,button,badge,jump,notify,panel,metrics,line,download,csv,nothing} from '../../ui/view.js'
 import {shell,denied} from '../../ui/shell.js'
 import {grid} from '../../ui/table.js'
@@ -43,7 +44,12 @@ export async function reorder(ctx){
   if(!req.ok)return denied(ctx,'plan.runs_out',req.say)
   const rows=req.result
   const actions=[jump('/plan/rules','Rules','bt'),button('Add an item',()=>addItem(ctx))]
-  if(!rows.length||ctx.route.key==='plan/first-day')return shell(ctx,{title:'What to buy',selected:root,actions,body:empty('Plan your first order','Start with a supplier and item. Then add your stock and weekly sales.',[jump('/plan/suppliers','Add a supplier','bt'),jump('/plan/stock','Choose a stock file','bt'),jump('/plan/demand','Choose a sales file','bt'),button('Use made-up data',()=>ctx.tryData(root),'p')])})
+  if(!rows.length||ctx.route.key==='plan/first-day')return shell(ctx,{title:'What to buy',selected:root,actions,body:firstDay(ctx,{title:"Plan your first order",description:"Start with a supplier and item. Then add your stock and weekly sales.",
+    options:[
+      ["Add a supplier","Set the usual lead time and minimum order.","Add a supplier","/plan/suppliers"],
+      ["How much is on hand?","Enter what each warehouse has today.","Choose a stock file","/plan/stock"],
+      ["What sells each week?","Use previous sales to estimate demand.","Choose a sales file","/plan/demand"]
+    ],fill:()=>ctx.tryData(root)})})
   const checked=new Set(q.has('picked')?q.get('picked').split(','):rows.filter(r=>r.preferred).map(r=>r.id))
   const picked=rows.filter(r=>checked.has(r.id)&&r.buy>0)
   const count=new Set(picked.map(r=>r.supplier)).size,total=sum(picked,'cost')

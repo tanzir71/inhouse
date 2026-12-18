@@ -1,3 +1,4 @@
+import {activity} from '../../ui/charts.js'
 import {html,nothing,button,avatar,badge,cap,panel,download,csv,notify} from '../../ui/view.js'
 import {grid} from '../../ui/table.js'
 import {shell,denied} from '../../ui/shell.js'
@@ -56,6 +57,7 @@ export async function logPage(ctx){
     actions:[conflicts.length?button('Review offline work · '+conflicts.length,resolve,'p'):nothing,button('Export',exportRows),button('Save this search',saveSearch)],
     body:html`<div class="workspace"><div class="column log-view">
       <div class="log-totals"><strong>${response.result.total.toLocaleString('en-US')}</strong> things done <span class="sp"></span>People &nbsp; Assistants and apps</div>
+      ${activity(matches)}
       <form class="fl" @submit=${e=>{e.preventDefault();filters({q:e.target.elements.q.value,entry:null,page:null})}}>
       <input type="search" aria-label="Search the log" name="q" placeholder="Parcel, person or words" .value=${term}>
       ${select('who','Who',entries.map(e=>e.author))}${select('tool','Tool',entries.map(e=>e.action.split('.')[0]))}

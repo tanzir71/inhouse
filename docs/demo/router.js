@@ -25,6 +25,7 @@ export function router(data,demo){
       if(screen.tool==='pay')params.id=screen.key==='pay/claim'?'claim-november':screen.path.startsWith('/pay/runs')?'week-50':'november'
       return {...screen,query,params,seeing:true}
     }
+    if(path==='/access/people')return {...screens.find(s=>s.key==='access/people'),params:{},query,seeing:false}
     const requested=parts(path)
     const matches=[]
     for(const screen of routes){

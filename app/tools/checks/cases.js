@@ -1,3 +1,4 @@
+import {firstDay} from '../shared/empty.js'
 import {html,button,notify,nothing,jump,line,metrics,avatar,badge,download,csv} from '../../ui/view.js'
 import {grid} from '../../ui/table.js'
 import {dialog} from '../../ui/dialog.js'
@@ -83,9 +84,12 @@ function details(ctx,c){
   </article>`
 }
 function first(ctx){
-  return shell(ctx,{title:'Flagged',selected:base+'first',hint:'No checks are running',body:empty('Nothing is being checked yet',
-    'A check reads your records on a schedule and opens a case when something needs a closer look. A person always decides.',
-    [jump('/checks/new','Start with a ready-made check','bt p'),jump('/checks/files','Add a file','bt'),button('Use made-up data',()=>ctx.tryData())])})
+  return shell(ctx,{title:'Flagged',selected:base+'first',hint:'No checks are running',body:firstDay(ctx,{title:"Nothing is being checked yet",description:"A check opens a case when something needs a closer look. A person always decides.",
+    options:[
+      ["Start with a rule","Choose a check and try it on past orders.","Start with a ready-made check","/checks/new"],
+      ["Bring in a file","Use a spreadsheet from another system.","Add a file","/checks/files"],
+      ["Choose a schedule","Review which checks run and who sees them.","Scheduled checks","/checks/scheduled"]
+    ]})})
 }
 export async function flagged(ctx){
   if(ctx.route.key==='checks/first-day'&&ctx.route.seeing)return first(ctx)

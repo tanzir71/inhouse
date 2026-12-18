@@ -176,8 +176,9 @@ async function run(){
   const pinned=()=>sessionStorage.getItem('inhouse-person')
   function switchTool(id){
     if(demo)sessionStorage.removeItem('inhouse-person')
-    if(location.hash==='#'+firstPage[id])refresh()
-    else go(firstPage[id])
+    const path=id==='access'&&!demo?'/access/people':firstPage[id]
+    if(location.hash==='#'+path)refresh()
+    else go(path)
   }
   async function refresh(){
     leaveTools()

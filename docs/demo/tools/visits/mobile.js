@@ -1,3 +1,4 @@
+import {exampleLocation} from '../../ui/location.js'
 import {html,button,jump,iconButton,notify,nothing,line,badge} from '../../ui/view.js'
 import {input,note,select,datePlus} from '../../ui/forms.js'
 import {dialog} from '../../ui/dialog.js'
@@ -49,7 +50,7 @@ function checkin(ctx,shop,key,base){
     }
     go(open==='open'?base+'/shops/'+shop.id+'/photo':base+'/waiting')
   }
-  return screen('Check in',base,html`<h2>${shop.name}</h2><p>${shop.owner} · ${shop.phone}</p>
+  return screen('Check in',base,html`${exampleLocation(ctx,'visit')}<h2>${shop.name}</h2><p>${shop.owner} · ${shop.phone}</p>
     <p>${shop.address}</p>${badge(ctx.demo?'12 m away':'Location read once when you check in')}
     <form id="checkin"><fieldset><legend>Is the shop open?</legend>${[['open','Open'],['closed_today','Closed today'],['closed_for_good','Closed for good']].map(([id,title])=>html`<label class="option">
     <input type="radio" name="open" value=${id} ?checked=${id==='open'} ?disabled=${!!shop.started&&id!=='open'}>${title}</label>`)}</fieldset>

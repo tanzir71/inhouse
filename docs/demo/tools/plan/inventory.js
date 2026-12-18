@@ -28,7 +28,10 @@ export async function inventory(ctx){
   const move=item=>ask(ctx,'Move stock',html`${select('item','Item',rows.map(r=>[r.id,r.name]),item?.id)}${select('from_place','From',options,places[1]?.id)}
     ${select('to_place','To',options,places[0]?.id)}${input('cases','Full cases',ctx.demo?48:1,'number',true,{min:1,step:1})}`,
     'Move cases','plan.move_stock',d=>({...Object.fromEntries(d),cases:+d.get('cases')}))
-  const columns=[col('name','Item'),...places.map(p=>({key:p.id,label:p.name,numeric:true,value:r=>r.amounts[p.id]??0})),num('coming','Coming',number),num('total','All',number)]
+  const columns=[col('name','Item'),...places.map(p=>({key:p.id,label:p.name,numeric:true,value:r=>r.amounts[p.id]??0,render:r=>{
+    const n=r.amounts[p.id]??0
+    return html`<span class="stock-cell" style=${'--fill:'+Math.min(100,Math.round(100*n/Math.max(1,r.total)))+'%'}>${number(n)}</span>`
+  }})),num('coming','Coming',number),num('total','All',number)]
   return shell(ctx,{title:'Stock by place',hint:places.length+' places',actions:[button('Start a count',()=>start(ctx,req.result)),button('Bring in a stock file',()=>opening(ctx)),button('Move stock',()=>move(),'p','',!rows.length||places.length<2)],body:html`
     ${tools(search(q,'Item or code'),jump('/plan/counts','Counts and differences','bt s'))}
     ${grid({columns,rows:rows.filter(t=>includes(t,q.get('q'))),open:r=>move(r),query:q,caption:'Stock in cases',roomy:true})}`})

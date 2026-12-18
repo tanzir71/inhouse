@@ -29,7 +29,7 @@ function navigation(ctx,tool,selected,counts,compact=false){
   const merchant=tool==='merchant'
   const list=items=>items.map(([path,title])=>{
     const count=counts[path]
-    return html`<a href=${'#'+path} class=${path===selected?'on':''} title=${title} aria-label=${title}
+    return html`<a href=${'#'+(!ctx.demo&&path==='/access/people/farah'?'/access/people':path)} class=${path===selected?'on':''} title=${title} aria-label=${title}
       aria-current=${path===selected?'page':nothing} @click=${e=>{if(compact)e.currentTarget.closest('dialog')?.close()}}>
       ${menuIcon(ctx.icons,path)}<span>${title}</span>${count!=null?html`<u>${count}</u>`:nothing}</a>`
   })

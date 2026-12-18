@@ -86,7 +86,7 @@ export async function actions(ctx){
     <div class="workspace">${grid({rows,query:q,caption:'Action directory',selected:a?.id,open:r=>go(actionsRoot+r.name+'?'+q),
       columns:[col('title','In plain words'),col('name','Action'),col('kind','Kind',r=>badge(flag(r.kind)))]})}
       ${a?panel(a.name,html`<p>${a.description}</p>${line('Permission',a.needs)}${line('Where',flag(a.places))}${line('Undo',a.undo||'No')}
-        ${button('Copy schema',()=>copy(text),'s')}<pre class="rule-sql">${text}</pre>`):nothing}</div>`})
+        ${button('Copy schema',()=>copy(text),'s')}<pre class="rule-sql action-schema">${text}</pre>`):nothing}</div>`})
 }
 async function register(ctx){
   const acts=ctx.contracts.actions.filter(a=>!['anyone','link'].includes(a.places))

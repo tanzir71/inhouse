@@ -1,3 +1,4 @@
+import {movement} from '../../ui/charts.js'
 import {html,nothing,button,notify,badge,line,jump,download,csv} from '../../ui/view.js'
 import {shell,denied} from '../../ui/shell.js'
 import {dialog} from '../../ui/dialog.js'
@@ -84,7 +85,11 @@ export async function cashPage(ctx){
     ${!back.length?'No runs are back yet.':nothing}`})
   return shell(ctx,{title:'Cash',hint:'KES '+money(sum(bags.filter(b=>b.state!=='in_bank'),'counted'))+' not in the bank yet',
     actions:[button('Bank slips',()=>deposit(ctx,bags)),button('Count a run',choose,'p')],
-    body:html`<div class="workspace"><div class="column">${grid({columns,rows:bags,query:ctx.route.query,caption:'Cash handed in'})}</div>
+    body:html`${movement('Cash by location, KES',[
+      ['With riders',sum(runs.filter(r=>r.state==='out'),r=>r.cash_due??0)],
+      ['At the hub',sum(bags.filter(b=>b.state!=='in_bank'),'counted')],
+      ['In the bank',sum(bags.filter(b=>b.state==='in_bank'),'counted')]
+    ])}<div class="workspace"><div class="column">${grid({columns,rows:bags,query:ctx.route.query,caption:'Cash handed in'})}</div>
       <div class="run-stops scroll"><div class="bh"><b>On the road</b></div><div class="pad">${runs.map(r=>line(r.id+' · '+r.rider_name,money(r.cash_due)))}</div>
       <div class="bh"><b>Gaps</b></div><div class="pad">${gaps.map(g=>line(g.run+' · '+g.person,money(g.amount)))}</div></div></div>`})
 }

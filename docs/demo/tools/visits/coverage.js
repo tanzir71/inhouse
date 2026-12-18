@@ -1,3 +1,4 @@
+import {firstDay} from '../shared/empty.js'
 import {html,button,jump,notify,line,badge,metrics,download,csv,nothing} from '../../ui/view.js'
 import {shell,denied} from '../../ui/shell.js'
 import {grid} from '../../ui/table.js'
@@ -50,7 +51,12 @@ export async function coverage(ctx){
   }catch{data=await cachedPage(key);offline=true}
   if(!data)return shell(ctx,{title:'No connection',body:empty('Coverage is unavailable','Reconnect to open these figures.',button('Try again',ctx.refresh))})
   const {rows,missed}=data
-  if((!rows.length&&!q.size)||ctx.route.key.endsWith('first-day'))return shell(ctx,{title:'Coverage',selected:root,body:empty('Plan the first visits','Add shops, describe a visit and invite your team.',[jump('/visits/shops','Choose a file','bt'),jump('/visits/steps/new','Describe a visit','bt'),jump('/access/invite','Invite people','bt'),button('Use made-up data',()=>ctx.tryData(root),'p')])})
+  if((!rows.length&&!q.size)||ctx.route.key.endsWith('first-day'))return shell(ctx,{title:'Coverage',selected:root,body:firstDay(ctx,{title:"Plan the first visits",description:"Add shops, describe a visit and invite your team.",
+    options:[
+      ["Bring in your shops","Start with a list of names, addresses and areas.","Choose a file","/visits/shops"],
+      ["Set the steps of a visit","Decide which checks, counts and photos to ask for.","Describe a visit","/visits/steps/new"],
+      ["Invite your team","Give each person the right places and role.","Invite people","/access/people/invite"]
+    ],fill:()=>ctx.tryData(root)})})
   const planned=sum(rows,'planned'),visited=sum(rows,'visited'),{percent}=ratio({planned,visited})
   const selected=rows.find(r=>r.id===q.get('pick'))??[...rows].sort((a,b)=>a.percent-b.percent)[0]
   const waiting=missed.filter(r=>!selected||r[by]===selected.id)
@@ -106,7 +112,7 @@ export async function catchUp(ctx){
     actions:[back,button('Print it',()=>window.print()),button('Send to '+routes.length+' people',send,'p','',!routes.length)],body:html`
     ${tools(...tabs(q,'all',[[null,'Missed twice'],['yes','All missed']]),html`<input type="date" aria-label="Route day" .value=${args.day} @change=${e=>filters({day:e.target.value})}>`,badge((left.length+shops.length-args.shops.length)+' left without room'))}
     <div class="workspace"><div class="column">${grid({columns:[col('n','Stop'),col('name','Shop'),col('why','Reason',null,2),col('best_time','Best time'),col('person','Who')],rows,caption:'Planned catch-up route',query:q,selected:q.get('shop'),open:r=>filters({shop:r.id})})}</div>
-    ${stopMap(ctx,rows,s=>filters({shop:s.id}))}</div>`})
+    ${stopMap(ctx,rows,s=>filters({shop:s.id}),true)}</div>`})
 }
 function editRoute(ctx,route,people){
   const day='fri'
@@ -130,5 +136,5 @@ export async function routes(ctx){
     ${tools(...tabs(q,'long',[[null,'All routes'],['1','Over 8 hours']]),ctx.demo?jump('/v/example-visit','Open the phone route','bt s'):nothing)}
     <div class="workspace"><div class="column">${grid({columns:[col('name','Route'),col('person','Person'),num('km','Km',number),num('hours','Hours a day',n=>html`${n>8?badge(n+' · Too long','ho'):n}`),col('counts','Shops by day',r=>r.counts?.join(' · '),2)],rows:routes,caption:'Field routes',query:q,selected:r?.id,open:r=>filters({pick:r.id})})}</div>
     ${r?html`<section class="column">${tools(r.name,button('Change route',()=>editRoute(ctx,r,people),'s'),r.state==='draft'?button('Send route',()=>sendRoutes(ctx,[r]),'p s'):badge('Sent','ok'))}
-      ${stopMap(ctx,r.stops)}${grid({columns:[col('name','Shop'),col('address','Address'),col('state','Visit')],rows:r.stops,page:false,sort:false,caption:'Route stops'})}</section>`:nothing}</div>`})
+      ${stopMap(ctx,r.stops,null,true)}${grid({columns:[col('name','Shop'),col('address','Address'),col('state','Visit')],rows:r.stops,page:false,sort:false,caption:'Route stops'})}</section>`:nothing}</div>`})
 }

@@ -18,11 +18,30 @@ export function accessDenied(ctx,action,reason){
     ${button('Go back',()=>history.back(),'','left')}
   </div>`
 }
-export function firstDay(ctx,{title,description,options,fill}){
-  return html`<div class="empty-page"><h2>${title}</h2><p>${description}</p>
-    ${options.map(([name,help,label,click],i)=>html`<div class="option"><div><b>${name}</b><p>${help}</p></div>${button(label,click,i?'':'p')}</div>`)}
-    <div class="ghost" aria-hidden="true">${Array.from({length:4},()=>html`<span></span>`)}</div>
-    <p>Try this with made-up data. You can remove it at any time.</p>
-    ${button('Fill it with made-up data',fill)}
-  </div>`
+const starters={
+  parcels:['Parcel','From','To','Address','Collect','Status'],
+  visits:['Area','Planned','Visited','Missed','Covered','Orders'],
+  plan:['Item','Supplier','In stock','Coming','Buy','Cost'],
+  pay:['Pay run','People','Total','Made by','Approved by','State'],
+  checks:['Person','Flagged by','Opened','Days open','At stake','State'],
+  access:['Name','Role','Places','Last here','Added by','State']
+}
+export function firstDay(ctx,{title,description,options,fill=()=>ctx.tryData()}){
+  const fields=starters[ctx.tool]
+  return html`<div class="first-day"><div class="first-content">
+    <header><h2>${title}</h2><p>${description}</p></header>
+    <div class="first-options">${options.map(([name,help,label,click],i)=>html`<section><b>${name}</b><p>${help}</p>
+      ${button(label,typeof click==='string'?()=>go(click):click,i?'':'p')}</section>`)}</div>
+    <div class="first-table" aria-hidden="true">
+      ${fields.map(label=>html`<b>${label}</b>`)}
+      ${Array.from({length:fields.length*14},(_,i)=>html`<span><i style=${'width:'+(23+(i*31)%49)+'%'}></i></span>`)}
+    </div>
+  </div>
+  <aside><h3>Getting going</h3>${options.map(([name,help,label,click],i)=>html`<button @click=${typeof click==='string'?()=>go(click):click}><span>${i+1}</span>${name}</button>`)}
+    <h3>Want to try it first?</h3>
+    <p>Explore a made-up company. Clear the examples when you’re done.</p>
+    ${button(ctx.tool==='parcels'?'Fill it with made-up data':'Use made-up data',fill)}
+    <h3>What happens to my work?</h3>
+    <p>${ctx.demo?'Changes stay in this browser. Use the menu under your name to start over.':'The example runs in this browser. It keeps trial records separate from your company.'}</p>
+  </aside></div>`
 }

@@ -1,3 +1,4 @@
+import {bars} from '../../ui/charts.js'
 import {html,nothing,button,jump,badge,line,notify,panel,metrics,download,csv} from '../../ui/view.js'
 import {grid} from '../../ui/table.js'
 import {dialog} from '../../ui/dialog.js'
@@ -68,6 +69,7 @@ export async function ledger(ctx){
   const detail=r=>html`${line('Entry',r.id)}${line('Date',r.date)}${line(r.from,'−'+show(r.amount))}${line(r.to,show(r.amount))}${line('Balance',show(r.entries.reduce((a,b)=>a+b,0)))}${line('Added by',r.author)}`
   const batch=Number(q.get('batch'))||1
   return shell(ctx,{title:'Ledger',hint:'Money in and out',actions:[button('Export for your accountant',save),button('Close month',close),button('Add a correction',add,'p')],body:html`
+    ${bars('Amount moved per entry, '+ctx.firm.currency,rows.slice(0,30).reverse().map(r=>({label:r.id,value:r.amount,muted:true})),show)}
     ${tools(search(q,'Account or description'),...months.map(m=>badge(m.month+' closed')),batch>1?button('Earlier page',()=>filters({batch:batch-1,page:null}),'s'):nothing,rows.length===100?button('More entries',()=>filters({batch:batch+1,page:null}),'s'):nothing)}
     ${list(ctx,[col('id','Number'),col('date','Date'),col('time','Time'),col('why','What'),col('from','From'),col('to','To'),num('amount',ctx.firm.currency,show),col('author','Came from')],rows,selected,'Ledger',detail)}`})
 }
@@ -77,6 +79,7 @@ export async function rates(ctx){
   if(!reply.ok)return denied(ctx,'pay.rates',reply.say)
   const {current:r,versions}=reply.result,zones=Object.entries(r.rates),weights=r.weight_g.map(g=>g/1000+' kg')
   const prev=versions.find(v=>v.number!==r.number&&String(v.number)===q.get('compare'))
+  const maximum=zones.reduce((n,[,prices])=>Math.max(n,...prices),1)
   const save=()=>download('rates.csv',csv([['Zone',...weights],...zones.map(([key,prices])=>[flag(key),...prices.map(v=>v/100)])]))
   const change=async(zone,prices)=>{
     await ask(ctx,'Draft rates for '+flag(zone),html`${weights.map((w,i)=>input('w'+i,'Up to '+w,prices[i]/100,'number',true,{step:.01,min:0}))}${input('from','Start on',datePlus(ctx,14),'date')}`,
@@ -98,6 +101,6 @@ export async function rates(ctx){
     ${tools(...versions.map(v=>button('Version '+v.number,()=>filters({v:v.number,compare:null}),v.number===r.number?'p s':'s')),html`<span class="sp"></span>
     <label>Compare with <select @change=${e=>filters({compare:e.target.value})}><option value="">Choose version</option>${versions.filter(v=>v.number!==r.number).map(v=>html`<option value=${v.number} ?selected=${v.number===prev?.number}>${v.number}</option>`)}</select></label>`)}
     <div class="workspace"><div class="scroll"><table><thead><tr><th>Where to</th>${weights.map(w=>html`<th class="r">Up to ${w}</th>`)}<th></th></tr></thead>
-    <tbody>${zones.map(([k,prices])=>html`<tr><td>${flag(k)}</td>${prices.map((v,i)=>html`<td class="r">${prev?html`<s>${show(prev.rates[k][i])}</s> `:nothing}${show(v)}</td>`)}<td>${button('Draft',()=>change(k,prices),'s')}</td></tr>`)}</tbody></table>
+    <tbody>${zones.map(([k,prices])=>html`<tr><td>${flag(k)}</td>${prices.map((v,i)=>html`<td class="r" style=${'background:color-mix(in srgb,var(--tint) '+Math.round(v*94/maximum)+'%,white)'}>${prev?html`<s>${show(prev.rates[k][i])}</s> `:nothing}${show(v)}</td>`)}<td>${button('Draft',()=>change(k,prices),'s')}</td></tr>`)}</tbody></table>
     <div class="bh"><b>Plans</b></div><table><tbody>${Array.isArray(r.plans)?r.plans.map(row=>html`<tr>${row.map(v=>html`<td>${v}</td>`)}</tr>`):nothing}</tbody></table></div>${panel('Try a price',box)}</div>`})
 }

@@ -25,7 +25,7 @@ export function signIn(ctx){
   }
   return html`<main class="auth" data-tool="shared"><div class="login">
     <a href=${ctx.demo?'../':'./'} class="login-brand">${brand(16)}${ctx.words.brand}</a>
-    <form @submit=${submit}>
+    <form @submit=${submit} class=${sent?'code-entry':'phone-entry'}>
       <h1>${sent?'Type the code':ctx.firm.name}</h1>
       ${sent?html`<p>${ctx.demo?'Use the made-up code 418026. No message was sent.':'Enter the six numbers sent to your phone.'}</p>
         <label class="field"><span>Code</span><input class="digits" type="text" name="code" autocomplete="one-time-code" required maxlength="6" pattern="[0-9]{6}" inputmode="numeric" autofocus></label>
@@ -43,6 +43,7 @@ export function signIn(ctx){
         ${ctx.demo?nothing:html`<p><a href="#/sign-in?method=starter">Use a starter password</a> · <a href="#/sign-in?method=owner">Owner sign-in</a></p>`}`}
         ${ctx.config.passkeys?html`<label class="shared-computer"><input type="checkbox" name="shared">Other people use this computer</label>${button('Use your passkey',()=>usePasskey(ctx),'ct')}`:nothing}
         <p class="new-here">New here? Ask the person who runs your hub to send you a link. You can’t make an account by yourself.</p>`}
+      ${sent?html`<p class="code-note">Never share this code. Nobody from ${ctx.firm.name} will ask for it.</p>`:nothing}
       <p role="alert" class="bad"></p>
     </form><div class="login-foot"><span>English</span>${ctx.demo?'Made-up data':ctx.firm.name}</div>
     </div><div class="login-art"><img src="ui/sign-in.svg" alt=""></div></main>`

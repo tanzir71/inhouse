@@ -108,6 +108,8 @@ try{
     verify($db->value('SELECT count(*) FROM try')===1,'Delivered once');
     passed(act($db,'access.stop_assistant',['assistant'=>$bot['id']],$owner,$yes),'Revoke');
     try{assistantCommand($db,$auth,null);verify(false,'Revoked key still works');}catch(ActionError $denial){verify($denial->answer['code']==='not_allowed','Revoked');}
+    require __DIR__.'/credentials.php';
+    credentials($db,$owner);
     verify(intact($db),'Log integrity');
     $copy=backup($db);
     $restored=restore($dir.'/backups/'.$copy['backup'],$dir.'/secrets.php',$dir.'-restore');

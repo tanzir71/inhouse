@@ -1,3 +1,4 @@
+import {firstDay} from '../shared/empty.js'
 import {html,button,nothing,avatar,jump,notify,panel,badge,line,metrics,csv,download} from '../../ui/view.js'
 import {ask,check,select,input,note,col,tools,datePlus,empty,perform,includes,search,flag} from '../../ui/forms.js'
 import {dialog} from '../../ui/dialog.js'
@@ -49,9 +50,12 @@ export async function people(ctx){
   const p=rows.find(p=>p.id===ctx.route.params.id)??rows[0]
   const exportRows=()=>download('people.csv',csv([['Name','Role','Places','State'],...rows.map(r=>[r.name,r.role,r.places,r.state])]))
   const actions=[button('Export',exportRows),jump(base+'invite','Invite people','bt p')]
-  if(ctx.route.key==='access/first-day'||data.people.length===1&&!q.size)return shell(ctx,{title:'People',selected:index,actions,body:empty('Start with the people on your team',
-    'Give each person a role and the places they work. Invite another person before setting up approvals.',
-    [jump(base+'invite','Invite people','bt p'),jump('/access/places','Add a workplace','bt'),jump('/access/assistants','Connect an assistant','bt'),button('Use made-up data',()=>ctx.tryData())])})
+  if(ctx.route.key==='access/first-day'||data.people.length===1&&!q.size)return shell(ctx,{title:'People',selected:index,actions,body:firstDay(ctx,{title:"Start with the people on your team",description:"Give each person a role and the places they work. Invite another person before setting up approvals.",
+    options:[
+      ["Invite the team","Send a private invitation and choose a role.","Invite people","/access/people/invite"],
+      ["Add your places","Choose where each person can work.","Add a workplace","/access/places"],
+      ["Connect an assistant","Choose the actions it can use and when access ends.","Connect an assistant","/access/assistants"]
+    ]})})
   const granted=new Set((p?.grants??[]).flatMap(g=>data.roles.find(r=>r.id===g.role)?.can??[]))
   const permissions=ctx.contracts.actions.filter(a=>granted.has(a.needs))
   return shell(ctx,{title:'People',hint:rows.filter(p=>p.state==='active').length+' active · '+rows.filter(p=>p.state==='invited').length+' invited',selected:index,actions,

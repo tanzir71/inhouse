@@ -1,5 +1,30 @@
 # Build plan
 
+## Codex time budget by milestone
+
+One Codex implementation stream, measured in active hours. The designs, copy, illustrations, sample data, schema, roles, actions and worked examples are already supplied. The budget covers adapting those materials, connecting real interactions and verifying both stores. Waiting for a deployment, external reviewers or a messaging provider is outside the estimate.
+
+| Milestone | Implementation | Deferred checks and fixes | Total hours |
+|---|---:|---:|---:|
+| 0 · Repository and Pages | 2 | 1 | 3 |
+| 1 · Website | 14 | 5 | 19 |
+| 2 · Shared UI and action engine | 20 | 8 | 28 |
+| 3 · Parcels demo and rider phone | 28 | 10 | 38 |
+| 4 · Merchant and customer tracking | 22 | 10 | 32 |
+| 5 · Private server and Parcels | 38 | 14 | 52 |
+| 6 · Pay | 14 | 6 | 20 |
+| 7 · Visits | 16 | 7 | 23 |
+| 8 · Plan | 14 | 5 | 19 |
+| 9 · Checks | 16 | 6 | 22 |
+| 10 · Access | 14 | 9 | 23 |
+| 11 · Assistants | 10 | 6 | 16 |
+| 12 · Release preparation | 8 | 9 | 17 |
+| **Total** | **216** | **96** | **312** |
+
+The 14 hours of website implementation allow 4 for shared templates and navigation, 4 for the homepage and six illustrated flows, 3 for the use cases and guides, and 3 for responsive styles and screenshot capture. Each tool supplies its own live screens. The deferred five hours cover link, layout, load and content checks.
+
+## Visitor milestones
+
 Work in 24-hour blocks of active implementation time. Each block has a visitor outcome, with the most visible part first. Time ranges below are budgets. Move unfinished requirements forward and record them. A push records development, not a release.
 
 | Block | Hours 1 to 8 | Hours 9 to 16 | Hours 17 to 24 |

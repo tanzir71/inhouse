@@ -1,4 +1,5 @@
 import {html,button,nothing,iconButton,notify,line,jump,glyph} from '../../ui/view.js'
+import {exampleLocation} from '../../ui/location.js'
 import {dialog} from '../../ui/dialog.js'
 import {go} from '../../router.js'
 import {money} from '../../core/money.js'
@@ -117,7 +118,7 @@ export async function riderPage(ctx){
     if(paid)try{await record('delivered',{paid_by:paid,amount:p.paid?0:p.cash})}catch(e){notify(e.message)}
   }
   return phone('Stop '+(run.stops.indexOf(p)+1)+' of '+run.stops.length+' · '+run.id,null,html`${status}
-    <h2>${p.address}</h2><p>${p.detail||p.area} ${p.landmark}</p>
+    ${exampleLocation(ctx)}<h2>${p.address}</h2><p>${p.detail||p.area} ${p.landmark}</p>
     <div class="stop-tools">${ctx.demo?button('Call '+p.recipient.split(' ')[0],()=>notify('Made-up phone number. No call placed.'),'','phone'):
       html`<a class="bt" href=${'tel:'+p.phone}>Call ${p.recipient.split(' ')[0]}</a>`}
       ${button('Directions',()=>dialog({title:'Directions',body:html`<p>${p.address}, ${p.area}</p><p>${p.detail} ${p.landmark} ${p.note}</p>`,yes:'Close'}),'','route')}</div>
