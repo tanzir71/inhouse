@@ -21,6 +21,17 @@ export function safeParcel(ctx,p){
 export function custody(ctx,p,status,holder,changes={},event=''){
   if(status!==p.status&&!ctx.contracts.card.parcel_states[p.status]?.includes(status))invalid('That step does not follow the current parcel status.')
   const updated=ctx.put('parcel',{...changes,id:p.id,status,held_by:holder,info:event})
+  if(p.shop&&p.status!==status&&['on_run','failed','delivered'].includes(status)){
+    const order=ctx.state.tables.shop_order?.find(o=>o.company===ctx.who.company&&o.parcel===p.id)
+    if(order){
+      ctx.put('shop_order',{id:order.id,state:status==='on_run'?'on_the_way':status==='failed'?'confirmed':'delivered'},{internal:true})
+      if(status==='delivered'&&order.state!=='delivered'){
+        const shop=ctx.state.tables.shop.find(s=>s.company===ctx.who.company&&s.id===order.shop)
+        ctx.put('shop',{id:shop.id,owes:shop.owes-order.total},{internal:true})
+        ctx.put('journal',{date:ctx.at.slice(0,10),time:ctx.at.slice(11,16),amount:order.total,from:shop.name,to:'Collections',entries:[-order.total,order.total],author:ctx.who.name,why:'Delivery '+p.id},{internal:true})
+      }
+    }
+  }
   ctx.put('custody',{parcel:p.id,status,holder,at:ctx.at,merchant:p.merchant,hub:p.hub,run:p.run,event,person:ctx.who.id},{internal:true})
   return updated
 }

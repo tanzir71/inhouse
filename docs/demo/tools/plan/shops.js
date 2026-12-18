@@ -67,7 +67,8 @@ function answer(ctx){
     if(!total)bad('Add an item or decline the order.')
     state=items.length===r.lines.length&&items.every(l=>r.lines.find(x=>x.item===l.item).qty===l.qty)?'accepted':'changed'
   }
-  ctx.put('shop_order',{id:r.id,state,lines:items,total,answered:ctx.at})
+  if(yes&&items.length!==r.lines.length)bad('Enter a quantity for every item.')
+  ctx.put('shop_order',{id:r.id,state,lines:items,total,discount:items.some(l=>l.item==='CF-010'&&l.qty>=10)?r.discount:0,answered:ctx.at})
   return {state,total}
 }
 function accept(ctx){
@@ -90,6 +91,25 @@ function accept(ctx){
   return {parcels:created}
 }
 export const shopActions={
+  'plan.import_shop_orders':{amount:ctx=>ctx.input.limit,run:ctx=>{
+    const {shop,lines,limit}=ctx.input
+    const s=ctx.rows('shop').find(s=>s.id===shop||s.code===shop)??missing()
+    if(limit<0||!lines.length||lines.length>500)bad('Enter a credit limit and up to 500 lines.')
+    const history=ctx.rows('order_history').find(h=>h.shop===s.id)
+    const orders=new Map()
+    for(const {day,item,qty} of lines){
+      ctx.get('item',item)
+      if(!/^\d{4}-\d\d-\d\d$/.test(day)||!Number.isFinite(Date.parse(day))||day>ctx.at.slice(0,10)||!Number.isInteger(qty)||qty<0||qty>10000)bad('Check the dates and quantities.')
+      if(history?.orders.some(o=>o.day===day)||ctx.rows('shop_order').some(o=>o.shop===s.id&&o.day===day))bad('There is already an order on '+day+'.')
+      const items=orders.get(day)??[]
+      if(items.some(i=>i.item===item))bad('Use one line per item per day.')
+      items.push({item,qty,refused:!qty})
+      orders.set(day,items)
+    }
+    ctx.put('shop',{id:s.id,credit_limit:limit})
+    ctx.put('order_history',{id:history?.id,shop:s.id,orders:[...(history?.orders??[]),...[...orders].sort().map(([day,items])=>({day,items}))]})
+    return {count:orders.size}
+  }},
   'plan.suggest_shops':{run:preview},'plan.send_suggestions':{run:send},
   'plan.list_shop_orders':{run:ctx=>ctx.rows('shop_order').filter(r=>['state','area','day'].every(k=>!ctx.input[k]||r[k]===ctx.input[k]))},
   'plan.open_shop_order':{run:order},'plan.answer_order':{run:answer},'plan.accept_orders':{run:accept}

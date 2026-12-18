@@ -2,9 +2,9 @@
 declare(strict_types=1);
 namespace Inhouse;
 
-function queueNotice(Database $db,string $phone,string $message,string $kind,?string $email=null,?string $messageId=null,?string $at=null):void {
+function queueNotice(Database $db,string $phone,string $message,string $kind,?string $email=null,?string $messageId=null,?string $at=null,?string $purchase=null):void {
     $db->add('delivery_queue',['id'=>uid(),'recipient'=>$db->seal(encode(compact('phone','email'))),'body'=>$db->seal($message),
-        'kind'=>$kind,'created_at'=>now(),'next_at'=>$at??now(),'message_id'=>$messageId]);
+        'kind'=>$kind,'created_at'=>now(),'next_at'=>$at??now(),'message_id'=>$messageId,'buy_order_id'=>$purchase]);
 }
 function sendDue(Database $db,int $n=10):void {
     $config=$db->secret['sender'];
@@ -30,6 +30,9 @@ function sendDue(Database $db,int $n=10):void {
         $db->atomic(function()use($db,$pending,$ok){
             $db->update('delivery_queue',$pending['id'],$ok?['sent_at'=>now(),'body'=>$db->seal('')]:['next_at'=>now(60*($pending['tries']+1))]);
             if($pending['message_id'])$db->update('message',$pending['message_id'],['state'=>$ok?'sent':($pending['tries']>=4?'failed':'waiting')]);
+            if($pending['buy_order_id']&&($ok||$pending['tries']>=4)){
+                $db->sql("UPDATE buy_order SET state=?,sent_at=?,version=version+1 WHERE id=? AND state='asked'",[$ok?'sent':'not_sent',$ok?now():null,$pending['buy_order_id']]);
+            }
         });
     }
 }

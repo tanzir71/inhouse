@@ -1,9 +1,9 @@
 import {html,button,badge,jump,notify,panel,line,metrics,iconButton,nothing} from '../../ui/view.js'
 import {shell,denied} from '../../ui/shell.js'
 import {grid} from '../../ui/table.js'
-import {tools,ask,input,check,select,col,num,flag,datePlus,search,includes} from '../../ui/forms.js'
+import {tools,ask,input,check,select,col,num,flag,datePlus,search,includes,note} from '../../ui/forms.js'
 import {go,filters} from '../../router.js'
-import {money,sum,number} from '../../core/money.js'
+import {money,sum,number,cents} from '../../core/money.js'
 import {cachedPage,savePage,forgetPage,enqueue,waiting,drain} from '../../core/outbox.js'
 import {camera} from '../../ui/camera.js'
 import {links} from './inventory.js'
@@ -17,6 +17,14 @@ export async function shopOrders(ctx){
   const chosen=new Set(q.has('selected')?q.get('selected').split(','):rows.filter(r=>['accepted','changed','draft'].includes(r.state)).map(r=>r.id))
   const draft=rows.filter(o=>chosen.has(o.id)&&o.state==='draft'),accepted=rows.filter(o=>chosen.has(o.id)&&['accepted','changed'].includes(o.state))
   const r=rows.find(o=>o.id===q.get('pick'))??rows[0]
+  const history=()=>ask(ctx,'Record earlier purchases',html`
+    <p>Enter one line per item per day. A quantity of zero records a refusal. This leaves stock and accounts unchanged.</p>
+    ${input('shop','Shop code',r?.shop||'')}${input('limit','Credit limit, '+ctx.firm.currency,'','number',true,{min:0,step:.01})}
+    ${note('Date (YYYY-MM-DD), item code, pieces','lines')}`,'Save purchases','plan.import_shop_orders',d=>({
+      shop:d.shop.trim(),limit:cents(d.limit),lines:d.lines.trim().split(/\r?\n/).map(t=>{
+        const [day,item,qty]=t.trim().split(/[,\t ]+/)
+        return {day,item,qty:Number(qty)}
+      })}),r=>notify(r.count+' earlier orders saved.'))
   const suggest=async()=>{
     const test=await ctx.act('plan.suggest_shops',{day,dry_run:true})
     if(!test.ok)return notify(test.say)
@@ -32,7 +40,7 @@ export async function shopOrders(ctx){
   })
   const columns=[col('name','Shop'),col('area','Area'),num('suggested','Suggested',show),num('total','Order, '+ctx.firm.currency,show),col('state','Answer',r=>badge(flag(r.state))),col('channel','By')]
   return shell(ctx,{title:'Shop orders',hint:rows.length+' shops',actions:[jump('/plan/demand','Promotions','bt'),button('Suggest orders',suggest),button('Send '+draft.length,send,'p','',!draft.length)],body:html`
-    ${tools(html`<input type="date" aria-label="Delivery day" .value=${day} @change=${e=>filters({day:e.target.value,selected:null,page:null})}>`,search(q,'Find a shop'),ctx.demo?jump('/o/example-order','Open shop phone','bt s'):nothing,html`<span class="sp"></span>`,button('Accept '+accepted.length+' and send to Parcels',accept,'s p','',!accepted.length))}
+    ${tools(html`<input type="date" aria-label="Delivery day" .value=${day} @change=${e=>filters({day:e.target.value,selected:null,page:null})}>`,search(q,'Find a shop'),button('Earlier purchases',history,'s'),ctx.demo?jump('/o/example-order','Open shop phone','bt s'):nothing,html`<span class="sp"></span>`,button('Accept '+accepted.length+' and send to Parcels',accept,'s p','',!accepted.length))}
     <div class="workspace"><div class="column">${grid({rows,columns,query:q,caption:'Shop orders',open:o=>filters({pick:o.id}),selected:r?.id,checked:[...chosen],
       select:(ids,on)=>{for(const id of ids)on?chosen.add(id):chosen.delete(id);filters({selected:[...chosen].join(',')||'-'})}})}</div>
     ${r?panel(r.name,html`${r.lines.map(l=>html`${line(l.qty+' × '+l.name,show(l.price*l.qty))}<p class="mu">${l.reason}</p>`)}

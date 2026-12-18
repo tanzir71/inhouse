@@ -128,6 +128,14 @@ function moveParcel(Context $c,array $p,string $status,string $kind,?string $to,
     $c->add('custody',['parcel_id'=>$p['id'],'at'=>now(),'kind'=>$status,'from_kind'=>$p['held_by_kind'],'from_id'=>$p['held_by_id'],'to_kind'=>$kind,'to_id'=>$to,'note'=>$note,
         'weight_g'=>$changes['weighs_g']??null,'by'=>$c->who['id']??'link']);
     if($p['status']!==$status){
+        if(in_array($status,['on_run','failed','delivered'],true)&&($o=$c->db->one('SELECT * FROM shop_order WHERE parcel_id=?',[$p['id']]))){
+            $c->update('shop_order',$o['id'],['state'=>match($status){'on_run'=>'on_the_way','failed'=>'confirmed',default=>'delivered'}]);
+            if($status==='delivered'&&$o['state']!=='delivered'){
+                $shop=$c->db->row('shop',$o['shop_id']);
+                $c->update('shop',$shop['id'],['owes'=>$shop['owes']-$o['total']]);
+                postMoney($c,$o['total'],$shop['name'],'Collections','Delivery '.$p['code'],$o['id']);
+            }
+        }
         parcelNews($c,$saved,$status);
         $step=$status==='on_run'?'on_the_way':$status;
         $rule=$c->db->row('message_rule',$step,'step');

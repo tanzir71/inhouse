@@ -29,6 +29,7 @@ function merchantWork(Database $db,?string $from,?string $to,?string $merchant):
     return $db->all("SELECT p.id,p.merchant_id,p.code,p.their_number,p.recipient,p.status,p.charge,p.rate_version,p.cash,p.paid_first,p.tries,
         substr(coalesce(p.done_at,p.changed_at,p.made_at),1,10) AS day,m.name,m.owner,m.pays_out,m.plan FROM parcel p JOIN merchant m ON p.merchant_id=m.id
         WHERE p.status IN ('delivered','returned') AND p.hidden=0 AND (? IS NULL OR m.id=?)
+        AND NOT EXISTS(SELECT 1 FROM shop_order so WHERE so.parcel_id=p.id)
         AND substr(coalesce(p.done_at,p.changed_at,p.made_at),1,10) BETWEEN ? AND ?
         AND NOT EXISTS(SELECT 1 FROM paid_work w WHERE w.kind='merchant' AND w.source=p.id) ORDER BY day DESC",
         [$merchant,$merchant,$from??'0000-01-01',$to??'9999-12-31']);
