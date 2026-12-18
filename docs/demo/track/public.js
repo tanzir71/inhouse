@@ -1,8 +1,8 @@
 import {render,html} from '../ui/view.js'
 import {trackingPage} from './pages.js'
 
+import {readAsset as get} from '../core/assets.js'
 const target=document.getElementById('app')
-const get=async path=>(await fetch(path,{referrerPolicy:'no-referrer'})).json()
 function resolve(){
   const [path,search]=location.hash.slice(1).split('?')
   const query=new URLSearchParams(search)

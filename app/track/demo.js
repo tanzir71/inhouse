@@ -1,15 +1,16 @@
+import {readAsset} from '../core/assets.js'
 import {DemoStore} from '../core/store-demo.js'
 import {createActions} from '../core/act.js'
 import {trackingActions,branding} from './actions.js'
 export async function trackingDemo(){
-  const data=await (await fetch('data/tracking.json')).json()
+  const data=await readAsset('data/tracking.json')
   const {contracts,firm,now}=data
   const projection=new DemoStore(data)
   let regular
   async function full(){
     if(!regular){
-      const seed=await (await fetch('data/seed.json')).json()
-      const parts=await Promise.all(seed.chunks.map(async ([name])=>(await fetch('data/'+name+'.json')).json()))
+      const seed=await readAsset('data/seed.json')
+      const parts=await Promise.all(seed.chunks.map(([name])=>readAsset('data/'+name+'.json')))
       seed.chunks.forEach(([,table],i)=>(seed.tables[table]??=[]).push(...parts[i]))
       regular=new DemoStore(seed)
     }

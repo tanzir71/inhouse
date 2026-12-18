@@ -1,3 +1,4 @@
+import {readAsset} from './core/assets.js'
 import {setupExample} from './tools/shared/setup.js'
 import {pageTools,leaveTools} from './core/browser-tools.js'
 import {html,render,button,notify} from './ui/view.js'
@@ -42,9 +43,7 @@ import {actions as actionDirectory,addApp,assistants} from './tools/access/conne
 const target=document.getElementById('app')
 const json=async url=>{
   if(window.inhouseData?.has(url))return window.inhouseData.get(url)
-  const response=await fetch(url)
-  if(!response.ok)throw Error('Could not load '+url)
-  return response.json()
+  return readAsset(url)
 }
 const views={
   'access/invite':invite,'access/people':people,'access/first-day':people,'access/places':places,'access/roles':rolesPage,

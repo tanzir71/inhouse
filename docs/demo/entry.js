@@ -1,3 +1,4 @@
+import {readAsset} from './core/assets.js'
 function tracking(){
   return /^#\/(?:t(?:$|[/?])|see\/(?:track\/|parcels\/phone-(?:track|pick-time)))/.test(location.hash)
 }
@@ -24,7 +25,7 @@ if(!publicPage){
   const files=window.inhouseData=new Map()
   function request(file){
     if(files.has(file))return files.get(file)
-    const response=fetch(file).then(r=>r.json())
+    const response=readAsset(file)
     response.catch(()=>{})
     files.set(file,response)
     return response

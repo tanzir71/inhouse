@@ -23,6 +23,17 @@ const task=(title,run)=>test(title,{timeout:50000},async()=>{
     throw e
   }finally{await context.close()}
 })
+task('A transient failure loading demo data recovers without refreshing',async({page,visit})=>{
+  let attempts=0
+  await page.route('**/contracts/rules.json',route=>++attempts===1?route.fulfill({status:503,body:'Busy'}):route.continue())
+  await visit('see/parcels/orders')
+  await page.getByRole('table',{name:'Orders',exact:true}).waitFor()
+  assert.equal(attempts,2)
+  await page.route('**/data/tracking.json',route=>++attempts===3?route.abort('connectionreset'):route.continue())
+  await visit('t/TC-60481')
+  await page.getByRole('button',{name:'Send me a code'}).waitFor()
+  assert.equal(attempts,4)
+})
 task('Desktop import, sum selection and issue rider links',async({page,visit,button})=>{
   await visit('parcels/orders')
   await orderSums(page)
