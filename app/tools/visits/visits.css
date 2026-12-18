@@ -1,0 +1,52 @@
+.visit-phone .hd>button,.visit-phone .bt{min-width:44px}
+.visit-phone .hd h1{font-size:16px}
+.visit-phone .field{margin:12px 0}
+.visit-phone fieldset{display:grid;gap:8px;border:0;margin:20px 0 10px}
+.visit-phone fieldset legend{padding-bottom:10px;font-size:15px;font-weight:550}
+.visit-phone fieldset label{padding:8px 10px;border:1px solid var(--line);border-radius:6px}
+.visit-phone fieldset label:has(:checked){background:var(--soft);border-color:var(--deep)}
+.visit-bottom{display:flex;gap:12px;padding:10px 14px max(12px,env(safe-area-inset-bottom));align-items:center;border-top:1px solid var(--line);background:white}
+.visit-bottom .bt{min-width:0;white-space:normal;flex:1;height:auto}
+.photo-marks{position:relative;margin:auto;width:fit-content;max-width:100%;background:#12171c}
+.photo-marks img{display:block;max-width:100%;max-height:58vh;cursor:crosshair}
+.photo-marks button{position:absolute;width:20px;height:20px;border-radius:50%;background:#2586557a;border:2px solid #effff7;box-shadow:0 0 0 1px #134f37;transform:translate(-50%,-50%)}
+.photo-marks button[data-tag^=Rival]{background:#fd705098}
+.photo-marks button[data-tag$=rack]{background:#4c64edaa}
+.v-stop,.mark-choices,.visit-count{display:flex;align-items:center;gap:7px;padding:9px 0;border-bottom:1px solid var(--line)}
+.v-stop>span:first-child{color:var(--ink-2);width:22px;text-align:center}
+.v-stop div,.visit-count label,.mark-choices>span{flex:1;min-width:0}
+.v-stop small{display:block;font-size:12px;line-height:18px}
+.visit-picture{margin:0 -14px}
+.mark-choices{padding:4px 14px;flex-wrap:wrap}
+.mark-choices select{min-height:44px}
+.visit-count input{width:54px;text-align:center}
+.visit-count input::-webkit-inner-spin-button{display:none}
+.visit-review{display:flex;flex-direction:column;justify-content:center;background:var(--side);padding:18px}
+.visit-review img{max-height:65vh}
+.visit-list{width:248px;overflow:auto;flex:none;border-right:1px solid var(--line)}
+.visit-list>a,.visit-list>button{display:flex;align-items:center;gap:9px;width:100%;padding:10px;text-align:left;border-bottom:1px solid var(--line)}
+.visit-list img{width:60px;height:54px;object-fit:cover;border-radius:4px}
+.visit-list small{display:block;margin-top:2px}
+.visit-list .on{background:var(--soft);box-shadow:inset 3px 0 var(--deep)}
+.coverage-map{height:100%;min-width:260px;max-width:36%;flex:0 1 430px;border-right:1px solid var(--line);background:#edf1f3;display:grid;place-items:center;overflow:hidden}
+.coverage-map svg{width:100%;height:100%;max-height:calc(100dvh - 140px)}
+.coverage-map .vis-label{cursor:pointer}
+.v-gauge{display:inline-block;vertical-align:middle;width:72px;height:10px;margin:0 8px;background:var(--head);border-radius:2px;overflow:hidden}
+.v-gauge span{display:block;height:100%;background:var(--deep)}
+.vis-day{display:flex;gap:2px;min-width:130px}
+.vis-day i{height:16px;flex:1;border-radius:1px;background:var(--head)}
+.vis-day .done{background:var(--deep)}
+.vis-day .missed,.vis-day .rejected{background:#c27236}
+.v-step{display:flex;align-items:center;gap:10px;padding:9px 14px;border-bottom:1px solid var(--line)}
+.v-step .field{flex:1;margin:0;min-width:0}
+.v-step select{min-height:30px}
+.v-preview{padding:10px 16px;border:1px solid var(--line);border-radius:7px}
+.geo-view{min-height:220px;position:relative;flex:1;overflow:hidden;touch-action:none;background:#edf1f3;cursor:grab}
+.geo-view .tiles{position:absolute;inset:0;overflow:hidden}
+.geo-view .tiles img,.geo-view .pin{position:absolute}
+.geo-view .tiles img{width:256px;height:256px;max-width:none}
+.geo-view .pin{background:var(--deep);color:white;font-weight:550;padding:3px 6px;border:1px solid white;white-space:nowrap;border-radius:4px;transform:translate(-50%,-50%)}
+.geo-view .geo-controls{position:absolute;right:10px;top:10px;display:grid;gap:4px}
+.geo-view small{background:#fffffff0;position:absolute;right:0;bottom:0;padding:3px 6px}
+@media(max-width:1050px){.coverage-map{display:none}.visit-list{width:150px}.visit-list img{width:42px;height:42px}}
+@media(max-width:760px){.visit-list{width:75px}.visit-list a span{display:none}.visit-review{padding:4px}.v-step{flex-wrap:wrap}.v-step .field{min-width:140px}}

@@ -22,6 +22,7 @@ import {pickups,moneyPage} from './merchant/settlement.js'
 import {statements} from './tools/pay/statements.js'
 import {runs as payRuns,merchants as payables} from './tools/pay/runs.js'
 import {people as accounts,rates,ledger,holds} from './tools/pay/accounts.js'
+import {mobile as visitPhone} from './tools/visits/mobile.js'
 
 const target=document.getElementById('app')
 const json=async url=>{
@@ -30,6 +31,7 @@ const json=async url=>{
   return response.json()
 }
 const views={
+  'visits/phone-today':visitPhone,'visits/phone-check-in':visitPhone,'visits/phone-photo':visitPhone,'visits/phone-saved':visitPhone,
   'pay/run':payRuns,'pay/runs':payRuns,'pay/first-day':payRuns,'pay/confirm-approve':payRuns,
   'pay/merchant-payables':payables,'pay/people':accounts,'pay/rates':rates,'pay/ledger':ledger,'pay/on-hold':holds,
   'pay/files':statements,'pay/columns':statements,'pay/match':statements,'pay/claim':statements,'pay/error-unreadable-file':statements,
@@ -63,7 +65,8 @@ async function demoClient(config,contracts){
   const {merchantActions}=await import('./merchant/actions.js')
   const {matchingActions}=await import('./tools/pay/matching.js')
   const {payActions}=await import('./tools/pay/actions.js')
-  const handlers={...accessActions,...parcelActions(files),...dispatchActions,...trackingActions,...merchantActions,...matchingActions(files),...payActions}
+  const {visitActions}=await import('./tools/visits/actions.js')
+  const handlers={...accessActions,...parcelActions(files),...dispatchActions,...trackingActions,...merchantActions,...matchingActions(files),...payActions,...visitActions}
   const act=createActions({store,contracts,handlers})
   function phoneExample(done){
     const snapshot=structuredClone(data)
@@ -207,7 +210,7 @@ async function run(){
   }
   window.addEventListener('hashchange',refresh)
   window.addEventListener('online',offline)
-  window.addEventListener('online',()=>{if(location.hash.startsWith('#/r/'))refresh()})
+  window.addEventListener('online',()=>{if(/^#\/(?:r|v|q|o|c)\//.test(location.hash))refresh()})
   window.addEventListener('offline',offline)
   window.addEventListener('keydown',event=>{
     if(event.key==='/'&&!event.ctrlKey&&!event.altKey&&!event.metaKey&&!event.target.closest('input,textarea,select,[contenteditable]')&&!document.querySelector('dialog[open]')){

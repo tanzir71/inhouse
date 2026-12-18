@@ -2347,7 +2347,7 @@
 }</pre></details></article><article id="visits.change_route" data-action>
     <h3><a href="#visits.change_route">Change a route</a></h3><code>visits.change_route</code><p>Reorder stops, move shops or change the person.</p>
     <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>visits.routes.change</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>visits.change_route</dd></dl>
-    <details><summary>Inputs (4)</summary><pre>{
+    <details><summary>Inputs (6)</summary><pre>{
   &quot;type&quot;: &quot;object&quot;,
   &quot;properties&quot;: {
     &quot;route&quot;: {
@@ -2369,6 +2369,13 @@
       &quot;type&quot;: &quot;array&quot;
     },
     &quot;person&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;name&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;area&quot;: {
       &quot;type&quot;: &quot;string&quot;,
       &quot;format&quot;: &quot;id&quot;
     }
@@ -2613,7 +2620,7 @@
 }</pre></details></article><article id="visits.draft_steps" data-action>
     <h3><a href="#visits.draft_steps">Turn a description into visit steps</a></h3><code>visits.draft_steps</code><p>Turn a description into visit steps. Saves a draft, publishes nothing.</p>
     <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>visits.steps.change</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>visits.draft_steps</dd></dl>
-    <details><summary>Inputs (4)</summary><pre>{
+    <details><summary>Inputs (6)</summary><pre>{
   &quot;type&quot;: &quot;object&quot;,
   &quot;properties&quot;: {
     &quot;describe&quot;: {
@@ -2635,6 +2642,13 @@
     },
     &quot;steps&quot;: {
       &quot;type&quot;: &quot;array&quot;
+    },
+    &quot;kind&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;name&quot;: {
+      &quot;type&quot;: &quot;string&quot;
     }
   },
   &quot;required&quot;: [],

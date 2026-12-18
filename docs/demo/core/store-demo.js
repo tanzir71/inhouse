@@ -33,6 +33,12 @@ export class DemoStore{
               for(const row of records)if(!known.has(row.id))current.push(structuredClone(row))
             }
             state.directory=this.seed.directory
+            if((state.contentVersion??0)<6){
+              const link=state.tables.links?.find(l=>l.id==='example-visit')
+              if(link)link.person_id='jomar'
+              const liza=state.tables.person?.find(p=>p.id==='liza')
+              if(liza)liza.name='Liza Cruz'
+            }
             state.contentVersion=this.seed.contentVersion
           }
           reply=change(state)

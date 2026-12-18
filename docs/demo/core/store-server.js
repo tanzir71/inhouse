@@ -73,6 +73,18 @@ export async function serverClient(config,contracts,tracking=false){
       input[field]=files.get(ref+':server').id
     }
     const photoId=input.photo
+    const photographs=[]
+    if(name==='visits.save_visit'&&input.photos){
+      input.photos=await Promise.all(input.photos.map(async item=>{
+        const blob=await cachedPage('photo:'+item.file)
+        if(!blob)return item
+        const field='upload:'+item.file
+        const file=await cachedPage(field)??await upload(blob,'visit',actor.link)
+        await savePage(field,file)
+        photographs.push(item.file)
+        return {...item,file}
+      }))
+    }
     if(photoId){
       const photo=await cachedPage('photo:'+photoId)
       if(photo){
@@ -83,6 +95,9 @@ export async function serverClient(config,contracts,tracking=false){
       }
     }
     const reply=await post('act',{action:name,input,...options},actor.link)
+    if(reply.ok&&!options.dry_run)for(const id of photographs){
+      await forgetPage('photo:'+id);await forgetPage('upload:'+id)
+    }
     if(reply.ok&&photoId&&!options.dry_run){await forgetPage('photo:'+photoId);await forgetPage('upload:'+photoId)}
     return reply
   }

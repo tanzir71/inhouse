@@ -1,0 +1,1217 @@
+{
+ "coverage": [
+  [
+   [
+    "Cebu City North",
+    "412",
+    "388",
+    "24",
+    "94%",
+    "81%",
+    "7 min",
+    "46,200",
+    "3"
+   ],
+   [
+    "Mandaue",
+    "356",
+    "321",
+    "35",
+    "90%",
+    "77%",
+    "6 min",
+    "38,900",
+    "5"
+   ],
+   [
+    "Cebu City South",
+    "298",
+    "262",
+    "36",
+    "88%",
+    "74%",
+    "8 min",
+    "41,350",
+    "2"
+   ],
+   [
+    "Lapu-Lapu",
+    "334",
+    "281",
+    "53",
+    "84%",
+    "70%",
+    "7 min",
+    "29,700",
+    "8"
+   ],
+   [
+    "Talisay",
+    "402",
+    "322",
+    "80",
+    "80%",
+    "66%",
+    "9 min",
+    "33,100",
+    "6"
+   ],
+   [
+    "Consolacion",
+    "266",
+    "189",
+    "77",
+    "71%",
+    "58%",
+    "11 min",
+    "14,850",
+    "12"
+   ],
+   [
+    "Minglanilla",
+    "318",
+    "207",
+    "111",
+    "65%",
+    "52%",
+    "12 min",
+    "12,400",
+    "10"
+   ]
+  ],
+  [
+   [
+    false,
+    "Aling Nena Store",
+    "3 Dec",
+    "Closed both times",
+    "Jomar Reyes",
+    "Try before noon"
+   ],
+   [
+    false,
+    "JR Mini Mart",
+    "1 Dec",
+    "Route too long",
+    "Jomar Reyes",
+    "Move to Tuesday’s route"
+   ],
+   [
+    false,
+    "Golden Star Grocery",
+    "27 Nov",
+    "Shop has moved",
+    "Liza Cruz",
+    "Update the address"
+   ],
+   [
+    false,
+    "Mabini Variety",
+    "5 Dec",
+    "Nobody at the counter",
+    "Jomar Reyes",
+    "Call first"
+   ],
+   [
+    false,
+    "Tabunok Corner Store",
+    "2 Dec",
+    "Route too long",
+    "Paolo Villanueva",
+    "Move to Tuesday’s route"
+   ]
+  ],
+  [
+   [
+    "Jomar Reyes",
+    "22",
+    "(drawn)",
+    "61%",
+    "94%",
+    "Slowing since Wednesday"
+   ],
+   [
+    "Liza Cruz",
+    "27",
+    "(drawn)",
+    "88%",
+    "97%",
+    "On leave 19 to 21 Dec"
+   ],
+   [
+    "Paolo Villanueva",
+    "24",
+    "(drawn)",
+    "74%",
+    "91%",
+    "New route from Monday"
+   ],
+   [
+    "Nica Bautista",
+    "25",
+    "(drawn)",
+    "81%",
+    "96%",
+    "Covering for Liza"
+   ]
+  ]
+ ],
+ "routes": [
+  [
+   [
+    "Minglanilla 01",
+    "Jomar Reyes",
+    "8.4",
+    "9.6",
+    [
+     "26",
+     "24",
+     "26",
+     "25",
+     "26"
+    ]
+   ],
+   [
+    "Minglanilla 02",
+    "Ella Uson",
+    "7.1",
+    "8.2",
+    [
+     "25",
+     "25",
+     "24",
+     "25",
+     "24"
+    ]
+   ],
+   [
+    "Talisay 01",
+    "Dino Aquino",
+    "6.8",
+    "8.4",
+    [
+     "26",
+     "25",
+     "26",
+     "24",
+     "26"
+    ]
+   ],
+   [
+    "Talisay 02",
+    "Paolo Villanueva",
+    "7.9",
+    "9.1",
+    [
+     "28",
+     "27",
+     "28",
+     "26",
+     "28"
+    ]
+   ],
+   [
+    "Talisay 03",
+    "Bong Castro",
+    "7.4",
+    "8.3",
+    [
+     "26",
+     "26",
+     "25",
+     "26",
+     "25"
+    ]
+   ],
+   [
+    "Cebu North 01",
+    "Mark Dela Peña",
+    "5.2",
+    "7.4",
+    [
+     "26",
+     "26",
+     "26",
+     "26",
+     "25"
+    ]
+   ],
+   [
+    "Cebu North 02",
+    "Anna Sy",
+    "5.6",
+    "7.7",
+    [
+     "27",
+     "26",
+     "27",
+     "26",
+     "27"
+    ]
+   ],
+   [
+    "Cebu South 01",
+    "Grace Lim",
+    "6.0",
+    "7.6",
+    [
+     "25",
+     "25",
+     "24",
+     "25",
+     "25"
+    ]
+   ],
+   [
+    "Cebu South 02",
+    "Joy Ramos",
+    "6.3",
+    "7.5",
+    [
+     "24",
+     "24",
+     "24",
+     "23",
+     "24"
+    ]
+   ],
+   [
+    "Consolacion 01",
+    "Ramon Garcia",
+    "9.8",
+    "9.0",
+    [
+     "25",
+     "24",
+     "25",
+     "25",
+     "24"
+    ]
+   ],
+   [
+    "Lapu-Lapu 01",
+    "Carlo Mendoza",
+    "6.6",
+    "7.2",
+    [
+     "24",
+     "24",
+     "24",
+     "24",
+     "24"
+    ]
+   ],
+   [
+    "Lapu-Lapu 03",
+    "Aira Flores",
+    "7.0",
+    "8.0",
+    [
+     "27",
+     "26",
+     "27",
+     "27",
+     "26"
+    ]
+   ],
+   [
+    "Mandaue 01",
+    "Noel Abella",
+    "4.9",
+    "7.3",
+    [
+     "26",
+     "26",
+     "26",
+     "25",
+     "26"
+    ]
+   ],
+   [
+    "Mandaue 04",
+    "Liza Cruz",
+    "4.4",
+    "7.8",
+    [
+     "30",
+     "28",
+     "30",
+     "29",
+     "30"
+    ]
+   ]
+  ],
+  [
+   [
+    "1",
+    "JD Store",
+    "8:05",
+    "7 min",
+    "11 Dec"
+   ],
+   [
+    "2",
+    "Ylaya Mart",
+    "8:20",
+    "7 min",
+    "11 Dec"
+   ],
+   [
+    "3",
+    "Tres Marias",
+    "8:34",
+    "9 min",
+    "11 Dec"
+   ],
+   [
+    "4",
+    "Lourdes Store",
+    "8:52",
+    "7 min",
+    "11 Dec"
+   ],
+   [
+    "5",
+    "Store 88",
+    "9:06",
+    "8 min",
+    "11 Dec"
+   ],
+   [
+    "21",
+    "Aling Nena Store",
+    "4:12",
+    "9 min",
+    "Closed, 3 Dec"
+   ],
+   [
+    "22",
+    "JR Mini Mart",
+    "4:34",
+    "12 min",
+    "Missed"
+   ],
+   [
+    "23",
+    "Tungkop Mini Mart",
+    "4:58",
+    "8 min",
+    "Missed"
+   ],
+   [
+    "24",
+    "San Jose Variety",
+    "5:20",
+    "8 min",
+    "Missed"
+   ]
+  ]
+ ],
+ "catch-up": [
+  [
+   [
+    true,
+    [
+     "Aling Nena Store",
+     "Closed both times"
+    ],
+    "Before noon",
+    "Jomar",
+    "8:20"
+   ],
+   [
+    true,
+    [
+     "JR Mini Mart",
+     "Route too long"
+    ],
+    "Any time",
+    "Jomar",
+    "8:44"
+   ],
+   [
+    true,
+    [
+     "Mabini Variety",
+     "Nobody at the counter"
+    ],
+    "Call first",
+    "Jomar",
+    "9:05"
+   ],
+   [
+    true,
+    [
+     "San Jose Variety",
+     "Owes PHP 560"
+    ],
+    "Any time",
+    "Jomar",
+    "9:20"
+   ],
+   [
+    true,
+    [
+     "Calajoan Store",
+     "Route too long"
+    ],
+    "Any time",
+    "Jomar",
+    "10:02"
+   ],
+   [
+    true,
+    [
+     "Golden Star Grocery",
+     "Shop has moved"
+    ],
+    "New address",
+    "Nica",
+    "8:15"
+   ],
+   [
+    true,
+    [
+     "Tabunok Corner Store",
+     "Route too long"
+    ],
+    "Any time",
+    "Nica",
+    "8:36"
+   ],
+   [
+    false,
+    [
+     "Basak Express",
+     "Closed for good, says a neighbour"
+    ],
+    "Check once",
+    "Nobody",
+    ""
+   ],
+   [
+    false,
+    [
+     "Pakigne Store",
+     "Asked us not to come"
+    ],
+    "Leave out",
+    "Nobody",
+    ""
+   ]
+  ]
+ ],
+ "shops": [
+  [
+   [
+    [
+     "JR Mini Mart",
+     "Minglanilla, Poblacion"
+    ],
+    "Mini mart",
+    "Every week",
+    "Today, 2:10 pm",
+    "2,280",
+    "(drawn)",
+    "1,240",
+    "Seen"
+   ],
+   [
+    [
+     "Aling Nena Store",
+     "Minglanilla, Tungkop"
+    ],
+    "Sari-sari",
+    "Every 2 weeks",
+    "Closed, 12:31 pm",
+    "1,085",
+    "(drawn)",
+    "0",
+    "Missed twice"
+   ],
+   [
+    [
+     "Golden Star Grocery",
+     "Talisay, Tabunok"
+    ],
+    "Grocery",
+    "Every week",
+    "Today, 1:48 pm",
+    "9,860",
+    "(drawn)",
+    "0",
+    "New address"
+   ],
+   [
+    [
+     "Tabunok Corner Store",
+     "Talisay, Tabunok"
+    ],
+    "Sari-sari",
+    "Every 2 weeks",
+    "Today, 11:40 am",
+    "1,120",
+    "(drawn)",
+    "0",
+    "Seen"
+   ],
+   [
+    [
+     "Mabini Variety",
+     "Minglanilla, Pob. Ward 2"
+    ],
+    "Sari-sari",
+    "Every 2 weeks",
+    "Closed, 10:21 am",
+    "640",
+    "(drawn)",
+    "0",
+    "Buying less"
+   ],
+   [
+    [
+     "San Jose Variety",
+     "Minglanilla, Calajoan"
+    ],
+    "Sari-sari",
+    "Every 2 weeks",
+    "Today, 12:52 pm",
+    "634",
+    "(drawn)",
+    "560",
+    "Seen"
+   ],
+   [
+    [
+     "Lourdes Store",
+     "Minglanilla, Linao"
+    ],
+    "Sari-sari",
+    "Every 2 weeks",
+    "Today, 10:02 am",
+    "494",
+    "(drawn)",
+    "0",
+    "Seen"
+   ],
+   [
+    [
+     "Mactan Pharmacy",
+     "Lapu-Lapu, Mactan"
+    ],
+    "Pharmacy",
+    "Every week",
+    "17 Dec",
+    "1,384",
+    "(drawn)",
+    "0",
+    "Seen"
+   ],
+   [
+    [
+     "Pardo Grocery",
+     "Cebu City South, Pardo"
+    ],
+    "Grocery",
+    "Every week",
+    "17 Dec",
+    "11,240",
+    "(drawn)",
+    "3,400",
+    "Seen"
+   ],
+   [
+    [
+     "Bulacao Store",
+     "Talisay, Bulacao"
+    ],
+    "Sari-sari",
+    "Every month",
+    "2 Oct",
+    "0",
+    "(drawn)",
+    "0",
+    "Not seen in 77 days"
+   ],
+   [
+    [
+     "Basak Express",
+     "Lapu-Lapu, Basak"
+    ],
+    "Mini mart",
+    "Every week",
+    "12 Nov",
+    "0",
+    "(drawn)",
+    "2,100",
+    "Closed for good?"
+   ],
+   [
+    [
+     "J.R. Minimart",
+     "Minglanilla, Poblacion"
+    ],
+    "Mini mart",
+    "Every month",
+    "Never",
+    "0",
+    "(drawn)",
+    "0",
+    "Same as JR Mini Mart?"
+   ]
+  ]
+ ],
+ "team": [
+  [
+   [
+    "Liza Cruz",
+    "Mandaue 04",
+    [
+     "28",
+     "of 30"
+    ],
+    "(drawn)",
+    "4:31 pm, Subangdako"
+   ],
+   [
+    "Paolo Villanueva",
+    "Talisay 02",
+    [
+     "24",
+     "of 28"
+    ],
+    "(drawn)",
+    "4:36 pm, Tabunok"
+   ],
+   [
+    "Jomar Reyes",
+    "Minglanilla 01",
+    [
+     "9",
+     "of 26"
+    ],
+    "(drawn)",
+    "1:12 pm, Tungkop"
+   ],
+   [
+    "Aira Flores",
+    "Lapu-Lapu 03",
+    [
+     "21",
+     "of 27"
+    ],
+    "(drawn)",
+    "4:28 pm, Basak"
+   ],
+   [
+    "Mark Dela Peña",
+    "Cebu North 01",
+    [
+     "26",
+     "of 26"
+    ],
+    "(drawn)",
+    "4:12 pm, Lahug"
+   ],
+   [
+    "Joy Ramos",
+    "Cebu South 02",
+    [
+     "18",
+     "of 24"
+    ],
+    "(drawn)",
+    "4:19 pm, Pardo"
+   ],
+   [
+    "Ramon Garcia",
+    "Consolacion 01",
+    [
+     "12",
+     "of 25"
+    ],
+    "(drawn)",
+    "3:05 pm, Tayud"
+   ],
+   [
+    "Nica Bautista",
+    "Mandaue 02",
+    [
+     "25",
+     "of 27"
+    ],
+    "(drawn)",
+    "4:38 pm, Ibabao"
+   ],
+   [
+    "Carlo Mendoza",
+    "Lapu-Lapu 01",
+    [
+     "22",
+     "of 24"
+    ],
+    "(drawn)",
+    "4:25 pm, Mactan"
+   ],
+   [
+    "Tess Navarro",
+    "Cebu North 03",
+    [
+     "0",
+     "of 24"
+    ],
+    "(drawn)",
+    "On leave until 20 Dec"
+   ],
+   [
+    "Dino Aquino",
+    "Talisay 01",
+    [
+     "19",
+     "of 26"
+    ],
+    "(drawn)",
+    "4:33 pm, Dumlog"
+   ],
+   [
+    "Grace Lim",
+    "Cebu South 01",
+    [
+     "23",
+     "of 25"
+    ],
+    "(drawn)",
+    "4:29 pm, Mambaling"
+   ],
+   [
+    "Noel Abella",
+    "Mandaue 01",
+    [
+     "24",
+     "of 26"
+    ],
+    "(drawn)",
+    "4:34 pm, Centro"
+   ],
+   [
+    "Ivy Salazar",
+    "Lapu-Lapu 02",
+    [
+     "20",
+     "of 25"
+    ],
+    "(drawn)",
+    "4:21 pm, Pusok"
+   ],
+   [
+    "Rico Manalo",
+    "Consolacion 02",
+    [
+     "16",
+     "of 24"
+    ],
+    "(drawn)",
+    "4:08 pm, Nangka"
+   ],
+   [
+    "Anna Sy",
+    "Cebu North 02",
+    [
+     "25",
+     "of 27"
+    ],
+    "(drawn)",
+    "4:37 pm, Banilad"
+   ],
+   [
+    "Bong Castro",
+    "Talisay 03",
+    [
+     "21",
+     "of 26"
+    ],
+    "(drawn)",
+    "4:30 pm, Lawaan"
+   ],
+   [
+    "Ella Uson",
+    "Minglanilla 02",
+    [
+     "17",
+     "of 25"
+    ],
+    "(drawn)",
+    "4:02 pm, Pakigne"
+   ]
+  ],
+  [
+   [
+    "Liza Cruz",
+    "19 to 21 Dec",
+    "3",
+    "Family event",
+    "4 of 15",
+    "Nica Bautista, 2 routes",
+    [
+     "Say no",
+     "Approve"
+    ]
+   ],
+   [
+    "Ramon Garcia",
+    "22 Dec",
+    "1",
+    "Clinic visit",
+    "7 of 15",
+    "Nobody free, 25 shops",
+    [
+     "Say no",
+     "Approve"
+    ]
+   ],
+   [
+    "Aira Flores",
+    "29 to 31 Dec",
+    "3",
+    "Travel home",
+    "9 of 15",
+    "Carlo Mendoza",
+    [
+     "Say no",
+     "Approve"
+    ]
+   ]
+  ]
+ ],
+ "leave": [
+  [
+   [
+    "Aira Flores",
+    "6",
+    "9",
+    "(drawn)",
+    "1",
+    "2 to 4 Sep"
+   ],
+   [
+    "Ramon Garcia",
+    "8",
+    "7",
+    "(drawn)",
+    "3",
+    "20 to 22 Oct"
+   ],
+   [
+    "Liza Cruz",
+    "11",
+    "4",
+    "(drawn)",
+    "0",
+    "9 to 13 Nov"
+   ],
+   [
+    "Tess Navarro",
+    "13",
+    "2",
+    "(drawn)",
+    "2",
+    "Away now"
+   ]
+  ]
+ ],
+ "tickets": [
+  [
+   [
+    "T-318",
+    [
+     "Fridge is warm, drinks won’t chill",
+     "Pardo Grocery, Cebu South"
+    ],
+    "Liza Cruz",
+    "(drawn)",
+    "Cooling team",
+    "Late by 3 days"
+   ],
+   [
+    "T-321",
+    [
+     "Rival took our counter space",
+     "JR Mini Mart, Minglanilla"
+    ],
+    "Jomar Reyes",
+    "(drawn)",
+    "Carmela Uy",
+    "Opened today"
+   ],
+   [
+    "T-320",
+    [
+     "Poster torn, needs a new one",
+     "Tabunok Corner Store, Talisay"
+    ],
+    "Paolo Villanueva",
+    "(drawn)",
+    "Paolo Villanueva",
+    "Poster on its way"
+   ],
+   [
+    "T-319",
+    [
+     "Expired stock, 14 cans",
+     "Mactan Pharmacy, Lapu-Lapu"
+    ],
+    "Aira Flores",
+    "(drawn)",
+    "Returns, Mandaue",
+    "Due today"
+   ],
+   [
+    "T-317",
+    [
+     "Wants credit, buys PHP 9,000 a week",
+     "Golden Star Grocery, Talisay"
+    ],
+    "Paolo Villanueva",
+    "(drawn)",
+    "Accounts",
+    "Papers sent"
+   ],
+   [
+    "T-316",
+    [
+     "Rack is broken",
+     "Ibabao Store, Mandaue"
+    ],
+    "Nica Bautista",
+    "(drawn)",
+    "Cooling team",
+    "Visit on Monday"
+   ],
+   [
+    "T-315",
+    [
+     "Owner changed",
+     "Basak Store, Lapu-Lapu"
+    ],
+    "Aira Flores",
+    "(drawn)",
+    "Carmela Uy",
+    "Waiting for a name"
+   ],
+   [
+    "T-314",
+    [
+     "Price tag shows last month",
+     "Lahug Mini Mart, Cebu North"
+    ],
+    "Anna Sy",
+    "(drawn)",
+    "Anna Sy",
+    "Next visit"
+   ],
+   [
+    "T-312",
+    [
+     "Late delivery, third time",
+     "Subangdako Mart, Mandaue"
+    ],
+    "Liza Cruz",
+    "(drawn)",
+    "Parcels",
+    "Late by 1 day"
+   ],
+   [
+    "T-311",
+    [
+     "Wrong shampoo sent",
+     "Tres Marias, Minglanilla"
+    ],
+    "Jomar Reyes",
+    "(drawn)",
+    "Mandaue warehouse",
+    "Swap on the next van"
+   ],
+   [
+    "T-309",
+    [
+     "Asks for a bigger rack",
+     "Store 88, Minglanilla"
+    ],
+    "Jomar Reyes",
+    "(drawn)",
+    "Carmela Uy",
+    "Not started"
+   ],
+   [
+    "T-308",
+    [
+     "Shop is being painted, come in January",
+     "Bulacao Store, Talisay"
+    ],
+    "Dino Aquino",
+    "(drawn)",
+    "Nobody",
+    "Parked"
+   ]
+  ]
+ ],
+ "steps-list": [
+  [
+   [
+    [
+     "Regular shop visit",
+     "Every route, every week"
+    ],
+    "(drawn)",
+    "38 routes",
+    "1,742",
+    "97%",
+    "Version 5 ready"
+   ],
+   [
+    [
+     "New shop",
+     "The first time you call"
+    ],
+    "(drawn)",
+    "38 routes",
+    "38",
+    "91%",
+    "Version 2"
+   ],
+   [
+    [
+     "Big store",
+     "Supermarkets and chains"
+    ],
+    "(drawn)",
+    "6 people",
+    "61",
+    "88%",
+    "Version 7"
+   ],
+   [
+    [
+     "Catch-up",
+     "A shop that was missed"
+    ],
+    "(drawn)",
+    "When needed",
+    "74",
+    "99%",
+    "Version 1"
+   ],
+   [
+    [
+     "Collect money only",
+     "Shops on credit"
+    ],
+    "(drawn)",
+    "When needed",
+    "43",
+    "100%",
+    "Version 3"
+   ],
+   [
+    [
+     "Moved or closed",
+     "Nobody sells there now"
+    ],
+    "(drawn)",
+    "When needed",
+    "12",
+    "100%",
+    "Version 1"
+   ]
+  ]
+ ],
+ "steps-edit": [
+  [
+   [
+    "Sari-sari store",
+    "All 8",
+    "6,210"
+   ],
+   [
+    "Mini mart",
+    "All 8",
+    "1,480"
+   ],
+   [
+    "Pharmacy",
+    "6, no rack",
+    "890"
+   ],
+   [
+    "Market stall",
+    "5, no credit",
+    "560"
+   ]
+  ],
+  [
+   [
+    "Sachet strips",
+    "Ours",
+    "Strips",
+    "Yes",
+    "Down by half"
+   ],
+   [
+    "Counter rack",
+    "Ours",
+    "Shelves filled",
+    "Yes",
+    "Under 2 of 4"
+   ],
+   [
+    "Poster",
+    "Ours",
+    "Seen or not",
+    "Yes",
+    "Gone"
+   ],
+   [
+    "Sachet strips",
+    "Rival",
+    "Strips",
+    "No",
+    "More than ours"
+   ],
+   [
+    "Rival rack",
+    "Rival",
+    "Seen or not",
+    "No",
+    "New"
+   ]
+  ]
+ ],
+ "photo-review": [
+  [
+   [
+    "Our strips",
+    "11",
+    "12",
+    "24"
+   ],
+   [
+    "Our rack shelves",
+    "3 of 4",
+    "3",
+    "4 of 4"
+   ],
+   [
+    "Our poster",
+    "Not seen",
+    "",
+    "Seen"
+   ],
+   [
+    "Rival strips",
+    "22",
+    "20",
+    "10"
+   ]
+  ]
+ ]
+}

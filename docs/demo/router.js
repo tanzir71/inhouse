@@ -18,7 +18,7 @@ export function router(data,demo){
         params=screen.path.includes(':number')?{number:examples.number}:screen.path.includes(':code')?
           {code:screen.key.endsWith('delivered')?'sample-delivered-link-for-demo':examples.code}:{}
       }
-      if(screen.tool==='visits')params.token='example-visit'
+      if(screen.tool==='visits')params={token:'example-visit',id:screen.kind==='phone'?'jr':'regular'}
       if(screen.tool==='pay')params.id=screen.key==='pay/claim'?'claim-november':screen.path.startsWith('/pay/runs')?'week-50':'november'
       return {...screen,query,params,seeing:true}
     }
