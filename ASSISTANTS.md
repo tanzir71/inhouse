@@ -34,9 +34,9 @@ Send JSON-RPC by POST to the installation's `mcp` path. Use HTTPS and an Authori
 The same key works in a private terminal. Set INHOUSE_ASSISTANT_KEY through a secret store. Read JSON from standard input to keep private details out of command history.
 
 ```sh
-php server/inhouse actions --json
-php server/inhouse act parcels.list_runs --input='{}'
-php server/inhouse act parcels.plan_run --dry-run --input=-
+node out/enterprise/main.js actions --json
+node out/enterprise/main.js act parcels.list_runs --input='{}'
+node out/enterprise/main.js act parcels.plan_run --dry-run --input=-
 ```
 
 ## Human decisions

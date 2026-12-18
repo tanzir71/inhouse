@@ -2,6 +2,8 @@
 
 ## In development
 
+- Move the existing six tools to a TypeScript server and PostgreSQL. Separate the enterprise archive, deployment, worker, migrations and recovery from the optional startup prototype. Keep the browser demo on synthetic data.
+
 - Keep photo counts numeric when a phone reconnects. Exclude rival products and racks when a supervisor counts the marks. Added shop photo annotations to the example, label print checks and tests for the totals shown across all six tools.
 
 - Show a loading message and retry interrupted styles and read-only data files. The browser never resubmits a change as part of loading a page.

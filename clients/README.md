@@ -2,7 +2,7 @@
 
 Use these clients on your backend. Keep the current sign-in and match each signed-in account to its Inhouse person ID. In Access, open **Add to an app**, select the actions this server can ask about and save its private app key. One key per application lets you stop a single integration.
 
-Set `INHOUSE_URL` to the HTTPS base address of your installation, including any path prefix. Put `INHOUSE_APP_KEY` in your server's secret store. Keep both out of browser code. Use Node 20+, Python 3.10+ or PHP 8.2+ with cURL.
+Set `INHOUSE_URL` to the HTTPS base address of your installation. Put `INHOUSE_APP_KEY` in your server's secret store. Keep both out of browser code. Use Node 24 or Python 3.10+.
 
 ## Protect each endpoint
 
@@ -21,13 +21,6 @@ if not can(user.id, "parcels.list_orders", place=hub.id):
     return "Access denied", 403
 ```
 
-```php
-require_once 'inhouse.php';
-if (!\InhouseClient\can($personId, 'parcels.list_orders', ['place'=>$hubId])) {
-    http_response_code(403);
-    exit;
-}
-```
 
 For a rider, include `record.rider_id`. For a person on a route, include `record.person_id`. Decisions involving a second person need the original actor in `made_by`, `held_by`, `typed_by`, `asked_by` or `about_id` as appropriate. An action above an approval limit returns false. When the server is unreachable or the key is revoked the clients return false.
 

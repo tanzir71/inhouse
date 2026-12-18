@@ -51,7 +51,7 @@ const precache=[...files.keys()].filter(name=>name.startsWith('demo/')&&!name.en
 const digest=createHash('sha256')
 for(const file of precache)digest.update(file).update(files.get(file))
 write('demo/precache.js','self.assetRevision='+JSON.stringify(digest.digest('hex').slice(0,16))+';\nself.assets='+JSON.stringify(precache.map(name=>name.slice(5)))+';\n')
-if(process.argv.includes('--release'))release(files,status.version)
+if(process.argv.includes('--release')||process.argv.includes('--startup'))release(files,status.version,process.argv.includes('--startup'))
 if (process.argv.includes('--check')) {
   for (const [file, data] of files) {
     if (!data.equals(fs.readFileSync('docs/' + file))) throw Error('Outdated file: ' + file)

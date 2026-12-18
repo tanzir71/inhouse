@@ -14,7 +14,7 @@
     ],
     [
      "Runs on",
-     "Shared hosting, or your own server"
+     "Node.js and PostgreSQL on your server"
     ],
     [
      "Release",

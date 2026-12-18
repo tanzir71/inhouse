@@ -5,7 +5,7 @@ export function setupExample(ctx){
   const ready=!q.has('start'),small=q.has('small')
   const group=small?'Parcels and Access':'Parcels, Pay and Access'
   const steps=[
-    ['Install '+group,'A new folder on the host','Remove the folder'],
+    ['Install '+group,'A private PostgreSQL database','Restore a verified backup'],
     ['Add the example firm','Made-up records in this browser','Clear examples'],
     ['Match the order columns','Read only the header row','Change the mapping'],
     ['Choose who can approve cash','Roles for the team','Undo within 7 days'],
@@ -21,8 +21,8 @@ export function setupExample(ctx){
     ${button('Use this plan',()=>filters({start:null}),'p','',ready)}
     ${button(small?'Include Pay':'Leave Pay out',()=>filters({small:small?null:1,start:1}))}
     ${button(q.has('commands')?'Hide commands':'Show the commands first',()=>filters({commands:q.has('commands')?null:1}))}</div>
-    ${q.has('commands')?html`<pre class="rule-sql">php server/inhouse plan --json
-php server/inhouse check --json</pre>`:nothing}
+    ${q.has('commands')?html`<pre class="rule-sql">node out/enterprise/main.js plan --json
+node out/enterprise/main.js check --json</pre>`:nothing}
     ${ready?html`<p class="setup-me">Yes, go ahead.</p>
       <h2>Review the example</h2>
       ${line('Example company','Tandem Couriers')}${line('Order file','64 orders')}
@@ -30,7 +30,7 @@ php server/inhouse check --json</pre>`:nothing}
       ${jump('/see/parcels/import','Review the file','bt p')} ${jump('/system-check','Open the demo checks','bt')}`:nothing}</div>
     </section><aside><div class="bar"><b>Your setup</b><span class="sp"></span>${small?2:3} tools</div>
     <div class="pad">${['Parcels','Access',...(small?[]:['Pay'])].map(tool=>line(tool,ready?'In this plan':'Proposed'))}
-      <h2>Where it lives</h2><p>This example stays in the browser. A private installation keeps its records in a SQLite file on your host.</p>
+      <h2>Where it lives</h2><p>This example stays in the browser. A private installation keeps its records in PostgreSQL on your own infrastructure.</p>
       <h2>Left for a person</h2><ul><li>Change the starter password</li><li>Choose a separate approver</li><li>Keep a backup on another disk</li></ul>
       <div class="action-strip">${button('Clear the plan',()=>filters({start:1,small:null,commands:null}))}
       ${button('Open the demo',()=>go('/parcels/orders'),'p')}</div>

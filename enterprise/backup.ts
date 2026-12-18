@@ -1,0 +1,208 @@
+import { createHash } from 'node:crypto'
+import { mkdir, open, readdir, readFile, writeFile } from 'node:fs/promises'
+import { basename, join, resolve } from 'node:path'
+import type { Context } from './actions.js'
+import { intact } from './audit.js'
+import { bad, decode, digest, encode, equal, missing, now, storage, uid } from './core.js'
+import { type Database, type Store, connect, identifier } from './database.js'
+import { fileName } from './files.js'
+import { prepareStorage } from './install.js'
+
+async function tables(db: Database) {
+  return (
+    await db.all(
+      "SELECT tablename FROM pg_tables WHERE schemaname='public' AND tablename<>'inhouse_migration' ORDER BY tablename",
+    )
+  ).map((r) => String(r.tablename))
+}
+async function schema(db: Database) {
+  return db.all('SELECT name,checksum FROM inhouse_migration ORDER BY name')
+}
+async function counts(db: Database) {
+  const result: Record<string, number> = {}
+  for (const t of await tables(db)) result[t] = await db.value('SELECT count(*) FROM ' + identifier(t))
+  return result
+}
+export async function snapshot(db: Database, folder: string, id: string) {
+  const files: Record<string, string> = {},
+    totals: Record<string, number> = {}
+  if (!(await intact(db))) bad('Check the activity log before making a backup.')
+  await mkdir(join(folder, 'files'), { mode: 0o700, recursive: true })
+  const hash = createHash('sha256')
+  const handle = await open(join(folder, 'rows.enc'), 'wx', 0o600)
+  let bytes = 0
+  try {
+    for (const table of await tables(db)) {
+      totals[table] = 0
+      await db.sql('DECLARE batches NO SCROLL CURSOR FOR SELECT * FROM ' + identifier(table))
+      for (;;) {
+        const rows = await db.all('FETCH 128 FROM batches')
+        if (!rows.length) break
+        const line = db.seal(encode({ table, rows })) + '\n'
+        await handle.writeFile(line)
+        hash.update(line)
+        bytes += line.length
+        totals[table] += rows.length
+        if (table === 'file')
+          for (const row of rows) {
+            if (!row.path) continue
+            if (!fileName.test(row.path)) bad('Invalid stored file.')
+            const data = await readFile(join(storage, 'files', row.path))
+            if (!equal(digest(data), row.sha256)) bad('Check the stored file hashes.')
+            const sealed = db.seal(data.toString('base64'))
+            await writeFile(join(folder, 'files', row.path), sealed, { flag: 'wx', mode: 0o600 })
+            files[row.path] = row.sha256
+            bytes += sealed.length
+          }
+      }
+      await db.sql('CLOSE batches')
+    }
+    await handle.sync()
+  } finally {
+    await handle.close()
+  }
+  const body = encode({
+    id,
+    at: now(),
+    schema: await schema(db),
+    database: hash.digest('hex'),
+    counts: totals,
+    files,
+  })
+  await writeFile(join(folder, 'manifest.json'), encode({ body, mac: db.hash('backup', body) }), {
+    flag: 'wx',
+    mode: 0o600,
+  })
+  return { backup: id, counts: totals, bytes }
+}
+export async function backup(db: Database, _insideAction = false) {
+  const id = uid(),
+    folder = join(storage, 'backups', id)
+  // A separate MVCC snapshot keeps the action transaction writable.
+  const result = await db.store.transaction((reader) => snapshot(reader, folder, id), {
+    readOnly: true,
+    retries: 0,
+  })
+  await db.add('backup', {
+    id,
+    at: now(),
+    path: id,
+    bytes: result.bytes,
+    opened: 1,
+    counted: encode(result.counts),
+  })
+  return result
+}
+export async function readSnapshot(db: Database, from: string, target?: string) {
+  const { body, mac } = decode(await readFile(join(from, 'manifest.json'), 'utf8'))
+  if (!equal(db.hash('backup', body), mac)) bad('The backup does not match these keys.')
+  const manifest = decode(body)
+  if (encode(manifest.schema) !== encode(await schema(db))) bad('Use the same schema as the backup.')
+  const totals: Record<string, number> = Object.fromEntries((await tables(db)).map((t) => [t, 0]))
+  const file = await open(join(from, 'rows.enc'), 'r'),
+    hash = createHash('sha256')
+  try {
+    for await (const line of file.readLines()) {
+      hash.update(line + '\n')
+      const { table, rows } = decode(db.open(line))
+      if (!Object.hasOwn(totals, table)) bad('Unknown table in backup.')
+      totals[table] += rows.length
+      if (target) {
+        const columns = Object.keys(rows[0]).map(identifier).join(',')
+        const name = identifier(table)
+        await db.sql(
+          'INSERT INTO ' +
+            name +
+            ' (' +
+            columns +
+            ') SELECT ' +
+            columns +
+            ' FROM json_populate_recordset(NULL::' +
+            name +
+            ',?::json)',
+          [encode(rows)],
+        )
+      }
+    }
+  } finally {
+    await file.close()
+  }
+  if (!equal(hash.digest('hex'), manifest.database) || encode(totals) !== encode(manifest.counts))
+    bad('The database has changed since the backup.')
+  for (const [filename, sum] of Object.entries(manifest.files)) {
+    if (!fileName.test(filename)) bad('Invalid backup file.')
+    const data = Buffer.from(db.open(await readFile(join(from, 'files', filename), 'utf8')), 'base64')
+    if (digest(data) !== sum) bad('One of the files did not match the backup.')
+    if (target) await writeFile(join(target, 'files', filename), data, { flag: 'wx', mode: 0o600 })
+  }
+  return { restored: manifest.id, counts: totals }
+}
+export async function restore(store: Store, from: string, target: string) {
+  target = resolve(target)
+  if (
+    (
+      await readdir(target).catch((e) => {
+        if (e.code === 'ENOENT') return []
+        throw e
+      })
+    ).length
+  )
+    bad('Restore into an empty private folder.')
+  return store.transaction(
+    async (db) => {
+      await db.lock('install')
+      if (Object.values(await counts(db)).some((n) => n !== 0))
+        bad('Restore into an empty, migrated PostgreSQL database.')
+      await prepareStorage(target)
+      await db.sql('SET CONSTRAINTS ALL DEFERRED')
+      const data = await readSnapshot(db, from, target)
+      await db.sql('SET CONSTRAINTS ALL IMMEDIATE')
+      if (!(await intact(db)) || encode(await counts(db)) !== encode(data.counts))
+        bad('The restored database did not match the backup.')
+      for (const r of await db.all(
+        "SELECT table_name,column_name FROM information_schema.columns WHERE table_schema='public' AND is_identity='YES'",
+      )) {
+        const name = identifier(r.table_name),
+          col = identifier(r.column_name)
+        await db.sql(
+          'SELECT setval(pg_get_serial_sequence(?,?),coalesce(max(' + col + '),0)+1,false) FROM ' + name,
+          [name, r.column_name],
+        )
+      }
+      for (const [table, field] of Object.entries({
+        session: 'revocation',
+        link: 'revoked_at',
+        login_code: 'used_at',
+        track_code: 'used_at',
+        shop_key: 'stopped_at',
+        passkey: 'revoked_at',
+        app_key: 'stopped_at',
+        assistant: 'stopped_at',
+      })) {
+        await db.sql(`UPDATE ${table} SET ${field}=? WHERE ${field} IS NULL`, [now()])
+      }
+      await db.sql('DELETE FROM credential_challenge')
+      await db.sql('UPDATE shop_news SET is_on=0')
+      await db.sql('UPDATE delivery_queue SET tries=5 WHERE sent_at IS NULL')
+      return { ...data, destination: target }
+    },
+    { retries: 0 },
+  )
+}
+export async function restoreBackup(c: Context) {
+  const b = (await c.db.row('backup', c.input.backup)) ?? missing()
+  if (!/^[A-Z0-9]{26}$/.test(b.id)) missing()
+  const url = process.env.INHOUSE_RESTORE_DATABASE_URL
+  if (!url || url === process.env.DATABASE_URL) bad('Configure a separate empty recovery database first.')
+  const store = connect(url)
+  try {
+    const { counts, restored, destination } = await restore(
+      store,
+      join(storage, 'backups', b.id),
+      join(storage, 'restored-' + uid()),
+    )
+    return { counts, restored, directory: basename(destination) }
+  } finally {
+    await store.close()
+  }
+}

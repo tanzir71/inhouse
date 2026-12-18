@@ -99,9 +99,8 @@ export async function addApp(ctx){
   if(!res.ok)return denied(ctx,'access.list_apps',res.say)
   const q=ctx.route.query,lang=q.get('lang')||'Node'
   const examples={Node:"import {can} from './inhouse.mjs'\nif (!await can(user.id, 'parcels.list_orders', {place: hub})) {\n  return response.sendStatus(403)\n}",
-    Python:"from inhouse import can\nif not can(user.id, 'parcels.list_orders', place=hub):\n    return 'Access denied', 403",
-    PHP:"require_once 'inhouse.php';\nif (!\\InhouseClient\\can($userId, 'parcels.list_orders', ['place'=>$hub])) {\n    http_response_code(403);\n    exit;\n}"}
-  const example=examples[lang]||examples.Node
+    Python:"from inhouse import can\nif not can(user.id, 'parcels.list_orders', place=hub):\n    return 'Access denied', 403"}
+  const example=Object.hasOwn(examples,lang)?examples[lang]:examples.Node
   return shell(ctx,{title:'Add Access to your own app',actions:[button('Connect an app',()=>register(ctx),'p')],body:html`<div class="access-form">
     <section><h2>Protect an action</h2><p>Keep your sign-in. Map a signed-in account to its Inhouse person ID on your server. Pick the action and workplace for each endpoint.</p>
     ${tools(...Object.keys(examples).map(k=>button(k,()=>filters({lang:k}),lang===k?'s p':'s')))}

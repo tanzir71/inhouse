@@ -1,5 +1,5 @@
 {
- "about": "Worked examples. The browser code and the PHP code both run every one of these. Money is in the smallest unit, except statement_line and its table, which are whole rupees as on the statement.",
+ "about": "Worked examples. The browser and the TypeScript server both run every one of these. Money is in the smallest unit, except statement_line and its table, which are whole rupees as on the statement.",
  "cases": {
   "price_of_a_parcel": [
    {"given": {

@@ -121,18 +121,18 @@
   "team": [
     [
       "",
-      "3 to 50 people",
-      "50 to 5,000 people"
+      "Small teams",
+      "Larger teams"
     ],
     [
       "Runs on",
-      "Shared hosting",
+      "A private server",
       "Your servers or cloud"
     ],
     [
       "Database",
-      "SQLite, one file",
-      "Postgres, with a test copy beside it"
+      "PostgreSQL",
+      "PostgreSQL with a separate test database"
     ],
     [
       "Sign-in",
@@ -141,7 +141,7 @@
     ],
     [
       "Approvals",
-      "One person",
+      "By role",
       "Two people, by amount and place"
     ],
     [

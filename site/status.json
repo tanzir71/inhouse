@@ -20,7 +20,7 @@
     "browser_tools": true,
     "passkeys": false,
     "company_sign_in": false,
-    "postgres": false,
+    "postgres": true,
     "merchant_pages": true,
     "setups": true,
     "add_to_your_app": true

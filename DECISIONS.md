@@ -1,5 +1,11 @@
 # Decisions
 
+## Main deployment
+
+TypeScript on Node.js LTS and PostgreSQL are the primary server stack. Some organizations exclude PHP from their environments. Keep the main server, jobs, CLI, packaging, recovery and verification independent of PHP. The original PHP/SQLite development build is a separate option for small startups at a later date. Its verification results do not establish readiness for enterprise deployments.
+
+Preserve the current features, approvals, action names, company boundary, operator tasks and static demo. Keep new product work for the next milestone. Document measured capacity and remaining limitations before making deployment claims.
+
 ## Initial build
 
 - Publish work directly on main in visitor-first increments. At the owner's request, testing and verification gates run after the full implementation, before release. Existing contracts remain in effect.
@@ -54,3 +60,9 @@ A visit records the count typed by the worker. If a reviewer replaces that count
 The demo keeps working controls, current totals and permission checks even when the reference picture shows a different number or a different role. It leaves out simulated phone status bars. Screen comparisons still flag differences in spacing, row content, mobile controls and page length. Several website sections depend on which features are verified. Keep the site at demo status while these differences and the [remaining checks](TESTING.md) are open.
 
 Local PHP verification uses SQLite and a file sender. Testing has covered locally generated passkey assertions, a simulated camera, browser print output and throttled Chrome. Real phone, reader, printer and authenticator checks, an independent Access review, an HTTPS host and a real messaging service remain outstanding. A private development archive is built locally. No production release has been published.
+
+## Enterprise implementation
+
+The private API and worker share PostgreSQL and a private file directory. The Node.js service validates the existing action contracts and imports the same deterministic calculations as the browser. PostgreSQL transactions cover business writes, approvals, the audit chain and replay receipts. Transaction-scoped locks coordinate duplicate requests across processes. The deployment uses separate schema and runtime roles. The public static site has no database connection.
+
+The PostgreSQL installer creates a new workspace. No customer data migration or automatic import of prototype databases is included. The startup prototype remains separate. Production rollout, workload-specific capacity validation, live sender checks and independent security review remain open.

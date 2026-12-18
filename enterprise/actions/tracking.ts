@@ -1,0 +1,362 @@
+import { phone } from '../access.js'
+import { Context } from '../actions.js'
+import { type Row, bad, decode, denied, encode, equal, fail, fields, missing, now, uid } from '../core.js'
+import { type Database, company } from '../database.js'
+import { dateString, localDate, timestamp, unix } from '../dates.js'
+import { count, defaults, nonempty, values } from '../records.js'
+import { Rules } from '../rules.js'
+import { code, limit, makeLink, queueNotice } from '../sessions.js'
+import { many, parcel, PARCEL_FROM, PARCEL_SELECT } from './parcels.js'
+
+export const TRACK_STATUS: Row = {
+  new: 'To pick up',
+  picked_up: 'Picked up',
+  at_hub: 'At last hub',
+  between_hubs: 'On the road',
+  on_run: 'Out for delivery',
+  delivered: 'Delivered',
+  failed: 'Couldn’t deliver',
+  returning: 'Returning',
+  returned: 'Returned',
+  cancelled: 'Cancelled',
+  missing: 'Missing',
+}
+
+export const TRACK_SLOTS: Row = { am: '9 am to noon', noon: 'Noon to 3 pm', pm: '3 to 6 pm', evening: '6 to 9 pm' }
+
+export async function trackingView(c: Context, p: Row, mode: string): Promise<any> {
+  let match
+  if (p.hidden || p.made_at <= now(-90 * 86400) || p.closed_at) {
+    missing()
+  }
+  const db = c.db
+  const zone = (await company(db)).zone
+  const time = localDate(p?.done_at ?? p?.eta ?? 'now').setZone(zone)
+  const today = localDate('now', zone).toFormat('yyyy-MM-dd')
+  const date = p.done_at ? time.toFormat('yyyy-MM-dd') : (p?.want_day ?? time.toFormat('yyyy-MM-dd'))
+  let result: Row = { place: TRACK_STATUS[p.status], area: p.area, day: date === today ? 'today' : date }
+  if (mode === 'number') {
+    return result
+  }
+  const page = await db.row('merchant_page', p.merchant_id, 'merchant_id')
+  const show = decode(page?.show ?? null)
+  result.first_name = String(String(p.recipient ?? '').trim()).split(new RegExp('\\s+', 'u'))[0]
+  let street: any = ''
+  for (let part of values(String(p.address).split(','))) {
+    if (
+      (match = new RegExp(
+        '\\b(?:road|street|rd|avenue|lane|st|ave|drive|way|boulevard|blvd|highway|hwy|close|crescent)\\b',
+        'iu',
+      ).exec(part))
+    ) {
+      street = String(part).slice(0, match.index + match[0].length)
+      street = String(String(street).replace(new RegExp('^\\s*\\d+\\w*\\s+', 'g'), '') ?? '').trim()
+      if (
+        new RegExp(
+          '(?:\\b(?:house|door|apt|flat|room|apartment|unit|suite|floor|gate|block)\\b|#|\\d{6})',
+          'iu',
+        ).test(street)
+      ) {
+        street = ''
+      }
+      break
+    }
+  }
+  result.street = street ? street : p.area
+  result.hour = p.done_at
+    ? time.toFormat('h:mm a').toLowerCase()
+    : (TRACK_SLOTS?.[p?.want_slot ?? ''] ?? (p.eta ? time.toFormat('h:mm a').toLowerCase() : 'Time pending'))
+  result.stops_left = 0
+  if ((show?.amount ?? show?.to_pay ?? true) !== false) {
+    result.to_pay = p.paid_first ? 0 : p.cash
+  }
+  if (p.status === 'on_run' && !!nonempty(p?.run_id)) {
+    result.stops_left = Math.trunc(
+      Number(
+        await db.value('SELECT count(*) FROM stop WHERE run_id=? AND n<? AND done_at IS NULL', [p.run_id, p.stop]),
+      ) || 0,
+    )
+    result.rider_first_name = String(String(p?.rider_name ?? '').trim()).split(' ')[0]
+    result.rider_phone = (await db.value("SELECT phone FROM person WHERE id=? AND state='active'", [p.rider_id]))
+      ? await db.value("SELECT phone FROM person WHERE id=? AND state='active'", [p.rider_id])
+      : null
+    if (p.eta && timestamp(p.eta) < unix() - 1800) {
+      result.hour = 'Running late · expected by ' + localDate('+1 hour', zone).toFormat('h:mm a').toLowerCase()
+    }
+  }
+  if (mode === 'code' && p.status === 'delivered') {
+    result.photo = p?.photo_id ?? null
+    result.signature = p?.signature ?? null
+  }
+  result = fields(result, Rules.tracking_shows({ opened_by: mode }).shows)
+  if (!!nonempty(show?.contents) || !!nonempty(show?.inside)) {
+    result.contents = p.contents
+  }
+  if (page) {
+    result.brand = defaults(fields(page, ['name', 'address', 'line', 'colour']), {
+      languages: decode(page.languages),
+      show: { ...show },
+    })
+  }
+  return result
+}
+
+export async function publicLimit(c: Context, kind: string, units: number = 1): Promise<string> {
+  const db = c.db
+  const hash = db.hash('visitor', c.options.address ?? 'local')
+  await db.lock('public:' + hash)
+  await db.sql('DELETE FROM public_look WHERE at<?', [now(-86400)])
+  const row = await db.one(
+    'SELECT COALESCE(sum(asked),0) AS n,COALESCE(sum(not_found),0) AS missed,max(at) AS latest FROM public_look WHERE who_hash=? AND kind=? AND at>?',
+    [hash, kind, now(-3600)],
+  )
+  const max = defaults(await db.setting('tracking_limits', []), {
+    number: 60,
+    misses: 20,
+    send_code: 5,
+    try_code: 25,
+    phone: 3,
+  })
+  if (!row) missing()
+  const n = Math.trunc(Number(row.n) || 0)
+  const stop =
+    kind === 'number'
+      ? row.missed >= max.misses ||
+        (n + units > max.number &&
+          timestamp(row?.latest ?? '1970-01-01') + Math.min(3600, 5 * Math.max(1, n + units - max.number)) >
+            unix())
+      : n + units > max[kind]
+  if (stop) {
+    fail('over_limit', 'Please wait before looking again.')
+  }
+  return hash
+}
+
+export async function registerLook(
+  db: Database,
+  hash: string,
+  kind: string,
+  units: number = 1,
+  notFound: number = 0,
+): Promise<void> {
+  await db.add('public_look', { who_hash: hash, kind, at: now(), asked: units, not_found: notFound })
+}
+
+export async function publicParcel(
+  db: Database,
+  number: string | null,
+  phoneValue: string | null = null,
+): Promise<any | null> {
+  if (!number && !phoneValue) {
+    return null
+  }
+  const field = number ? 'p.code' : 'p.phone'
+  return await db.one(
+    PARCEL_SELECT +
+      PARCEL_FROM +
+      ` WHERE ${field}=? AND p.hidden=0 AND p.made_at>? AND p.closed_at IS NULL ORDER BY p.made_at DESC LIMIT 1`,
+    [number ? number : phone(phoneValue ?? ''), now(-90 * 86400)],
+  )
+}
+
+export async function trackNumbers(c: Context): Promise<any> {
+  let number
+  let row
+  const numbers = c.input.numbers
+  many(numbers, 50)
+  const hash = await publicLimit(c, 'number', count(numbers))
+  const results: any[] = []
+  let misses = 0
+  for (let typed of values(numbers)) {
+    number = Rules.typed_number({ typed })?.number ?? null
+    row = await publicParcel(c.db, number)
+    results.push(nonempty(row) ? await trackingView(c, row, 'number') : null)
+    if (!nonempty(row)) {
+      ++misses
+    }
+  }
+  await registerLook(c.db, hash, 'number', count(numbers), misses)
+  return results
+}
+
+export async function trackCode(c: Context, request: boolean): Promise<Row> {
+  let max
+  let id
+  let codeValue
+  let attempts
+  const db = c.db
+  const i = c.input
+  const kind = request ? 'send_code' : 'try_code'
+  const hash = await publicLimit(c, kind)
+  await registerLook(db, hash, kind)
+  const p = await publicParcel(db, i?.parcel ?? null, i?.phone ?? null)
+  if (p) await db.lock('tracking-code:' + p.id)
+  const previous = p
+    ? await db.one('SELECT * FROM track_code WHERE parcel_id=? ORDER BY rowid DESC LIMIT 1', [p.id])
+    : null
+  const blocked = previous && previous.blocked_until > now()
+  if (request) {
+    max = (await db.setting('tracking_limits', []))?.phone ?? 3
+    if (p && !blocked && (await limit(db, 'tracking-phone', p.phone, max, 3600))) {
+      id = uid()
+      codeValue = code()
+      await db.sql('UPDATE track_code SET used_at=? WHERE parcel_id=? AND used_at IS NULL', [now(), p.id])
+      await db.add('track_code', {
+        id,
+        parcel_id: p.id,
+        phone_hash: db.hash('phone', p.phone),
+        code_hash: db.hash('code-' + id, codeValue),
+        made_at: now(),
+        ends_at: now(300),
+      })
+      await queueNotice(db, p.phone, 'Your parcel code is ' + codeValue + '. It lasts five minutes.', 'code')
+    }
+    return { say: 'If the number is on a parcel, a code is on its way.' }
+  }
+  const failValue: Row = {
+    opened: false,
+    say: 'This code did not work. Check the six numbers or request another code.',
+  }
+  if (
+    !previous ||
+    blocked ||
+    previous.used_at ||
+    previous.ends_at <= now() ||
+    previous.tries >= 5 ||
+    !equal(previous.phone_hash, db.hash('phone', p.phone))
+  ) {
+    return failValue
+  }
+  if (!equal(previous.code_hash, db.hash('code-' + previous.id, i.code))) {
+    attempts = previous.tries + 1
+    await db.update('track_code', previous.id, {
+      tries: attempts,
+      blocked_until: attempts >= 5 ? now(3600) : null,
+    })
+    return failValue
+  }
+  await db.update('track_code', previous.id, { used_at: now() })
+  return { opened: true, parcel: p.code, link: await makeLink(db, 'customer', p.id, null, 900, true) }
+}
+
+export async function tracking(c: Context): Promise<any> {
+  let links
+  let p
+  let link
+  let today
+  let attributes
+  let problem
+  let data
+  let returnValue
+  let days
+  const db = c.db
+  const i = c.input
+  if (c.name === 'parcels.make_links') {
+    links = []
+    for (let number of values(many(i.parcels))) {
+      p = await parcel(c, number)
+      if (p.hidden) {
+        missing()
+      }
+      links.push({ parcel: number, link: await makeLink(db, 'customer', p.id, null, 604800) })
+    }
+    return links
+  }
+  if (!!nonempty(c.options.dry_run)) {
+    denied('Open the customer page to continue.')
+  }
+  if (c.name === 'parcels.track_number') {
+    return await trackNumbers(c)
+  }
+  if (values(['parcels.send_track_code', 'parcels.open_with_code']).includes(c.name)) {
+    return await trackCode(c, c.name === 'parcels.send_track_code')
+  }
+  link = c.who.link ?? missing()
+  if (link.kind !== 'customer') {
+    missing()
+  }
+  p = await parcel(c, link.about_id, true)
+  if (p.hidden || p.made_at <= now(-90 * 86400)) {
+    missing()
+  }
+  const id = p.id
+  if (c.name === 'parcels.open_tracking_link') {
+    return defaults(
+      { number: p.code, shop: p.merchant_name },
+      await trackingView(c, p, link.proof ? 'code' : 'link'),
+    )
+  }
+  if (c.name === 'parcels.pick_time') {
+    today = localDate('now', (await company(db)).zone).toFormat('yyyy-MM-dd')
+    if (
+      values(['delivered', 'returning', 'returned', 'cancelled']).includes(p.status) ||
+      i.day < today ||
+      i.day > Rules.arrival(today, 5) ||
+      dateString('w', timestamp(i.day)) === '0'
+    ) {
+      bad('Choose an available delivery time.')
+    }
+    if ((i?.instructions ?? '') === 'guard' && p.cash && !p.paid_first) {
+      bad('The courier needs to confirm payment first.')
+    }
+    attributes = {
+      want_day: i.day,
+      want_slot: i.slot,
+      instructions: i?.instructions ?? 'call',
+      who_takes: encode(i?.who ?? []),
+      note: i?.note ?? null,
+    }
+    problem = await db.one(
+      'SELECT * FROM problem WHERE parcel_id=? AND answered_at IS NULL ORDER BY opened_at DESC LIMIT 1',
+      [id],
+    )
+    if (problem) {
+      if (p.tries >= 3) {
+        bad('Please contact the courier about this parcel.')
+      }
+      await c.update('problem', problem.id, {
+        answer: 'customer_picks',
+        answer_day: i.day,
+        answer_slot: i.slot,
+        answered_by_kind: 'customer',
+        answered_at: now(),
+      })
+    }
+    await c.update('parcel', id, attributes)
+    return fields(i, ['day', 'slot'])
+  }
+  if (c.name === 'parcels.say_how') {
+    if (p.status !== 'delivered') {
+      bad('You can rate the delivery after it arrives.')
+    }
+    data = { how: i.how, text: i?.text ?? null, at: now() }
+    if (await db.row('how_it_went', id, 'parcel_id')) {
+      await c.update('how_it_went', id, data, 'parcel_id')
+    } else {
+      await c.add('how_it_went', defaults({ parcel_id: id }, data), 'parcel_id')
+    }
+  } else {
+    returnValue = c.name === 'parcels.ask_to_return'
+    if (returnValue) {
+      days = (await db.value('SELECT return_days FROM merchant_page WHERE merchant_id=?', [p.merchant_id]))
+        ? await db.value('SELECT return_days FROM merchant_page WHERE merchant_id=?', [p.merchant_id])
+        : 7
+      if (
+        !p.done_at ||
+        p.done_at < now(-86400 * days) ||
+        (await db.value('SELECT id FROM return_ask WHERE parcel_id=?', [id]))
+      ) {
+        bad('Ask the shop about this return.')
+      }
+      await c.add('return_ask', { parcel_id: id, why: i.why, at: now() })
+    }
+    await c.add('problem', {
+      parcel_id: id,
+      why: 'asked',
+      found: returnValue ? 'Return requested · ' + i.why : i.text,
+      opened_at: now(),
+      answer_by: now(86400),
+    })
+  }
+  return { saved: true }
+}

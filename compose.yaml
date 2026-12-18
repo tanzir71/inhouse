@@ -1,0 +1,67 @@
+x-service: &service
+  image: inhouse:local
+  build: .
+  init: true
+  read_only: true
+  security_opt: [no-new-privileges:true]
+  cap_drop: [ALL]
+  tmpfs: [/tmp]
+  volumes: [files:/var/lib/inhouse]
+x-app: &app
+  <<: *service
+  restart: unless-stopped
+  depends_on:
+    migrate: {condition: service_completed_successfully}
+  environment:
+    DATABASE_URL: postgres://inhouse_runtime:${INHOUSE_APP_PASSWORD:?required}@postgres:5432/inhouse
+    INHOUSE_MASTER_KEY: ${INHOUSE_MASTER_KEY:?required}
+    INHOUSE_ORIGIN: ${INHOUSE_ORIGIN:?required}
+    INHOUSE_POOL_SIZE: ${INHOUSE_POOL_SIZE:-8}
+    INHOUSE_SENDER: ${INHOUSE_SENDER:-disabled}
+    INHOUSE_SENDER_URL: ${INHOUSE_SENDER_URL:-}
+    INHOUSE_SENDER_TOKEN: ${INHOUSE_SENDER_TOKEN:-}
+    SMTP_URL: ${SMTP_URL:-}
+    INHOUSE_FROM: ${INHOUSE_FROM:-}
+    INHOUSE_PASSKEYS: ${INHOUSE_PASSKEYS:-0}
+    INHOUSE_RESTORE_DATABASE_URL: ${INHOUSE_RESTORE_DATABASE_URL:-}
+    INHOUSE_CHECK_MODEL: ${INHOUSE_CHECK_MODEL:-}
+    INHOUSE_CHECK_MODEL_TOKEN: ${INHOUSE_CHECK_MODEL_TOKEN:-}
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: inhouse
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?required}
+      INHOUSE_APP_PASSWORD: ${INHOUSE_APP_PASSWORD:?required}
+      INHOUSE_MIGRATION_PASSWORD: ${INHOUSE_MIGRATION_PASSWORD:?required}
+    volumes:
+      - database:/var/lib/postgresql/data
+      - ./deploy/roles.sql:/docker-entrypoint-initdb.d/roles.sql:ro
+    healthcheck:
+      test: [CMD, pg_isready, -U, postgres, -d, inhouse]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  migrate:
+    <<: *service
+    command: [migrate, --grants]
+    environment:
+      DATABASE_URL: postgres://inhouse_migrate:${INHOUSE_MIGRATION_PASSWORD:?required}@postgres:5432/inhouse
+      INHOUSE_MASTER_KEY: ${INHOUSE_MASTER_KEY:?required}
+    depends_on:
+      postgres: {condition: service_healthy}
+  web:
+    <<: *app
+    ports: ["127.0.0.1:3000:3000"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/healthz').then(r=>process.exit(r.ok?0:1))"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+  worker:
+    <<: *app
+    command: [worker, --loop]
+volumes:
+  database:
+  files:

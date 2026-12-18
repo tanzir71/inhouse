@@ -1,6 +1,10 @@
 # Build plan
 
-## Codex time budget by milestone
+## Current stack
+
+The six existing tools, API, operator commands, scheduled work and assistants use TypeScript on Node.js LTS and PostgreSQL. Run `npm test` for primary verification and `npm run package` to build the private trial. Keep the PHP/SQLite prototype and its tests separate for a possible later small-startup build. No new product milestone or 1.0 release is included.
+
+## Original Codex time budget by milestone
 
 One Codex implementation stream, measured in active hours. The designs, copy, illustrations, sample data, schema, roles, actions and worked examples are already supplied. The budget covers adapting those materials, connecting real interactions and verifying both stores. Waiting for a deployment, external reviewers or a messaging provider is outside the estimate.
 
@@ -23,7 +27,7 @@ One Codex implementation stream, measured in active hours. The designs, copy, il
 
 The 14 hours of website implementation allow 4 for shared templates and navigation, 4 for the homepage and six illustrated flows, 3 for the use cases and guides, and 3 for responsive styles and screenshot capture. Each tool supplies its own live screens. The deferred five hours cover link, layout, load and content checks.
 
-## Visitor milestones
+## Original visitor milestones
 
 Work in 24-hour blocks of active implementation time. Each block has a visitor outcome, with the most visible part first. Time ranges below are budgets. Move unfinished requirements forward and record them. A push records development, not a release.
 

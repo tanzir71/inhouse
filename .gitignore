@@ -3,6 +3,8 @@ node_modules/
 server/data/*
 !server/data/.gitkeep
 release/
+out/
+private/
 .env*
 *.sqlite*
 shots/

@@ -39,9 +39,9 @@ function assistantSetup(){
   ${frame('shared',1200,388,[['setup/in-your-assistant',20,20,570,368,'5px',590,0,0],['setup/system-check',610,20,570,368,'5px',590,0,0]])}</section>`
 }
 export function home(){
-  const facts = [['Open source','Apache 2.0, no paid edition'],['Your server',features.postgres?'SQLite or Postgres, yours to copy':'One SQLite file, yours to copy'],['No fee per person','Riders and shops are free to add'],...features.offline?[['Works with no signal','On any phone with a browser']]:[],['Any AI model, or none','The one you already pay for']]
+  const facts = [['Open source','Apache 2.0, no paid edition'],['Your server',features.postgres?'TypeScript and PostgreSQL':'Private installation'],['No fee per person','Riders and shops are free to add'],...features.offline?[['Works with no signal','On any phone with a browser']]:[],['Any AI model, or none','The one you already pay for']]
   const team = data.team.map(row=>[...row])
-  if (!features.postgres) team[2][2]='Not yet. One SQLite file'
+  if (!features.postgres) team[2][2]='In development'
   if (!features.company_sign_in) team[3][2]='Not yet. People sign in with a phone code.'
   if (!status.help_for_hire) team.pop()
   if (!features.server) team.splice(5,1)

@@ -3,7 +3,7 @@ const sectionLinks = (items) => `<aside><nav aria-label="On this page">${each(it
 function markdown(file){
   const sections = []
   let html = ''
-  const format = s => esc(s).replace(/\[([^\]]+)\]\((https:\/\/[^)]+)\)/g,'<a href="$2">$1</a>').replace(/\x60([^\x60]+)\x60/g,'<code>$1</code>')
+  const format = s => esc(s).replace(/\[([^\]]+)\]\(SETUP\.md\)/g,'<a href="~/guide/">$1</a>').replace(/\[([^\]]+)\]\((https:\/\/[^)]+)\)/g,'<a href="$2">$1</a>').replace(/\x60([^\x60]+)\x60/g,'<code>$1</code>')
   let fence=false, list=false
   for (const line of read(file).split(/\r?\n/)){
     if (line.startsWith('\x60\x60\x60')){html+=fence?'</code></pre>':'<pre><code>';fence=!fence;continue}

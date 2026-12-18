@@ -1,6 +1,6 @@
 # Inhouse
 
-Six open source tools for firms that move goods, send people out and settle money. Built in the open, starting with Parcels.
+Six open source tools for firms that move goods, send people out and settle money. Self-hosted on **TypeScript, Node.js and PostgreSQL**, with a separate browser demo.
 
 [Website](https://tanzir71.github.io/inhouse/) · [Build plan](BUILD.md) · [Verification](TESTING.md) · [Changes](CHANGELOG.md) · [Security](SECURITY.md)
 
@@ -27,10 +27,12 @@ This is development work. Use made-up data only. No production release has been 
 
 ## Build the website
 
-Use Node.js 20 or later. Run `node tools/build.mjs` and serve `docs/` with a static server. The build uses local assets only. GitHub Pages serves the same folder from main.
+Use Node.js 24. Run `node tools/build.mjs` and serve `docs/` with a static server. The build uses local assets only. GitHub Pages serves the same folder from main.
 
-Run `node tools/build.mjs --release` to build a local trial archive with file hashes and a separate SHA-256 checksum under `release/`. Use `node tools/build.mjs --check` to compare the generated site with the committed files.
+Run `npm ci` and `npm run package` to build a local trial archive with file hashes and a separate SHA-256 checksum under `release/`. Use `node tools/build.mjs --check` to compare the generated site with the committed files.
 
-The target for self-hosting is PHP 8.1 or later and SQLite. The action definitions, role definitions, example calculations and database schema live in [contracts](contracts).
+The [enterprise server](enterprise) implements the existing tools with one company per database, separate migration and runtime roles, a shared worker queue and encrypted recovery snapshots. See [deployment instructions](SETUP.md) and the [contracts](contracts).
+
+The [PHP and SQLite prototype](server/STARTUP.md) is reserved for a possible later startup build. It has separate packaging and tests.
 
 Apache License 2.0. See [NOTICE](NOTICE) for third-party work.

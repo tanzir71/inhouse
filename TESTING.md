@@ -4,24 +4,24 @@ The public site runs the browser demo with made-up data. The private server is a
 
 ## Run the suite
 
-Use a development checkout with Node.js, npm and the PHP CLI. Verification used Node.js 24, PHP 8.2 and Chrome. Enable PDO SQLite, Sodium, Fileinfo, GD, cURL, OpenSSL and Zip in the PHP CLI. The tests use local processes, temporary folders and loopback ports. They never need customer data.
+Use Node.js 24, npm and Docker with Linux containers for the isolated PostgreSQL tests. The suite creates temporary storage, applies migrations to a dedicated container on loopback, and removes it at exit. Keep the runtime free of production credentials.
 
 ```sh
 npm ci
 npx playwright install chromium
 node tools/build.mjs --check
-node --test tests/
+npm test
 ```
 
-Set `CHROME` to an existing Chrome executable to use that installation instead of downloading Chromium. Set `PHPRC` if the CLI needs a particular php.ini. To include the three permission clients, set `CHECK_CLIENTS=1` and provide Python 3 and the OpenSSL command. The optional variables `PYTHON` and `OPENSSL_CLI` point to their executables. This check uses a temporary certificate for a local server and does not change system trust.
+Set `CHROME` to an installed Chrome executable if needed. Set `CHECK_CLIENTS=1` to include the Node and Python clients over local TLS. Supply Python 3 and OpenSSL with `PYTHON` and `OPENSSL_CLI` if needed. For the separate startup prototype, see [its instructions](server/STARTUP.md).
 
-The package test builds the trial archive twice, checks the archive and each file, and unpacks it in a temporary directory. It starts a PHP server, changes the initial password, opens all six tools, checks private paths, switches to the trial and back, and sends a visit photo from a simulated camera. A separate database test restores a backup and compares table counts.
+The enterprise tests use fresh databases with distinct runtime and migration roles. They exercise independent pools, installation and restart, concurrent retries, two-person approval, passkey verification, limited assistant access, stock, payout and file recovery. The packaged browser test signs in, opens all six tools and a separate trial, and saves a visit using a simulated camera.
 
 ## Coverage
 
 | Area | What the checks exercise |
 |---|---|
-| Actions | 103 worked examples in both languages. Each of 18 roles checked against 204 actions in both permission engines. |
+| Actions | 103 worked examples in the browser and enterprise server. Each of 18 roles checked against 204 actions in both permission engines. |
 | Orders | Import and repeat import, interrupted shop orders in two tabs, pickup, delivery, exceptions and a stale edit. |
 | Money and stock | Claims, approval by a second person, payout file, supplier order, short delivery and shop acceptance. |
 | Field work | Offline reload, photo, counts, replay, route access, photo review and sign-out after leaving. |
