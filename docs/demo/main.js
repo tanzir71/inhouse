@@ -26,6 +26,10 @@ import {mobile as visitPhone} from './tools/visits/mobile.js'
 import {coverage,catchUp,routes as fieldRoutes} from './tools/visits/coverage.js'
 import {team,shops,tickets,leave} from './tools/visits/team.js'
 import {stepsPage,photosPage} from './tools/visits/steps.js'
+import {reorder,purchase} from './tools/plan/orders.js'
+import {rules as buyRules,suppliers,demand} from './tools/plan/planning.js'
+import {inventory,counts} from './tools/plan/inventory.js'
+import {shopOrders,shopPhone,counter} from './tools/plan/retail.js'
 
 const target=document.getElementById('app')
 const json=async url=>{
@@ -34,6 +38,9 @@ const json=async url=>{
   return response.json()
 }
 const views={
+  'plan/reorder':reorder,'plan/first-day':reorder,'plan/supplier-order':purchase,'plan/receive':purchase,'plan/error-order-not-sent':purchase,
+  'plan/rules':buyRules,'plan/suppliers':suppliers,'plan/demand':demand,'plan/stock':inventory,'plan/counts':counts,
+  'plan/confirm-write-off':counts,'plan/shop-orders':shopOrders,'plan/phone-order-coming':shopPhone,'plan/phone-shop-order':shopPhone,'plan/phone-count-shelf':counter,
   'visits/coverage':coverage,'visits/first-day':coverage,'visits/error-offline':coverage,'visits/catch-up':catchUp,
   'visits/routes':fieldRoutes,'visits/team':team,'visits/shops':shops,'visits/leave':leave,'visits/tickets':tickets,
   'visits/steps-list':stepsPage,'visits/steps-edit':stepsPage,'visits/confirm-publish':stepsPage,'visits/photo-review':photosPage,
@@ -72,7 +79,10 @@ async function demoClient(config,contracts){
   const {matchingActions}=await import('./tools/pay/matching.js')
   const {payActions}=await import('./tools/pay/actions.js')
   const {visitActions}=await import('./tools/visits/actions.js')
-  const handlers={...accessActions,...parcelActions(files),...dispatchActions,...trackingActions,...merchantActions,...matchingActions(files),...payActions,...visitActions}
+  const {buyActions}=await import('./tools/plan/buy.js')
+  const {stockActions}=await import('./tools/plan/stock.js')
+  const {shopActions}=await import('./tools/plan/shops.js')
+  const handlers={...accessActions,...parcelActions(files),...dispatchActions,...trackingActions,...merchantActions,...matchingActions(files),...payActions,...visitActions,...buyActions,...stockActions,...shopActions}
   const act=createActions({store,contracts,handlers})
   function phoneExample(done){
     const snapshot=structuredClone(data)
@@ -127,7 +137,7 @@ function defaultPerson(route){
   if(route.tool==='merchant')return route.key==='merchant/first-day'?'halima':'joyce'
   if(route.tool==='pay')return /^pay\/(files|columns|claim|match|error-unreadable-file)$/.test(route.key)?'bilal':'peter'
   if(route.tool==='visits')return route.kind==='phone'?'liza':'carmela'
-  if(route.tool==='plan')return /receive|count/.test(route.key)?'nestor':'ramil'
+  if(route.tool==='plan')return /receive|count|stock/.test(route.key)?'nestor':'ramil'
   if(route.tool==='checks')return 'nadia'
   if(route.tool==='parcels'&&route.path.startsWith('/r/'))return 'brian'
   return 'farah'
@@ -167,7 +177,7 @@ async function run(){
     if(demo){
       if(route.tool==='parcels'&&route.query.get('as')==='courier')sessionStorage.removeItem('inhouse-person')
       let chosen=route.seeing?app.directory.find(p=>p.name===route.person):app.directory.find(p=>p.id===pinned())
-      if(!route.seeing&&route.tool==='pay'&&chosen&&chosen.company!==app.directory.find(p=>p.id===defaultPerson(route)).company){
+      if(!route.seeing&&['pay','plan','visits'].includes(route.tool)&&chosen&&chosen.company!==app.directory.find(p=>p.id===defaultPerson(route)).company&&!route.query.has('company')){
         chosen=null
         sessionStorage.removeItem('inhouse-person')
       }
@@ -180,6 +190,7 @@ async function run(){
       if(route.seeing&&['merchant/error-connection-dropped','merchant/confirm-placed'].includes(route.key))actor.scenario=route.key
       if(route.path.startsWith('/r/'))actor.link=route.params.token
       if(route.path.startsWith('/v/'))actor.link=route.params.token
+      if(/^\/(?:o|c|q)\//.test(route.path))actor.link=route.params.token
       if(route.seeing&&!['shared','setup'].includes(route.tool)){
         if(route.tool==='merchant')sessionStorage.setItem('inhouse-person',user.id)
         else sessionStorage.removeItem('inhouse-person')

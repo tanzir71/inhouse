@@ -1,0 +1,1332 @@
+{
+ "reorder": [
+  [
+   [
+    true,
+    "Sardines 155 g",
+    "Bayside Foods",
+    "86",
+    "0",
+    "22",
+    "4 days",
+    "6 days",
+    "(drawn)",
+    "240",
+    "444,000",
+    "Sells faster before Christmas"
+   ],
+   [
+    true,
+    "Detergent powder 70 g",
+    "Cleanline",
+    "310",
+    "180",
+    "62",
+    "5 days",
+    "7 days",
+    "(drawn)",
+    "480",
+    "297,600",
+    "180 on the way, not enough"
+   ],
+   [
+    true,
+    "3-in-1 coffee, 10s",
+    "Lumad Coffee",
+    "58",
+    "0",
+    "17",
+    "3 days",
+    "4 days",
+    "(drawn)",
+    "120",
+    "177,600",
+    "Promo starts Monday"
+   ],
+   [
+    true,
+    "Instant noodles, chicken",
+    "Bayside Foods",
+    "214",
+    "120",
+    "48",
+    "4 days",
+    "6 days",
+    "(drawn)",
+    "300",
+    "123,000",
+    ""
+   ],
+   [
+    false,
+    "Cooking oil 1 L",
+    "Golden Press",
+    "142",
+    "60",
+    "21",
+    "7 days",
+    "5 days",
+    "(drawn)",
+    "0",
+    "",
+    "Wait, price drops on 22 Dec"
+   ],
+   [
+    false,
+    "Shampoo sachet, 12s",
+    "Cleanline",
+    "96",
+    "0",
+    "13",
+    "7 days",
+    "7 days",
+    "(drawn)",
+    "0",
+    "",
+    "With the next detergent order"
+   ],
+   [
+    false,
+    "Canned tuna 180 g",
+    "Bayside Foods",
+    "75",
+    "0",
+    "9",
+    "8 days",
+    "6 days",
+    "(drawn)",
+    "0",
+    "",
+    "Next week"
+   ],
+   [
+    false,
+    "Soy sauce 350 ml",
+    "Golden Press",
+    "130",
+    "0",
+    "14",
+    "9 days",
+    "5 days",
+    "(drawn)",
+    "0",
+    "",
+    "Next week"
+   ],
+   [
+    false,
+    "Powdered milk 33 g",
+    "Visayas Dairy",
+    "48",
+    "40",
+    "5",
+    "10 days",
+    "9 days",
+    "(drawn)",
+    "0",
+    "",
+    "40 on the way"
+   ],
+   [
+    false,
+    "Vinegar 350 ml",
+    "Golden Press",
+    "160",
+    "0",
+    "15",
+    "11 days",
+    "5 days",
+    "(drawn)",
+    "0",
+    "",
+    "Next week"
+   ],
+   [
+    false,
+    "Biscuits, 10s",
+    "Mactan Bakes",
+    "220",
+    "0",
+    "18",
+    "12 days",
+    "3 days",
+    "(drawn)",
+    "0",
+    "",
+    "Next week"
+   ],
+   [
+    false,
+    "Dishwashing bar",
+    "Cleanline",
+    "188",
+    "0",
+    "15",
+    "13 days",
+    "7 days",
+    "(drawn)",
+    "0",
+    "",
+    "Next week"
+   ],
+   [
+    false,
+    "Corned beef 150 g",
+    "Bayside Foods",
+    "104",
+    "0",
+    "8",
+    "13 days",
+    "6 days",
+    "(drawn)",
+    "0",
+    "",
+    ""
+   ],
+   [
+    false,
+    "Fabric softener 28 ml",
+    "Cleanline",
+    "260",
+    "0",
+    "19",
+    "14 days",
+    "7 days",
+    "(drawn)",
+    "0",
+    "",
+    ""
+   ],
+   [
+    false,
+    "Juice powder 25 g",
+    "Lumad Coffee",
+    "300",
+    "0",
+    "21",
+    "14 days",
+    "4 days",
+    "(drawn)",
+    "0",
+    "",
+    ""
+   ],
+   [
+    false,
+    "Salt 250 g",
+    "Golden Press",
+    "410",
+    "0",
+    "12",
+    "34 days",
+    "5 days",
+    "(drawn)",
+    "0",
+    "",
+    "Too much, skip 3 weeks"
+   ],
+   [
+    false,
+    "Sugar 1 kg",
+    "Golden Press",
+    "95",
+    "120",
+    "24",
+    "4 days",
+    "3 days",
+    "(drawn)",
+    "0",
+    "",
+    "120 arrive tomorrow"
+   ]
+  ]
+ ],
+ "supplier-order": [
+  [
+   [
+    [
+     "Sardines 155 g",
+     "SD-155, 100 in a case"
+    ],
+    "240",
+    "1,850",
+    "444,000"
+   ],
+   [
+    [
+     "Instant noodles, chicken",
+     "IN-060, 72 in a case"
+    ],
+    "300",
+    "410",
+    "123,000"
+   ]
+  ]
+ ],
+ "receive": [
+  [
+   [
+    [
+     "Sardines 155 g",
+     "SD-155"
+    ],
+    "240",
+    "228",
+    "(drawn)",
+    "Aug 2028",
+    "12 short, says so on their slip"
+   ],
+   [
+    [
+     "Instant noodles, chicken",
+     "IN-060"
+    ],
+    "300",
+    "300",
+    "(drawn)",
+    "Sep 2027",
+    "8 cases are wet"
+   ],
+   [
+    [
+     "Canned tuna 180 g",
+     "TN-180"
+    ],
+    "0",
+    "10",
+    "(drawn)",
+    "Jan 2028",
+    "Not ordered"
+   ]
+  ],
+  [
+   [
+    "Sardines 155 g",
+    "148",
+    "Aisle A, 3 and 4",
+    "Stays",
+    "Mandaue’s own shops"
+   ],
+   [
+    "Sardines 155 g",
+    "48",
+    "Dock 5",
+    "Talisay, today",
+    "Gives back what we borrowed"
+   ],
+   [
+    "Sardines 155 g",
+    "32",
+    "Dock 5",
+    "Van 1 and 2, today",
+    "Both have under 3 days"
+   ],
+   [
+    "Instant noodles, chicken",
+    "292",
+    "Aisle B, 1",
+    "Stays",
+    "Older cases go out first"
+   ],
+   [
+    "Canned tuna 180 g",
+    "10",
+    "Aisle A, 6",
+    "Stays",
+    "If you keep them"
+   ]
+  ]
+ ],
+ "suppliers": [
+  [
+   [
+    [
+     "Bayside Foods",
+     "Sardines, noodles, tuna"
+    ],
+    "64",
+    "6 days",
+    "(drawn)",
+    "250,000",
+    "+3%",
+    "1 Nov",
+    "49,200",
+    "1"
+   ],
+   [
+    [
+     "Cleanline",
+     "Detergent, shampoo, bars"
+    ],
+    "48",
+    "7 days",
+    "(drawn)",
+    "100,000",
+    "0%",
+    "",
+    "111,600",
+    "1"
+   ],
+   [
+    [
+     "Golden Press",
+     "Oil, vinegar, salt, sugar"
+    ],
+    "52",
+    "5 days",
+    "(drawn)",
+    "80,000",
+    "−2%",
+    "22 Dec",
+    "184,000",
+    "2"
+   ],
+   [
+    [
+     "Lumad Coffee",
+     "Coffee, juice powder"
+    ],
+    "18",
+    "4 days",
+    "(drawn)",
+    "50,000",
+    "0%",
+    "",
+    "0",
+    "0"
+   ],
+   [
+    [
+     "Visayas Dairy",
+     "Powdered milk, creamer"
+    ],
+    "22",
+    "9 days",
+    "(drawn)",
+    "60,000",
+    "+6%",
+    "1 Dec",
+    "74,000",
+    "1"
+   ],
+   [
+    [
+     "Mactan Bakes",
+     "Biscuits, bread"
+    ],
+    "31",
+    "3 days",
+    "(drawn)",
+    "None",
+    "0%",
+    "",
+    "0",
+    "0"
+   ],
+   [
+    [
+     "Sugbo Paper",
+     "Tissue, bags"
+    ],
+    "26",
+    "6 days",
+    "(drawn)",
+    "40,000",
+    "0%",
+    "",
+    "0",
+    "0"
+   ],
+   [
+    [
+     "Metro Snacks",
+     "Chips, nuts, sweets"
+    ],
+    "57",
+    "8 days",
+    "(drawn)",
+    "75,000",
+    "+4%",
+    "1 Oct",
+    "121,500",
+    "1"
+   ],
+   [
+    [
+     "Tri-Star Batteries",
+     "Batteries, lights"
+    ],
+    "14",
+    "12 days",
+    "(drawn)",
+    "30,000",
+    "0%",
+    "",
+    "0",
+    "0"
+   ],
+   [
+    [
+     "Queen City Soap",
+     "Bath soap"
+    ],
+    "19",
+    "7 days",
+    "(drawn)",
+    "45,000",
+    "+2%",
+    "1 Sep",
+    "0",
+    "0"
+   ],
+   [
+    [
+     "Island Canning",
+     "Corned beef, fruit"
+    ],
+    "24",
+    "10 days",
+    "(drawn)",
+    "90,000",
+    "0%",
+    "",
+    "0",
+    "0"
+   ],
+   [
+    [
+     "Pacific Rice",
+     "Rice, 5 and 25 kg"
+    ],
+    "8",
+    "5 days",
+    "(drawn)",
+    "120,000",
+    "+1%",
+    "15 Nov",
+    "132,000",
+    "1"
+   ],
+   [
+    [
+     "Cordova Candles",
+     "Candles, matches"
+    ],
+    "9",
+    "6 days",
+    "(drawn)",
+    "20,000",
+    "0%",
+    "",
+    "0",
+    "0"
+   ],
+   [
+    [
+     "Liloan Farms",
+     "Eggs, fresh"
+    ],
+    "6",
+    "2 days",
+    "(drawn)",
+    "None",
+    "+5%",
+    "10 Dec",
+    "0",
+    "0"
+   ],
+   [
+    [
+     "Northgate Pharma",
+     "Plasters, vitamins"
+    ],
+    "33",
+    "8 days",
+    "(drawn)",
+    "60,000",
+    "0%",
+    "",
+    "0",
+    "0"
+   ],
+   [
+    [
+     "Best Pack",
+     "Cups, plates, foil"
+    ],
+    "28",
+    "7 days",
+    "(drawn)",
+    "25,000",
+    "0%",
+    "",
+    "0",
+    "0"
+   ]
+  ]
+ ],
+ "stock": [
+  [
+   [
+    "Sardines 155 g",
+    [
+     "86",
+     "4 days"
+    ],
+    [
+     "112",
+     "12 days"
+    ],
+    [
+     "38",
+     "6 days"
+    ],
+    [
+     "9",
+     "2 days"
+    ],
+    [
+     "14",
+     "3 days"
+    ],
+    "0",
+    "259"
+   ],
+   [
+    "Detergent powder 70 g",
+    [
+     "310",
+     "5 days"
+    ],
+    [
+     "140",
+     "9 days"
+    ],
+    [
+     "96",
+     "8 days"
+    ],
+    [
+     "22",
+     "3 days"
+    ],
+    [
+     "30",
+     "4 days"
+    ],
+    "180",
+    "598"
+   ],
+   [
+    "3-in-1 coffee, 10s",
+    [
+     "58",
+     "3 days"
+    ],
+    [
+     "41",
+     "8 days"
+    ],
+    [
+     "12",
+     "2 days"
+    ],
+    [
+     "6",
+     "2 days"
+    ],
+    [
+     "8",
+     "3 days"
+    ],
+    "0",
+    "125"
+   ],
+   [
+    "Instant noodles, chicken",
+    [
+     "214",
+     "4 days"
+    ],
+    [
+     "160",
+     "11 days"
+    ],
+    [
+     "88",
+     "9 days"
+    ],
+    [
+     "26",
+     "3 days"
+    ],
+    [
+     "31",
+     "4 days"
+    ],
+    "120",
+    "519"
+   ],
+   [
+    "Cooking oil 1 L",
+    [
+     "142",
+     "7 days"
+    ],
+    [
+     "50",
+     "9 days"
+    ],
+    [
+     "44",
+     "10 days"
+    ],
+    [
+     "8",
+     "4 days"
+    ],
+    [
+     "6",
+     "3 days"
+    ],
+    "60",
+    "250"
+   ],
+   [
+    "Shampoo sachet, 12s",
+    [
+     "96",
+     "7 days"
+    ],
+    [
+     "38",
+     "12 days"
+    ],
+    [
+     "25",
+     "11 days"
+    ],
+    [
+     "5",
+     "4 days"
+    ],
+    [
+     "7",
+     "5 days"
+    ],
+    "0",
+    "171"
+   ],
+   [
+    "Canned tuna 180 g",
+    [
+     "75",
+     "8 days"
+    ],
+    [
+     "22",
+     "9 days"
+    ],
+    [
+     "18",
+     "8 days"
+    ],
+    [
+     "4",
+     "4 days"
+    ],
+    [
+     "3",
+     "3 days"
+    ],
+    "0",
+    "122"
+   ],
+   [
+    "Soy sauce 350 ml",
+    [
+     "130",
+     "9 days"
+    ],
+    [
+     "64",
+     "14 days"
+    ],
+    [
+     "41",
+     "13 days"
+    ],
+    [
+     "9",
+     "5 days"
+    ],
+    [
+     "12",
+     "6 days"
+    ],
+    "0",
+    "256"
+   ],
+   [
+    "Powdered milk 33 g",
+    [
+     "48",
+     "10 days"
+    ],
+    [
+     "9",
+     "4 days"
+    ],
+    [
+     "20",
+     "12 days"
+    ],
+    [
+     "3",
+     "4 days"
+    ],
+    [
+     "2",
+     "3 days"
+    ],
+    "40",
+    "82"
+   ],
+   [
+    "Vinegar 350 ml",
+    [
+     "160",
+     "11 days"
+    ],
+    [
+     "70",
+     "16 days"
+    ],
+    [
+     "52",
+     "15 days"
+    ],
+    [
+     "10",
+     "6 days"
+    ],
+    [
+     "11",
+     "6 days"
+    ],
+    "0",
+    "303"
+   ],
+   [
+    "Biscuits, 10s",
+    [
+     "220",
+     "12 days"
+    ],
+    [
+     "84",
+     "15 days"
+    ],
+    [
+     "61",
+     "14 days"
+    ],
+    [
+     "16",
+     "6 days"
+    ],
+    [
+     "18",
+     "7 days"
+    ],
+    "0",
+    "399"
+   ],
+   [
+    "Dishwashing bar",
+    [
+     "188",
+     "13 days"
+    ],
+    [
+     "60",
+     "15 days"
+    ],
+    [
+     "49",
+     "14 days"
+    ],
+    [
+     "11",
+     "6 days"
+    ],
+    [
+     "9",
+     "5 days"
+    ],
+    "0",
+    "317"
+   ],
+   [
+    "Salt 250 g",
+    [
+     "410",
+     "34 days"
+    ],
+    [
+     "120",
+     "41 days"
+    ],
+    [
+     "96",
+     "38 days"
+    ],
+    [
+     "20",
+     "14 days"
+    ],
+    [
+     "24",
+     "16 days"
+    ],
+    "0",
+    "670"
+   ],
+   [
+    "Sugar 1 kg",
+    [
+     "95",
+     "4 days"
+    ],
+    [
+     "66",
+     "8 days"
+    ],
+    [
+     "31",
+     "6 days"
+    ],
+    [
+     "12",
+     "3 days"
+    ],
+    [
+     "15",
+     "4 days"
+    ],
+    "120",
+    "219"
+   ]
+  ],
+  [
+   [
+    true,
+    "Sardines 155 g",
+    "Talisay depot",
+    "Mandaue warehouse",
+    "48",
+    "2 days without stock"
+   ],
+   [
+    true,
+    "3-in-1 coffee, 10s",
+    "Talisay depot",
+    "Lapu-Lapu depot",
+    "15",
+    "3 days without stock"
+   ],
+   [
+    true,
+    "Powdered milk 33 g",
+    "Lapu-Lapu depot",
+    "Talisay depot",
+    "8",
+    "2 days without stock"
+   ],
+   [
+    false,
+    "Salt 250 g",
+    "All",
+    "Send back",
+    "200",
+    "PHP 32,000 tied up"
+   ]
+  ],
+  [
+   [
+    "Sardines 155 g",
+    "118",
+    "112",
+    "−6",
+    "Van 1 not signed for",
+    "Settle"
+   ],
+   [
+    "Shampoo, 12s",
+    "38",
+    "41",
+    "+3",
+    "Return not entered",
+    "Settle"
+   ],
+   [
+    "Cooking oil 1 L",
+    "56",
+    "50",
+    "−6",
+    "Broken case, no photo",
+    "Ask"
+   ],
+   [
+    "Sugar 1 kg",
+    "66",
+    "66",
+    "0",
+    "",
+    "(drawn)"
+   ]
+  ]
+ ],
+ "shop-orders": [
+  [
+   [
+    true,
+    [
+     "JR Mini Mart",
+     "Minglanilla, mini mart"
+    ],
+    "(drawn)",
+    "2,280",
+    "(drawn)",
+    "2,280",
+    [
+     "Accepted",
+     "WhatsApp"
+    ]
+   ],
+   [
+    true,
+    [
+     "Aling Nena Store",
+     "Minglanilla, sari-sari"
+    ],
+    "(drawn)",
+    "1,245",
+    "(drawn)",
+    "1,085",
+    [
+     "Changed",
+     "WhatsApp"
+    ]
+   ],
+   [
+    true,
+    [
+     "Golden Star Grocery",
+     "Talisay, grocery"
+    ],
+    "(drawn)",
+    "9,860",
+    "(drawn)",
+    "9,860",
+    [
+     "Accepted",
+     "Phone app"
+    ]
+   ],
+   [
+    false,
+    [
+     "Tabunok Corner Store",
+     "Talisay, sari-sari"
+    ],
+    "(drawn)",
+    "1,120",
+    "(drawn)",
+    "Waiting",
+    [
+     "No answer, 5 h",
+     "SMS"
+    ]
+   ],
+   [
+    false,
+    [
+     "Lourdes Store",
+     "Minglanilla, sari-sari"
+    ],
+    "(drawn)",
+    "494",
+    "(drawn)",
+    "494",
+    [
+     "Accepted",
+     "WhatsApp"
+    ]
+   ],
+   [
+    false,
+    [
+     "San Jose Variety",
+     "Minglanilla, sari-sari"
+    ],
+    "(drawn)",
+    "634",
+    "(drawn)",
+    "Waiting",
+    [
+     "Owes 560",
+     "Visit"
+    ]
+   ],
+   [
+    false,
+    [
+     "Subangdako Mart",
+     "Mandaue, mini mart"
+    ],
+    "(drawn)",
+    "5,420",
+    "(drawn)",
+    "5,980",
+    [
+     "Changed",
+     "Phone app"
+    ]
+   ],
+   [
+    false,
+    [
+     "Basak Store",
+     "Lapu-Lapu, sari-sari"
+    ],
+    "(drawn)",
+    "710",
+    "(drawn)",
+    "710",
+    [
+     "Accepted",
+     "SMS"
+    ]
+   ],
+   [
+    false,
+    [
+     "Mactan Pharmacy",
+     "Lapu-Lapu, pharmacy"
+    ],
+    "(drawn)",
+    "1,384",
+    "(drawn)",
+    "Waiting",
+    [
+     "No answer, 5 h",
+     "WhatsApp"
+    ]
+   ],
+   [
+    false,
+    [
+     "Store 88",
+     "Minglanilla, sari-sari"
+    ],
+    "(drawn)",
+    "666",
+    "(drawn)",
+    "0",
+    [
+     "Said no",
+     "WhatsApp"
+    ]
+   ],
+   [
+    false,
+    [
+     "Lahug Mini Mart",
+     "Cebu City North, mini mart"
+    ],
+    "(drawn)",
+    "4,930",
+    "(drawn)",
+    "4,930",
+    [
+     "Accepted",
+     "Phone app"
+    ]
+   ],
+   [
+    false,
+    [
+     "Pardo Grocery",
+     "Cebu City South, grocery"
+    ],
+    "(drawn)",
+    "11,240",
+    "(drawn)",
+    "Waiting",
+    [
+     "Not sent yet",
+     "Visit"
+    ]
+   ],
+   [
+    false,
+    [
+     "Tres Marias",
+     "Minglanilla, sari-sari"
+    ],
+    "(drawn)",
+    "646",
+    "(drawn)",
+    "646",
+    [
+     "Accepted",
+     "WhatsApp"
+    ]
+   ],
+   [
+    false,
+    [
+     "Ibabao Store",
+     "Mandaue, sari-sari"
+    ],
+    "(drawn)",
+    "448",
+    "(drawn)",
+    "448",
+    [
+     "Accepted",
+     "SMS"
+    ]
+   ]
+  ]
+ ],
+ "counts": [
+  [
+   [
+    "Full count, Mandaue",
+    "Mandaue warehouse",
+    "Today, started 2 pm",
+    "31 of 48",
+    "Nestor, Ana, Jun",
+    "−4,120",
+    "Going on"
+   ],
+   [
+    "Fast sellers",
+    "Talisay depot",
+    "17 Dec",
+    "20 of 20",
+    "Rey Tan",
+    "−18,640",
+    "4 to settle"
+   ],
+   [
+    "Van 1",
+    "Van 1, south",
+    "Tonight, 7 pm",
+    "0 of 38",
+    "Mark Dela Peña",
+    "None",
+    "Planned"
+   ],
+   [
+    "Sweets and snacks",
+    "Lapu-Lapu depot",
+    "Monday, 21 Dec",
+    "0 of 57",
+    "Lito Ong",
+    "None",
+    "Planned"
+   ],
+   [
+    "Full count, Lapu-Lapu",
+    "Lapu-Lapu depot",
+    "30 Nov",
+    "41 of 41",
+    "Lito Ong",
+    "+1,260",
+    "Closed"
+   ],
+   [
+    "Fast sellers",
+    "Mandaue warehouse",
+    "26 Nov",
+    "20 of 20",
+    "Ana Reyes",
+    "−9,480",
+    "Closed"
+   ],
+   [
+    "Van 2",
+    "Van 2, north",
+    "24 Nov",
+    "36 of 36",
+    "Jun Abad",
+    "−2,110",
+    "Closed"
+   ],
+   [
+    "Full count, Talisay",
+    "Talisay depot",
+    "15 Nov",
+    "44 of 44",
+    "Rey Tan",
+    "−31,900",
+    "Closed"
+   ]
+  ]
+ ],
+ "rules": [
+  [
+   [
+    "Everything",
+    "14 days",
+    "Round up to a case",
+    "Cheapest on-time supplier",
+    "486",
+    "Base"
+   ],
+   [
+    "Fast sellers",
+    "14 days and 2 spare",
+    "Round up to a pallet if within 10%",
+    "Bayside, then ask",
+    "41",
+    "Changed"
+   ],
+   [
+    "Powdered milk and creamer",
+    "14 days and 3 spare",
+    "Round up to a case",
+    "Visayas, then Lumad",
+    "12",
+    "Changed"
+   ],
+   [
+    "Short shelf life",
+    "5 days",
+    "Never more than sells in 10 days",
+    "Mactan Bakes",
+    "31",
+    "Changed"
+   ],
+   [
+    "Slow sellers",
+    "Only when a shop asks",
+    "One case",
+    "Any",
+    "64",
+    "Changed"
+   ],
+   [
+    "Christmas goods",
+    "Stop after 20 Dec",
+    "None",
+    "None",
+    "28",
+    "Until 5 Jan"
+   ]
+  ]
+ ]
+}

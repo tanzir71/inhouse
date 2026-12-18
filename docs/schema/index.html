@@ -27,7 +27,7 @@
 <nav aria-label="Main"><a href="../parcels/">Parcels</a><a href="../pay/">Pay</a><a href="../visits/">Visits</a><a href="../plan/">Plan</a><a href="../checks/">Checks</a><a href="../access/">Access</a><a href="../use-cases/">Use cases</a><a href="../#assistants">For assistants</a><a href="../security/">Security</a><a href="../#prices">Prices</a><a href="../guide/">Docs</a><a href="https://github.com/tanzir71/inhouse">GitHub</a></nav></details>
 </div></header><main id="content" class="container"><div class="guide"><aside><nav aria-label="On this page"><a href="#parcels">Parcels</a><a href="#pay">Pay</a><a href="#visits">Visits</a><a href="#plan">Plan</a><a href="#checks">Checks</a><a href="#access">Access</a></nav></aside><div><h1>Action schema</h1><p>Each entry gives the action name, permission and inputs. The list describes the intended interface. See the release status on each tool’s page.</p>
   <p><a href="https://github.com/tanzir71/inhouse/blob/main/contracts/actions.json">Read the JSON file</a></p>
-  <div class="search"><label for="filter-actions">Find an action</label><input type="search" id="filter-actions" placeholder="Try orders or approve"><span id="matches" role="status">191 actions</span></div><section class="action-group" id="parcels"><h2>Parcels</h2><article id="parcels.send_bag" data-action>
+  <div class="search"><label for="filter-actions">Find an action</label><input type="search" id="filter-actions" placeholder="Try orders or approve"><span id="matches" role="status">196 actions</span></div><section class="action-group" id="parcels"><h2>Parcels</h2><article id="parcels.send_bag" data-action>
     <h3><a href="#parcels.send_bag">Send a sealed bag</a></h3><code>parcels.send_bag</code><p>Put parcels from one hub into a sealed bag and give the next hub its expected list.</p>
     <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>parcels.bags.change</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
     <details><summary>Inputs (4)</summary><pre>{
@@ -2911,7 +2911,92 @@
   },
   &quot;required&quot;: [],
   &quot;additionalProperties&quot;: false
-}</pre></details></article></section><section class="action-group" id="plan"><h2>Plan</h2><article id="plan.runs_out" data-action>
+}</pre></details></article></section><section class="action-group" id="plan"><h2>Plan</h2><article id="plan.open_shop_order" data-action>
+    <h3><a href="#plan.open_shop_order">Open only the shop order on this link</a></h3><code>plan.open_shop_order</code><p>Open only the shop order on this link.</p>
+    <dl><dt>Action</dt><dd>Reads</dd><dt>Permission</dt><dd>plan.link.shop</dd><dt>Scope</dt><dd>link</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <p>No inputs.</p></article><article id="plan.open_count" data-action>
+    <h3><a href="#plan.open_count">Read the assigned shelf labels without book quantities</a></h3><code>plan.open_count</code><p>Read the assigned shelf labels without book quantities.</p>
+    <dl><dt>Action</dt><dd>Reads</dd><dt>Permission</dt><dd>plan.counts.add</dd><dt>Scope</dt><dd>link</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <p>No inputs.</p></article><article id="plan.save_item" data-action>
+    <h3><a href="#plan.save_item">Add an item to stock planning</a></h3><code>plan.save_item</code><p>Add an item to stock planning.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>plan.rules.change</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (8)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;code&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;name&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;kind&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;supplier&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;cost&quot;: {
+      &quot;type&quot;: &quot;integer&quot;
+    },
+    &quot;price&quot;: {
+      &quot;type&quot;: &quot;integer&quot;
+    },
+    &quot;per_case&quot;: {
+      &quot;type&quot;: &quot;integer&quot;
+    },
+    &quot;per_pallet&quot;: {
+      &quot;type&quot;: &quot;integer&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;code&quot;,
+    &quot;name&quot;,
+    &quot;supplier&quot;,
+    &quot;cost&quot;,
+    &quot;price&quot;,
+    &quot;per_case&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="plan.set_stock" data-action>
+    <h3><a href="#plan.set_stock">Record stock from an opening file</a></h3><code>plan.set_stock</code><p>Record stock from an opening file.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>plan.counts.change</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (2)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;place&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;lines&quot;: {
+      &quot;type&quot;: &quot;array&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;place&quot;,
+    &quot;lines&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="plan.set_sales" data-action>
+    <h3><a href="#plan.set_sales">Import weekly sales and days out of stock</a></h3><code>plan.set_sales</code><p>Import weekly sales and days out of stock.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>plan.demand.change</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (2)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;place&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;lines&quot;: {
+      &quot;type&quot;: &quot;array&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;place&quot;,
+    &quot;lines&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="plan.runs_out" data-action>
     <h3><a href="#plan.runs_out">See what runs out first</a></h3><code>plan.runs_out</code><p>Days left for each item, set against how long new stock takes.</p>
     <dl><dt>Action</dt><dd>Reads</dd><dt>Permission</dt><dd>plan.stock.see</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
     <details><summary>Inputs (4)</summary><pre>{
@@ -2986,7 +3071,7 @@
 }</pre></details></article><article id="plan.draft_orders" data-action>
     <h3><a href="#plan.draft_orders">Make a buying list inside a budget</a></h3><code>plan.draft_orders</code><p>Make a buying list inside a budget. Sends nothing.</p>
     <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>plan.orders.change</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>plan.draft_orders</dd></dl>
-    <details><summary>Inputs (3)</summary><pre>{
+    <details><summary>Inputs (4)</summary><pre>{
   &quot;type&quot;: &quot;object&quot;,
   &quot;properties&quot;: {
     &quot;budget&quot;: {
@@ -3003,6 +3088,9 @@
     &quot;supplier&quot;: {
       &quot;type&quot;: &quot;string&quot;,
       &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;items&quot;: {
+      &quot;type&quot;: &quot;array&quot;
     }
   },
   &quot;required&quot;: [],
@@ -3109,7 +3197,7 @@
 }</pre></details></article><article id="plan.change_supplier" data-action>
     <h3><a href="#plan.change_supplier">Add or change a supplier</a></h3><code>plan.change_supplier</code><p>Change a supplier's details.</p>
     <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>plan.suppliers.change</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>plan.change_supplier</dd></dl>
-    <details><summary>Inputs (5)</summary><pre>{
+    <details><summary>Inputs (6)</summary><pre>{
   &quot;type&quot;: &quot;object&quot;,
   &quot;properties&quot;: {
     &quot;name&quot;: {
@@ -3132,6 +3220,10 @@
       &quot;type&quot;: &quot;integer&quot;,
       &quot;minimum&quot;: 0,
       &quot;description&quot;: &quot;Smallest unit of the currency, so KES 280 is 28000&quot;
+    },
+    &quot;supplier&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
     }
   },
   &quot;required&quot;: [
