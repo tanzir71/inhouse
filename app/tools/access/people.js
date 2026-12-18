@@ -68,7 +68,7 @@ export async function people(ctx){
           <h3>Decisions that need someone else</h3>
           ${ctx.contracts.roles.never_together.filter(pair=>granted.has(pair.a)||granted.has(pair.b)).map(pair=>html`<p>${pair.how||'A different person must decide on '+pair.on+'.'}</p>`)}
           ${jump('/access/reviews/first','Review access','bt s')} ${p.state!=='left'&&p.id!==ctx.user.id?jump(base+p.id+'/leaving','Leaving the company','bt s'):nothing}
-          ${p.id===ctx.user.id&&!ctx.demo?button('Manage passkeys',async()=>{const {passkeySettings}=await import('./passkeys.js');passkeySettings(ctx)},'s'):nothing}`)}`:nothing}</div>`})
+          ${p.id===ctx.user.id&&ctx.config.passkeys?button('Manage passkeys',async()=>{const {passkeySettings}=await import('./passkeys.js');passkeySettings(ctx)},'s'):nothing}`)}`:nothing}</div>`})
 }
 export async function invite(ctx){
   const data=await directory(ctx)

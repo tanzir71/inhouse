@@ -213,7 +213,7 @@ async function run(){
     const firm=app.firms.find(f=>f.id===user?.company)??app.firms[0]
     const ctx={config,demo,words,icons,route,firm,tool,contracts,action,user,actor,now:demo?demoTime:new Date().toISOString(),
       shopName:user?.shop_name??(user?.merchant==='pwani'?'Pwani Spices':'Mwezi Cosmetics'),upload:app.upload,readFile:app.readFile,
-      directory:app.directory,files:app.files,tools:config.tools,refresh,switchTool,authenticate:app.authenticate,merchantSample:app.merchantSample,
+      directory:app.directory,files:app.files,tools:config.tools,refresh,switchTool,passkey:app.passkey,authenticate:app.authenticate,merchantSample:app.merchantSample,
       roleName:id=>roles.roles.find(r=>r.id===id)?.name??id,
       act:(name,input={},opts={})=>app.act(name,input,actor,opts),
       privateMatch:()=>app.privateMatch(actor),

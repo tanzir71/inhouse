@@ -152,4 +152,7 @@ CREATE INDEX checks_stock ON stock_move(at);
 CREATE INDEX retail_delivery ON shop_order(parcel_id);
 CREATE TABLE app_key(id TEXT PRIMARY KEY,name TEXT NOT NULL,key_hash TEXT NOT NULL UNIQUE,actions TEXT NOT NULL,made_by TEXT NOT NULL REFERENCES person(id),made_at TEXT NOT NULL,stopped_at TEXT,version INTEGER NOT NULL DEFAULT 1);
 ALTER TABLE review_item ADD COLUMN note TEXT;
+ALTER TABLE passkey ADD COLUMN revoked_at TEXT;
+ALTER TABLE passkey ADD COLUMN backup INTEGER NOT NULL DEFAULT 0;
+CREATE TABLE credential_challenge(hash TEXT PRIMARY KEY, purpose TEXT NOT NULL, binding TEXT, person_id TEXT, ends_at TEXT NOT NULL);
 PRAGMA user_version=1;

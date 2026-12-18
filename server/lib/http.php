@@ -83,7 +83,7 @@ function serve(Database $db,string $path,string $base,bool $secure):never {
     $auth=httpAuth();
     if($method==='GET'||$method==='HEAD'){
         if($path==='api/context')reply(context($db,$auth));
-        if($path==='config.json')reply(['demo'=>false,'tools'=>company($db)['tools'],'check_model'=>(bool)getenv('INHOUSE_CHECK_MODEL')]);
+        if($path==='config.json')reply(['demo'=>false,'tools'=>company($db)['tools'],'passkeys'=>passkeyEnabled($db),'check_model'=>(bool)getenv('INHOUSE_CHECK_MODEL')]);
         if(preg_match('~^api/file/([0-9A-Z]{26})$~D',$path,$m)){
             $row=privateFile($db,identity($db,$auth),$m[1]);
             if($row['kind']==='text/csv')header('Content-Disposition: attachment; filename="records.csv"');
@@ -130,7 +130,14 @@ function serve(Database $db,string $path,string $base,bool $secure):never {
         sessionCookie('',$base,$secure);
         reply(['ok'=>true]);
     }
-    if(str_starts_with($path,'api/passkey/')&&function_exists(__NAMESPACE__.'\passkey'))reply(passkey($db,$auth,$body,substr($path,12)));
+    if(str_starts_with($path,'api/passkey/')){
+        $answer=passkey($db,$auth,$body,substr($path,12));
+        if(isset($answer['session'])){
+            sessionCookie($answer['session'],$base,$secure);
+            unset($answer['session']);
+        }
+        reply($answer);
+    }
     if($path!=='api/act')missing();
     $name=$body['action']??'';
     $input=$body['input']??[];

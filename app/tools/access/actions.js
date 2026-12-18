@@ -45,6 +45,7 @@ export const accessActions={
   'access.list_places':{run:({rows,input})=>rows('place').filter(r=>search(r,input.text))},
   'access.change_place':{run:ctx=>{
     const {place,...values}=ctx.input
+    if(values.area?.lat!=null)Object.assign(values,{lat:values.area.lat,lng:values.area.lng})
     if(place)ctx.get('place',place)
     const saved=ctx.put('place',{...values,id:place})
     if(values.kind==='hub'||ctx.rows('hub').some(row=>row.id===saved.id)){

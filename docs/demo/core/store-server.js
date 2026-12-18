@@ -28,7 +28,7 @@ export async function serverClient(config,contracts,tracking=false){
     init=await cachedPage('visitor-company')
     if(!init)throw error
   }
-  const client={...init,files,directory:[],act,authenticate,signOut,upload,
+  const client={...init,files,directory:[],act,authenticate,signOut,upload,passkey:(step,data={})=>post('passkey/'+step,data),
     branding:async slug=>(await context('?shop='+encodeURIComponent(slug))).shop,
     readFile:async(id,link)=>{
       const response=await fetch('api/file/'+encodeURIComponent(id),{credentials,headers:link?{'X-Inhouse-Link':link}:{}})

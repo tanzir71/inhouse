@@ -57,8 +57,8 @@ function protectOwner(Database $db,string $person):void {
 }
 function allowedRole(Context $c,string $role,array $places):array {
     $r=$c->db->row('role',$role)??missing();
-    if($r['off_at']||$r['scope']==='own_records')bad('Choose an active staff role. Invite shop people from their shop page.');
-    if(!$places&&$r['scope']==='own')bad('Choose a place for this role.');
+    if(!$r['version']||$r['off_at']||$r['scope']==='own_records')bad('Choose an active staff role. Invite shop people from their shop page.');
+    if(!$places&&$r['scope']!=='all')bad('Choose a place for this role.');
     $owner=in_array('owner',array_column($c->who['grants'],'role'),true);
     if(!$owner){
         if($r['scope']==='all'||$role==='owner')denied('Ask an owner to assign access across all places.');
@@ -142,6 +142,7 @@ function people(Context $c):mixed {
         $c->update('person',$id,['state'=>'left','left_on'=>$i['last_day']]);
         $db->sql('UPDATE grant_ SET ended_at=? WHERE person_id=? AND ended_at IS NULL',[now(),$id]);
         revoke($db,$id);
+        $db->sql('UPDATE passkey SET revoked_at=? WHERE person_id=? AND revoked_at IS NULL',[now(),$id]);
         $db->sql("UPDATE ticket SET who_id=? WHERE who_id=? AND state<>'done'",[$to['id'],$id]);
         $db->sql('UPDATE route SET person_id=?,version=version+1 WHERE person_id=?',[$to['id'],$id]);
         $db->sql("UPDATE visit SET person_id=? WHERE person_id=? AND state='planned'",[$to['id'],$id]);
@@ -152,7 +153,7 @@ function people(Context $c):mixed {
         return ['removed'=>$id,'work_goes_to'=>$to['id']];
     }
     [$scope,$args]=$c->scope('g.place_id',null,null,'p.id');
-    $where=["($scope)",'p.company_id=?'];$args[]=$c->who['company'];
+    $where=["($scope)",'p.company_id=?','NOT EXISTS(SELECT 1 FROM merchant_person mp WHERE mp.person_id=p.id)'];$args[]=$c->who['company'];
     foreach(['place'=>'g.place_id','role'=>'g.role_id'] as $key=>$col)if(isset($i[$key])){$where[]="$col=?";$args[]=$i[$key];}
     if(isset($i['text'])){$where[]="instr(lower(p.name||' '||coalesce(p.phone,'')),lower(?))>0";$args[]=$i['text'];}
     $rows=$db->all('SELECT DISTINCT p.id,p.name,p.phone,p.state,p.version,p.joined_on,p.left_on,p.language FROM person p LEFT JOIN grant_ g ON g.person_id=p.id AND g.ended_at IS NULL WHERE '.implode(' AND ',$where).' ORDER BY p.name',$args);
@@ -167,7 +168,7 @@ function people(Context $c):mixed {
         $p['grants']=[];
         foreach($db->all('SELECT id,role_id,place_id,until_at FROM grant_ WHERE person_id=? AND ended_at IS NULL',[$p['id']]) as $g){
             if(!can($c->who,$c->action,null,$g['place_id'])['ok'])continue;
-            $p['grants'][]=['id'=>$g['id'],'role'=>$g['role_id'],'places'=>array_filter([$g['place_id']]),'until'=>$g['until_at']];
+            $p['grants'][]=['id'=>$g['id'],'role'=>$g['role_id'],'places'=>array_values(array_filter([$g['place_id']])),'until'=>$g['until_at']];
         }
         $p['active']=$p['state']==='active';
         if(isset($c->who['assistant'])&&!$c->who['assistant']['names_and_phones']){$p['name']='Hidden';unset($p['phone']);}
@@ -182,7 +183,14 @@ function places(Context $c):array {
         return $db->all("SELECT id,name,area,kind,lat,lng,manager_id,version FROM place WHERE ($where) AND company_id=? AND closed_at IS NULL AND instr(lower(name),lower(?))>0 ORDER BY name",[...$args,$c->who['company'],$i['text']??'']);
     }
     $data=fields($i,['kind','name']);
-    if(isset($i['area']))$data['area']=encode($i['area']);
+    if(!trim($i['name']))bad('Give this place a name.');
+    if(isset($i['area'])){
+        $data['area']=encode($i['area']);
+        if(isset($i['area']['lat'],$i['area']['lng'])){
+            if(!knownPlace($i['area']))bad('Check the latitude and longitude.');
+            $data+=fields($i['area'],['lat','lng']);
+        }
+    }
     if(isset($i['closed']))$data['closed_at']=$i['closed']?now():null;
     if(!isset($i['place']))return $c->add('place',$data+['company_id'=>$c->who['company']]);
     $row=$db->row('place',$i['place'])??missing();$c->guard($row,0,$row['id']);$c->version($row);
@@ -197,8 +205,9 @@ function roles(Context $c):mixed {
             'draft'=>$db->value('SELECT max(version) FROM role_version WHERE role_id=? AND version>?',[$r['id'],$r['version']])?:null],$rows);
     }
     if($c->name==='access.set_limits'){
-        foreach($i['limits'] as $action=>$value)if(!isset(catalog()[$action])||!is_int($value)||$value<0)bad('Choose an action and a whole limit.');
-        $db->set('two_people_over',$i['limits']);
+        foreach($i['limits'] as $action=>$value)if(empty(catalog()[$action]['asks_a_person'])||!is_int($value)||$value<0)bad('Choose an action and a whole limit.');
+        if(!$db->row('setting','two_people_over','name'))$db->set('two_people_over',contract('roles')['two_people_over']);
+        $c->update('setting','two_people_over',['value'=>encode($i['limits'])],'name');
         return $i['limits'];
     }
     $id=$i['role']??uid();
@@ -207,18 +216,26 @@ function roles(Context $c):mixed {
         $can=array_keys(array_filter($i['can'],fn($v)=>$v===true));
         if(array_diff($can,array_column(catalog(),'needs')))bad('Choose permissions from the action list.');
         $role=$db->row('role',$id);
+        $limits=$i['limits']??decode($role['limits']??'{}');
+        $checks=roleChecks($id,$role['scope']??'own',$can,$limits);
+        if(in_array(false,array_column($checks,'ok'),true))return ['role'=>$id,'version'=>0,'checks'=>$checks,'can'=>$can];
         if(!$role){
             if(empty($i['name']))bad('Name the role.');
             $role=$c->add('role',['id'=>$id,'name'=>$i['name'],'can'=>'[]','scope'=>'own','version'=>0]);
         }
-        $version=(int)$db->value('SELECT max(version) FROM role_version WHERE role_id=?',[$id])+1;
+        $version=max((int)$role['version'],(int)$db->value('SELECT max(version) FROM role_version WHERE role_id=?',[$id]))+1;
         $db->add('role_version',['role_id'=>$id,'version'=>$version,'can'=>encode($can),'limits'=>encode($i['limits']??decode($role['limits'])),'saved_by'=>$c->who['id'],'saved_at'=>now()]);
-        return ['role'=>$id,'version'=>$version,'can'=>$can];
+        return ['role'=>$id,'version'=>$version,'can'=>$can,'checks'=>$checks];
     }
     $r=$db->row('role',$id)??missing();$c->version($r);
     $draft=$db->one('SELECT * FROM role_version WHERE role_id=? AND version=? AND version>?',[$id,$i['version'],$r['version']])??missing();
     if($draft['version']!==(int)$db->value('SELECT max(version) FROM role_version WHERE role_id=?',[$id]))fail('conflict','A later draft exists.');
+     $checks=roleChecks($id,$r['scope'],decode($draft['can']),decode($draft['limits']));
+    if(in_array(false,array_column($checks,'ok'),true))bad('Resolve all permission issues before saving.');
     $saved=$c->update('role',$id,fields($draft,['can','limits']));
-    if($saved['version']!==$draft['version'])$db->update('role',$id,['version'=>$draft['version']]);
+    if($saved['version']!==$draft['version']){
+        $db->update('role',$id,['version'=>$draft['version']]);
+        $c->changes['role:'.$id]['after']['version']=$draft['version'];
+    }
     return ['role'=>$id,'version'=>$draft['version']];
 }

@@ -60,6 +60,9 @@ function restore(string $from,string $keys,string $target):array {
         $copy->sql('UPDATE login_code SET used_at=? WHERE used_at IS NULL',[now()]);
         $copy->sql('UPDATE track_code SET used_at=? WHERE used_at IS NULL',[now()]);
         $copy->sql('UPDATE shop_key SET stopped_at=? WHERE stopped_at IS NULL',[now()]);
+        $copy->sql('DELETE FROM credential_challenge');
+        $copy->sql('UPDATE passkey SET revoked_at=? WHERE revoked_at IS NULL',[now()]);
+        $copy->sql('UPDATE app_key SET stopped_at=? WHERE stopped_at IS NULL',[now()]);
         $copy->sql('UPDATE assistant SET stopped_at=? WHERE stopped_at IS NULL',[now()]);
         $copy->sql('UPDATE shop_news SET is_on=0');
         $copy->sql('UPDATE delivery_queue SET tries=5 WHERE sent_at IS NULL');

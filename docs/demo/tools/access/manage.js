@@ -15,6 +15,7 @@ function keepOwner(ctx,p){
   if(p.grants.some(g=>g.role==='owner')&&!staff(ctx).some(o=>o.id!==p.id&&active(o,ctx.at)&&o.grants.some(g=>g.role==='owner'&&active(g,ctx.at))))deny('Keep at least one active owner.')
 }
 function revoke(ctx,person){
+  for(const app of ctx.rows('app_key').filter(k=>k.made_by===person))ctx.put('app_key',{id:app.id,stopped_at:ctx.at})
   for(const table of ['links','session','assistant','shop_key'])for(const r of ctx.state.tables[table]??[]){
     if(r.company!==ctx.who.company||![r.person_id,r.acts_for,r.made_by].includes(person))continue
     ctx.put(table,{id:r.id,revoked:true},{internal:true})

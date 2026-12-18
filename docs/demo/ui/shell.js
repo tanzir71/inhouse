@@ -13,7 +13,7 @@ export function toolsMenu(ctx){
     ${button('Sign out',()=>{close();ctx.signOut()},'n')}</div>`})
 }
 export function peopleMenu(ctx){
-  if(!ctx.demo)return dialog({title:ctx.user.name,body:button('Sign out',ctx.signOut)})
+  if(!ctx.demo)return dialog({title:ctx.user.name,body:close=>html`${ctx.config.passkeys?button('Your passkeys',async()=>{close();const {passkeySettings}=await import('../tools/access/passkeys.js');passkeySettings(ctx)}):nothing} ${button('Sign out',ctx.signOut)}`})
   const peers=ctx.directory.filter(p=>p.company===ctx.user.company)
   return dialog({title:'Try it as someone else',compact:true,body:close=>html`
     ${peers.map(p=>html`<button type="button" class="menu-item" @click=${()=>{close();ctx.as(p)}}>

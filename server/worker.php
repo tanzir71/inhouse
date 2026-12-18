@@ -64,6 +64,7 @@ function followUp(Database $db):void {
 }
 $db=new Database();
 followUp($db);
+quarterlyReview($db);
 sendDue($db,100);
 sendNews($db);
 sharedSheets($db);

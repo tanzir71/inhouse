@@ -1,4 +1,5 @@
 import {html,brand,nothing,button} from '../../ui/view.js'
+import {usePasskey} from '../access/passkeys.js'
 import {go} from '../../router.js'
 const examplePhone='712 555 480'
 export function signIn(ctx){
@@ -40,6 +41,7 @@ export function signIn(ctx){
         ${mode==='starter'?html`<label class="field">Choose a new password<input type="password" name="replacement" minlength="14" maxlength="72" required autocomplete="new-password"></label>`:nothing}
         <button class="bt p ct" type="submit">Sign in</button><a href="#/sign-in">Use a phone code</a>`:html`<button class="bt p ct" type="submit">Send me a code</button>
         ${ctx.demo?nothing:html`<p><a href="#/sign-in?method=starter">Use a starter password</a> · <a href="#/sign-in?method=owner">Owner sign-in</a></p>`}`}
+        ${ctx.config.passkeys?html`<label class="shared-computer"><input type="checkbox" name="shared">Other people use this computer</label>${button('Use your passkey',()=>usePasskey(ctx),'ct')}`:nothing}
         <p class="new-here">New here? Ask the person who runs your hub to send you a link. You can’t make an account by yourself.</p>`}
       <p role="alert" class="bad"></p>
     </form><div class="login-foot"><span>English</span>${ctx.demo?'Made-up data':ctx.firm.name}</div>

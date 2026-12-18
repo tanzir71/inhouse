@@ -51,9 +51,14 @@ function grantRequest(Context $c,array $req,array $meta):array {
 function reviews(Context $c):array {
     $db=$c->db;$i=$c->input;
     if($c->name==='access.start_review'){
+        if($i['due']<payDate($db)||$i['who']!=='everyone'&&empty($i['target']))bad('Choose a group and a future date.');
         $review=$c->add('review',['about'=>$i['who'],'due_on'=>$i['due'],'started_by'=>$c->who['id']]);
         [$scope,$args]=$c->scope('g.place_id');
-        $grants=$db->all("SELECT g.id,g.person_id,g.role_id FROM grant_ g JOIN person p ON p.id=g.person_id WHERE g.ended_at IS NULL AND ($scope) AND p.state='active'",$args);
+        $subset=match($i['who']){'place'=>'g.place_id=?','role'=>'g.role_id=?',default=>'1'};
+        if($subset!=='1')$args[]=$i['target'];
+        $grants=$db->all("SELECT g.id,g.person_id,g.role_id FROM grant_ g JOIN person p ON p.id=g.person_id WHERE g.ended_at IS NULL AND ($scope) AND ($subset) AND p.state='active' AND (g.until_at IS NULL OR g.until_at>?) AND NOT EXISTS(SELECT 1 FROM merchant_person m WHERE m.person_id=p.id)",[...$args,now()]);
+        if(!$grants)bad('There are no active grants in that group.');
+        if($i['who']==='everyone')$db->set('next_review',payDate($db,90));
         foreach($grants as $g){
             $last=$db->value("SELECT max(at) FROM log WHERE person_id=? AND result='done'",[$g['person_id']]);
             $c->add('review_item',['review_id'=>$review['id'],'grant_id'=>$g['id'],'last_used_at'=>$last?:null]);
@@ -70,7 +75,7 @@ function reviews(Context $c):array {
             $c->update('grant_',$grant['id'],['ended_at'=>now()]);
             revoke($db,$grant['person_id']);
         }
-        $saved=$c->update('review_item',$item['id'],['keep'=>(int)$i['keep'],'decided_by'=>$c->who['id'],'decided_at'=>now()]);
+        $saved=$c->update('review_item',$item['id'],['keep'=>(int)$i['keep'],'note'=>$i['note']??null,'decided_by'=>$c->who['id'],'decided_at'=>now()]);
         if(!$db->value('SELECT 1 FROM review_item WHERE review_id=? AND decided_at IS NULL',[$item['review_id']]))$c->update('review',$item['review_id'],['finished_at'=>now()]);
         return $saved;
     }
