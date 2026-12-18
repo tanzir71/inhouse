@@ -58,7 +58,7 @@ CREATE INDEX throttle_window ON throttle(scope,who_hash,at);
 CREATE TABLE serial(name TEXT PRIMARY KEY, number INTEGER NOT NULL);
 CREATE TABLE delivery_queue(id TEXT PRIMARY KEY, recipient TEXT NOT NULL, body TEXT NOT NULL, kind TEXT NOT NULL, created_at TEXT NOT NULL, next_at TEXT NOT NULL, tries INTEGER NOT NULL DEFAULT 0, sent_at TEXT, message_id TEXT);
 CREATE TABLE shared_sheet(id TEXT PRIMARY KEY, merchant_id TEXT UNIQUE NOT NULL REFERENCES merchant(id), key_id TEXT REFERENCES shop_key(id), url TEXT NOT NULL, last_at TEXT, next_at TEXT, last_result TEXT, stopped_at TEXT);
-CREATE TABLE edit_conflict(id TEXT PRIMARY KEY, action TEXT NOT NULL, who TEXT NOT NULL, payload TEXT NOT NULL, at TEXT NOT NULL, done_at TEXT);
+CREATE TABLE edit_conflict(id TEXT PRIMARY KEY, action TEXT NOT NULL, who TEXT NOT NULL, payload TEXT NOT NULL, at TEXT NOT NULL, done_at TEXT, done_by TEXT, decision TEXT);
 CREATE TABLE shop_request(id TEXT PRIMARY KEY, merchant_id TEXT NOT NULL REFERENCES merchant(id), kind TEXT NOT NULL, parcel_id TEXT REFERENCES parcel(id), account_id TEXT, message TEXT, asked_by TEXT, asked_at TEXT NOT NULL, state TEXT NOT NULL, version INTEGER NOT NULL DEFAULT 1);
 CREATE TABLE action_scope(log_id TEXT NOT NULL REFERENCES log(id), table_name TEXT NOT NULL, record_id TEXT NOT NULL, merchant_id TEXT, place_id TEXT, PRIMARY KEY(log_id,table_name,record_id));
 CREATE TABLE setting(name TEXT PRIMARY KEY, value TEXT NOT NULL, version INTEGER NOT NULL DEFAULT 1);

@@ -15,9 +15,21 @@ Six open source tools for firms that move goods, send people out and settle mone
 
 This is development work. Use made-up data only. No production release has been verified.
 
+## Explore the demo
+
+[Plan a dispatch](https://tanzir71.github.io/inhouse/demo/#/parcels/runs) · [Place shop orders](https://tanzir71.github.io/inhouse/demo/#/m/add) · [Try a visit](https://tanzir71.github.io/inhouse/demo/#/v/example-visit)
+
+[![Plan and send runs](site/screens/parcels-runs.webp)](https://tanzir71.github.io/inhouse/demo/#/parcels/runs)
+
+[![Review a purchase plan](site/screens/plan-reorder.webp)](https://tanzir71.github.io/inhouse/demo/#/plan/reorder)
+
+[Private installation](SETUP.md) · [Assistants](ASSISTANTS.md) · [System check](SYSTEM-CHECK.md) · [Starter setups](USECASES.md)
+
 ## Build the website
 
 Use Node.js 20 or later. Run `node tools/build.mjs` and serve `docs/` with a static server. The build uses local assets only. GitHub Pages serves the same folder from main.
+
+Run `node tools/build.mjs --release` to build a local trial archive with file hashes and a separate SHA-256 checksum under `release/`. Use `node tools/build.mjs --check` to compare the generated site with the committed files.
 
 The target for self-hosting is PHP 8.1 or later and SQLite. The action definitions, role definitions, example calculations and database schema live in [contracts](contracts).
 

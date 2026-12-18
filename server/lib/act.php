@@ -197,7 +197,10 @@ function act(Database $db,string $name,array $input,array $auth,array $options=[
             $reply=$e->answer;
             if($dry)return $reply;
             if($reply['code']==='conflict'&&isset($who['link'])&&in_array($name,['parcels.record_try','visits.save_visit','plan.save_count'],true)){
-                $db->add('edit_conflict',['id'=>uid(),'action'=>$name,'who'=>$who['id']??'Link','payload'=>$db->seal(encode($input)),'at'=>now()]);
+                $review=uid();
+                $data=['saved'=>$reply['theirs']??['note'=>$reply['say']],'phone'=>$input,'version'=>$options['seen_version']??null];
+                $db->add('edit_conflict',['id'=>$review,'action'=>$name,'who'=>$who['id']??'Link','payload'=>$db->seal(encode($data)),'at'=>now()]);
+                $reply=['ok'=>false,'code'=>'conflict','review'=>$review,'say'=>'Both versions saved for review in the Log.'];
             }
             if($c)$c->changes=[];
         }catch(\DomainException $e){
@@ -211,7 +214,7 @@ function act(Database $db,string $name,array $input,array $auth,array $options=[
             if($c)$c->changes=[];
         }
         $reply=journal($db,$who,$name,$reply,$options+['place'=>$c?->place],$c?->changes??[],$c?->says);
-        if(isset($key)&&($reply['ok']||($reply['code']??null)==='waiting')&&!isset($who['link']['proof_only'])){
+        if(isset($key)&&($reply['ok']||isset($reply['review'])||($reply['code']??null)==='waiting')&&!isset($who['link']['proof_only'])){
             $saved=$reply;
             if(is_array($saved['result']??null))unset($saved['result']['secret']);
             if(!in_array($name,['parcels.open_with_code','parcels.make_links','pay.payout_file'],true)&&$c->action['kind']!=='read'){

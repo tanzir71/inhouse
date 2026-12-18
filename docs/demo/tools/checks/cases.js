@@ -85,7 +85,7 @@ function details(ctx,c){
 function first(ctx){
   return shell(ctx,{title:'Flagged',selected:base+'first',hint:'No checks are running',body:empty('Nothing is being checked yet',
     'A check reads your records on a schedule and opens a case when something needs a closer look. A person always decides.',
-    [jump('/checks/new','Start with a ready-made check','bt p'),jump('/checks/files','Add a file','bt')])})
+    [jump('/checks/new','Start with a ready-made check','bt p'),jump('/checks/files','Add a file','bt'),button('Use made-up data',()=>ctx.tryData())])})
 }
 export async function flagged(ctx){
   if(ctx.route.key==='checks/first-day'&&ctx.route.seeing)return first(ctx)

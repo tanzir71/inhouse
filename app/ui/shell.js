@@ -50,6 +50,7 @@ export function shell(ctx,{title,hint,actions,body,selected,counts={},tool=ctx.t
   const drawer=()=>dialog({title:cap(tool),compact:true,body:navigation(ctx,tool,path,counts,true)})
   return html`<div class="app" data-tool=${tool}>${navigation(ctx,tool,path,counts)}
   <main class="main" id="main"><div id="assistant"></div>
+    ${ctx.examples?html`<div class="assistant-strip"><b>Made-up data in this browser</b><span class="sp"></span>${button(ctx.config.trial?'Clear examples and return':'Back to first day',ctx.endTrial,'s')}</div>`:nothing}
     <div class="offline" ?hidden=${navigator.onLine} role="status">No connection. Work saved on this device will be sent when you reconnect.</div>
     <div class="bar"><button type="button" aria-label="Open menu" class="open-menu" @click=${drawer}>${brand(16)}</button>
     <h1>${title}</h1>${hint?html`<span class="mu">${hint}</span>`:nothing}<span class="sp"></span>${actions??nothing}</div>

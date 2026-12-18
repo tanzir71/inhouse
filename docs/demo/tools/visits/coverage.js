@@ -50,7 +50,7 @@ export async function coverage(ctx){
   }catch{data=await cachedPage(key);offline=true}
   if(!data)return shell(ctx,{title:'No connection',body:empty('Coverage is unavailable','Reconnect to open these figures.',button('Try again',ctx.refresh))})
   const {rows,missed}=data
-  if((!rows.length&&!q.size)||ctx.route.key.endsWith('first-day'))return shell(ctx,{title:'Coverage',selected:root,body:empty('Plan the first visits','Add shops, describe a visit and invite your team.',[jump('/visits/shops','Choose a file','bt'),jump('/visits/steps/new','Describe a visit','bt'),jump('/access/invite','Invite people','bt'),ctx.demo?jump(root,'Use made-up data','bt p'):nothing])})
+  if((!rows.length&&!q.size)||ctx.route.key.endsWith('first-day'))return shell(ctx,{title:'Coverage',selected:root,body:empty('Plan the first visits','Add shops, describe a visit and invite your team.',[jump('/visits/shops','Choose a file','bt'),jump('/visits/steps/new','Describe a visit','bt'),jump('/access/invite','Invite people','bt'),button('Use made-up data',()=>ctx.tryData(root),'p')])})
   const planned=sum(rows,'planned'),visited=sum(rows,'visited'),{percent}=ratio({planned,visited})
   const selected=rows.find(r=>r.id===q.get('pick'))??[...rows].sort((a,b)=>a.percent-b.percent)[0]
   const waiting=missed.filter(r=>!selected||r[by]===selected.id)

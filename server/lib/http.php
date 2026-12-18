@@ -60,6 +60,13 @@ function securityHeaders(string $tiles=''):void {
     header('X-Frame-Options: DENY');
     header('Cache-Control: private, no-store');
 }
+function trial(string $path):never {
+    if(in_array($path,['config.json','precache.js'],true)||preg_match('~^data/(?:photos/)?[a-zA-Z0-9_-]+\.(?:json|jpg|svg)$~D',$path)){
+        $type=match(pathinfo($path,PATHINFO_EXTENSION)){'js'=>'text/javascript','jpg'=>'image/jpeg','svg'=>'image/svg+xml',default=>'application/json'};
+        sendAsset(ROOT.'/examples/'.$path,$type,true);
+    }
+    assets($path);
+}
 function context(Database $db,array $auth):array {
     $user=null;
     if(isset($auth['session'])){
@@ -89,6 +96,7 @@ function serve(Database $db,string $path,string $base,bool $secure):never {
     }
     if(isset($auth['bearer'])&&!in_array($path,['api/can','api/act'],true))denied();
     if($method==='GET'||$method==='HEAD'){
+        if(str_starts_with($path,'trial/'))trial(substr($path,6));
         if($path==='api/context')reply(context($db,$auth));
         if($path==='config.json')reply(['demo'=>false,'tools'=>company($db)['tools'],'labels'=>$db->setting('setup',[])['labels']??[],'passkeys'=>passkeyEnabled($db),'check_model'=>(bool)getenv('INHOUSE_CHECK_MODEL')]);
         if(preg_match('~^api/file/([0-9A-Z]{26})$~D',$path,$m)){

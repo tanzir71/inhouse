@@ -123,7 +123,7 @@ function can(array $who,array $action,?array $row=null,?string $place=null,int $
     if(empty($who['id']))return $no;
     if($row&&isset($row['company_id'])&&$row['company_id']!==$who['company'])return $outside;
     $assistant=isAssistant($who,$via);
-    if($assistant&&(in_array($name,$rules['assistants']['never'],true)||in_array($name,['parcels.answer_shop_request','access.undo'],true)))return $no;
+    if($assistant&&(in_array($name,$rules['assistants']['never'],true)||in_array($name,['parcels.answer_shop_request','access.undo','access.resolve_conflict','access.set_map'],true)))return $no;
     if($assistant&&isset($who['merchant'])&&(!in_array($permission,$rules['shop_keys']['may_have'],true)||($action['kind']!=='read'&&$name!=='parcels.add_order')||$name==='parcels.add_order'&&empty($who['shop_owner'])))return $no;
     if(isset($who['assistant'])&&!in_array($name,$who['assistant']['can'],true))return $no;
     if(isset($who['merchant'])){

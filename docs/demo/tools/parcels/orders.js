@@ -33,7 +33,7 @@ export async function orders(ctx){
     body:firstDay(ctx,{title:'No orders yet',description:'Add one to see how it moves from a shop to a door. You can throw it away afterwards.',
       options:[['Bring in a file','Any spreadsheet with a name, a phone number and an address.','Choose a file',()=>pickSheet(ctx)],
         ['Type one in','Takes about a minute. Good for a first try.','New order',()=>newOrder(ctx)],
-        ['Let shops send them','Give a shop its own page.','Merchant pages',()=>go('/parcels/merchants/pages')]],fill:()=>go('/parcels/orders')})})
+        ['Let shops send them','Give a shop its own page.','Merchant pages',()=>go('/parcels/merchants/pages')]],fill:()=>ctx.tryData('/parcels/orders')})})
   const {rows,total,cash}=reply.result
   const selected=new Set(q.has('picked')?q.get('picked').split(','):!Object.keys(input).length?rows.filter(r=>r.preferred).map(r=>r.id):[])
   const items=rows.filter(r=>selected.has(r.id))

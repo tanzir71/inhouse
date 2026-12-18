@@ -91,7 +91,7 @@ export async function runs(ctx){
   const out=()=>download('pay-runs.csv',csv([['Period','People','Amount','Made by','Approved by','State'],...rows.map(r=>[r.title,r.count,r.total/100,r.maker,r.approved,step(r)])]))
   const columns=[col('title','Pay run'),num('count','People',number),num('total','Total, '+ctx.firm.currency,show),col('maker','Made by'),col('approved','Approved by'),col('speed','Approved in',null,2),col('sent','Sent',null,2),col('state','State',state)]
   const inspect=r=>r.archive?dialog({title:r.title,body:html`${line('Made by',r.maker)}${line('Approved by',r.approved)}${line('People',r.count)}${line('Total',show(r.total))}${line('Arrived',r.arrived)}`}):go(link(r.id))
-  return shell(ctx,{title:'Pay runs',hint:open.length+' open, '+(rows.length-open.length)+' paid',actions:[button('Export',out),button('Make a pay run',start,'p')],body:!rows.length?empty('Nobody has been paid from here yet','Check the rates and the period to include, then make a draft.',[jump('/pay/rates','Rates and fees','bt'),button('Make a pay run',start,'p')]):html`
+  return shell(ctx,{title:'Pay runs',hint:open.length+' open, '+(rows.length-open.length)+' paid',actions:[button('Export',out),button('Make a pay run',start,'p')],body:!rows.length?empty('Nobody has been paid from here yet','Check the rates and the period to include, then make a draft.',[jump('/pay/rates','Rates and fees','bt'),button('Make a pay run',start,'p'),button('Use made-up data',()=>ctx.tryData('/pay/runs'))]):html`
   ${tools(search(q,'Find a run'),...open.slice(0,3).map(r=>jump(link(r.id),r.title+' · '+show(r.total),'bt s')))}
   ${grid({columns,rows:rows.filter(r=>includes(r,q.get('q'))),open:inspect,query:q,caption:'Pay runs',roomy:true})}`})
 }

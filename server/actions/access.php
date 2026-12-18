@@ -8,7 +8,7 @@ function access(Context $c):mixed {
         'list_apps','connect_app','stop_app'=>appKeys($c),
         'list_limits'=>$db->setting('two_people_over',[])+contract('roles')['two_people_over'],
         'set_map'=>setMap($c),
-        'log'=>listLog($c),'list_actions'=>array_values(array_filter(catalog(),fn($a)=>!isset($i['tool'])||str_starts_with($a['name'],$i['tool'].'.'))),
+        'resolve_conflict'=>resolveConflict($c),'log'=>listLog($c),'list_actions'=>array_values(array_filter(catalog(),fn($a)=>!isset($i['tool'])||str_starts_with($a['name'],$i['tool'].'.'))),
         'list_roles','draft_role','change_role','set_limits'=>roles($c),
         'list_people','who_can','explain','invite','change_person','remove_person'=>people($c),
         'list_places','change_place'=>places($c),
@@ -49,7 +49,23 @@ function listLog(Context $c):array {
         coalesce(a.name || ', for ','') || coalesce(p.name,'Visitor') AS author
         FROM log l LEFT JOIN place h ON l.place_id=h.id LEFT JOIN person p ON p.id=l.person_id LEFT JOIN assistant a ON a.id=l.assistant_id
         WHERE $conditions ORDER BY l.n DESC LIMIT 50 OFFSET ?",[...$args,(($i['page']??1)-1)*50]);
-    return compact('total','rows');
+    $conflicts=[];
+    if(!isAssistant($c->who,$c->via)&&in_array('owner',array_column($c->who['grants'],'role'),true)){
+        foreach($db->all('SELECT * FROM edit_conflict WHERE done_at IS NULL ORDER BY at LIMIT 50') as $r){
+            $conflicts[]=fields($r,['id','at','action','who'])+decode($db->open($r['payload']));
+        }
+    }
+    return compact('total','rows','conflicts');
+}
+function resolveConflict(Context $c):array {
+    if(isAssistant($c->who,$c->via)||!in_array('owner',array_column($c->who['grants'],'role'),true))denied();
+    $r=$c->db->row('edit_conflict',$c->input['conflict'])??missing();
+    if($r['done_at'])fail('too_late','This conflict was already reviewed.');
+    $decision=trim($c->input['why']);
+    if(!$decision)bad('Record how you resolved the difference.');
+    $c->update('edit_conflict',$r['id'],['done_at'=>now(),'done_by'=>$c->who['id'],'decision'=>$decision]);
+    $c->says='Resolved a phone conflict for '.$r['action'].'. '.$decision;
+    return ['resolved'=>$r['id']];
 }
 function protectOwner(Database $db,string $person):void {
     $owners=$db->all("SELECT DISTINCT p.id FROM person p JOIN grant_ g ON p.id=g.person_id WHERE g.role_id='owner' AND g.ended_at IS NULL AND (g.until_at IS NULL OR g.until_at>?) AND p.state='active'",[now()]);

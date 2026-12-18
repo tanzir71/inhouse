@@ -43,7 +43,7 @@ export async function reorder(ctx){
   if(!req.ok)return denied(ctx,'plan.runs_out',req.say)
   const rows=req.result
   const actions=[jump('/plan/rules','Rules','bt'),button('Add an item',()=>addItem(ctx))]
-  if(!rows.length||ctx.route.key==='plan/first-day')return shell(ctx,{title:'What to buy',selected:root,actions,body:empty('Plan your first order','Start with a supplier and item. Then add your stock and weekly sales.',[jump('/plan/suppliers','Add a supplier','bt'),jump('/plan/stock','Choose a stock file','bt'),jump('/plan/demand','Choose a sales file','bt'),ctx.demo?jump(root,'Use made-up data','bt p'):nothing])})
+  if(!rows.length||ctx.route.key==='plan/first-day')return shell(ctx,{title:'What to buy',selected:root,actions,body:empty('Plan your first order','Start with a supplier and item. Then add your stock and weekly sales.',[jump('/plan/suppliers','Add a supplier','bt'),jump('/plan/stock','Choose a stock file','bt'),jump('/plan/demand','Choose a sales file','bt'),button('Use made-up data',()=>ctx.tryData(root),'p')])})
   const checked=new Set(q.has('picked')?q.get('picked').split(','):rows.filter(r=>r.preferred).map(r=>r.id))
   const picked=rows.filter(r=>checked.has(r.id)&&r.buy>0)
   const count=new Set(picked.map(r=>r.supplier)).size,total=sum(picked,'cost')

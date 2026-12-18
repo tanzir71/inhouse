@@ -4,12 +4,13 @@ import {active,after,day} from '../../core/clock.js'
 import {management} from './manage.js'
 
 const search=(row,term)=>!term||row.name.toLowerCase().includes(term.toLowerCase())
-const filterLog=({input,who,state})=>{
+const filterLog=({input,who,state,options,rows:visible})=>{
   const {who:person,action,parcel,from,to,page}=input
   const rows=state.log.filter(e=>e.company===who.company&&(!person||e.person===person)&&
     (!action||e.action===action)&&(!parcel||e.says.includes(parcel)||e.changes.some(c=>c.id===parcel))&&
     (!from||e.at>=from)&&(!to||e.at<=to)).reverse()
-  return {total:rows.length,rows:rows.slice((page-1)*50,page*50).map(({changes,...entry})=>({...entry,
+  const conflicts=options.via==='page'&&who.grants.some(g=>g.role==='owner')?visible('edit_conflict'):[]
+  return {conflicts,total:rows.length,rows:rows.slice((page-1)*50,page*50).map(({changes,...entry})=>({...entry,
     changes:changes.map(({table,id})=>({table,id}))}))}
 }
 function explain(ctx,user){
@@ -38,6 +39,13 @@ export function decideGrant(ctx,req){
 export const accessActions={
   'access.log':{run:filterLog},
   'access.undo':{run:undo},
+  'access.resolve_conflict':{run:ctx=>{
+    if(!ctx.who.grants.some(g=>g.role==='owner')||ctx.options.via!=='page')missing()
+    const entry=ctx.get('edit_conflict',ctx.input.conflict)
+    ctx.put('edit_conflict',{id:entry.id,closed:true,decision:ctx.input.why})
+    ctx.says='Resolved a phone conflict for '+entry.action+'. '+ctx.input.why
+    return {resolved:entry.id}
+  }},
   'access.list_actions':{run:({actions,input})=>[...actions.values()].filter(a=>!input.tool||a.name.startsWith(input.tool+'.'))},
   ...management,
   'access.list_people':{run:({rows,input,policy,can,who,action,at})=>rows('person').filter(p=>!p.guest&&!p.merchant&&search(p,input.text)

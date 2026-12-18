@@ -6,7 +6,7 @@ export async function systemCheck(ctx){
   const {demo,checks}=reply.result
   const passed=checks.filter(([,success])=>success===true).length
   return shell(ctx,{title:'System check',hint:demo?'Browser demo, made-up data':'Installation checks',tool:'access',selected:'/system-check',
-    actions:[button('Download report',()=>download('system-check.json',JSON.stringify(reply.result,null,2),'application/json')),button('Run again',ctx.refresh,'p','sync')],
+    actions:[!demo?button('Try example data',()=>ctx.tryData('/parcels/orders')):'',button('Download report',()=>download('system-check.json',JSON.stringify(reply.result,null,2),'application/json')),button('Run again',ctx.refresh,'p','sync')],
     body:html`<div class="scroll"><div class="check-results">
       <h2>Passed ${passed} of ${checks.length}</h2>
       <p>${demo?'These checks cover the made-up firm in this browser. They cannot check your server.':'Resolve any failures before entering real records.'}</p>

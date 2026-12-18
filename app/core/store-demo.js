@@ -7,7 +7,7 @@ export class DemoStore{
   constructor(seed){
     this.seed=seed
     this.database=new Promise((resolve,reject)=>{
-      const request=indexedDB.open('inhouse-demo',1)
+      const request=indexedDB.open(location.pathname.includes('/trial/')?'inhouse-trial:'+location.pathname:'inhouse-demo',1)
       request.onupgradeneeded=()=>request.result.createObjectStore('state')
       request.onsuccess=()=>resolve(request.result)
       request.onerror=()=>reject(request.error)
@@ -57,6 +57,15 @@ export class DemoStore{
       }
       tx.oncomplete=()=>{if(!readOnly)this.channel?.postMessage('changed');resolve(reply)}
       tx.onabort=()=>reject(err??tx.error)
+    })
+  }
+  async clearAll(){
+    const db=await this.database
+    await new Promise((resolve,reject)=>{
+      const tx=db.transaction('state','readwrite')
+      tx.objectStore('state').clear()
+      tx.oncomplete=resolve
+      tx.onabort=()=>reject(tx.error)
     })
   }
   async reset(){

@@ -34,7 +34,7 @@ export function can(policy,who,action,{place,record,at=demoTime,amount=0,via='pa
       (!record||[record.id,record.run,record.route,record.count].filter(Boolean).includes(link.record)) ? yes : outside()
   }
   const assistant=!!who.assistant||['browser_tool','mcp'].includes(via)
-  if(assistant&&policy.assistants.never.includes(name))return no('A person must start this action.')
+  if(assistant&&(policy.assistants.never.includes(name)||['access.undo','access.resolve_conflict','access.set_map'].includes(name)))return no('A person must start this action.')
   if(who.assistant){
     const key=who.assistant
     if(!active(key,at)||key.acts_for!==who.id||!key.can.includes(name))return no('This assistant cannot use that action.')

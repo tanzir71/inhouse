@@ -11,6 +11,18 @@ export async function logPage(ctx){
   const response=await ctx.act('access.log',{page:Number(query.get('batch'))||1})
   if(!response.ok)return denied(ctx,'access.log',response.say)
   const entries=response.result.rows
+  const conflicts=response.result.conflicts??[]
+  async function resolve(){
+    const item=conflicts[0]
+    const answer=await dialog({title:'Review offline work',yes:'Record decision',body:html`
+      <p>${ctx.action(item.action)?.title} · ${item.at}</p>
+      <h3>On the server</h3><pre class="rule-sql">${JSON.stringify(item.saved,null,2)}</pre>
+      <h3>Saved on the phone</h3><pre class="rule-sql">${JSON.stringify(item.phone,null,2)}</pre>
+      <p>Make any correction on the original record first. Recording the decision keeps both versions in the log.</p>
+      <label class="field">How did you resolve the difference?<textarea required name="why"></textarea></label>`,
+      submit:d=>ctx.act('access.resolve_conflict',{conflict:item.id,why:d.get('why')},{confirm:true})})
+    if(answer?.ok)ctx.refresh()
+  }
   const who=query.get('who'),tool=query.get('tool'),outcome=query.get('result')
   const matches=entries.filter(e=>(!term||(e.says+' '+e.author+' '+e.action).toLowerCase().includes(term.toLowerCase()))&&
     (!who||e.author===who)&&(!tool||e.action.startsWith(tool+'.'))&&(!outcome||e.result===outcome))
@@ -41,7 +53,7 @@ export async function logPage(ctx){
     catch{dialog({title:'Save this search',body:html`<input readonly .value=${address} @focus=${e=>e.target.select()}>`,yes:'Close'})}
   }
   return shell(ctx,{title:'Log',hint:'Everything done in '+ctx.words.brand+', by anyone',selected:'/log',
-    actions:[button('Export',exportRows),button('Save this search',saveSearch)],
+    actions:[conflicts.length?button('Review offline work · '+conflicts.length,resolve,'p'):nothing,button('Export',exportRows),button('Save this search',saveSearch)],
     body:html`<div class="workspace"><div class="column log-view">
       <div class="log-totals"><strong>${response.result.total.toLocaleString('en-US')}</strong> things done <span class="sp"></span>People &nbsp; Assistants and apps</div>
       <form class="fl" @submit=${e=>{e.preventDefault();filters({q:e.target.elements.q.value,entry:null,page:null})}}>

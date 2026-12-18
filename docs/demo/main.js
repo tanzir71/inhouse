@@ -217,6 +217,23 @@ async function run(){
     const ctx={config,demo,words,icons,route,firm,tool,contracts,action,user,actor,now:demo?demoTime:new Date().toISOString(),
       shopName:user?.shop_name??(user?.merchant==='pwani'?'Pwani Spices':'Mwezi Cosmetics'),upload:app.upload,readFile:app.readFile,
       directory:app.directory,files:app.files,tools:config.tools,refresh,switchTool,passkey:app.passkey,authenticate:app.authenticate,merchantSample:app.merchantSample,
+      tryData:(path=firstPage[tool])=>{
+        if(!demo){location.assign('trial/#'+path);return}
+        sessionStorage.setItem('inhouse-first',tool)
+        sessionStorage.removeItem('inhouse-person')
+        go(path)
+      },
+      examples:demo&&(config.trial||sessionStorage.getItem('inhouse-first')===tool&&!route.key.endsWith('first-day')),
+      endTrial:async()=>{
+        sessionStorage.removeItem('inhouse-first')
+        sessionStorage.removeItem('inhouse-person')
+        if(config.trial){
+          await app.store.clearAll()
+          await resetOutbox()
+          for(const k of Object.keys(localStorage))if(k.startsWith('inhouse-sheet.')&&k.endsWith('.demo'))localStorage.removeItem(k)
+          location.replace('../#'+(firstPage[tool]??'/system-check'))
+        }else go('/see/'+tool+'/first-day')
+      },
       roleName:id=>roles.roles.find(r=>r.id===id)?.name??id,
       act:(name,input={},opts={})=>app.act(name,input,actor,opts),
       privateMatch:()=>app.privateMatch(actor),
@@ -229,7 +246,7 @@ async function run(){
         notify('Now viewing as '+person.name)
       },
       reset:async()=>{await app.store.reset();await resetOutbox();app.files.clear();app.files.set('sample',structuredClone(app.sample));sessionStorage.removeItem('inhouse-person');for(const key of Object.keys(localStorage))if(key.startsWith('inhouse-sheet.')&&key.endsWith('.demo'))localStorage.removeItem(key);await refresh();notify('Started over with made-up data.')},
-      signOut:async()=>{if(!demo)await app.signOut();else sessionStorage.removeItem('inhouse-person');go('/sign-in')}
+      signOut:async()=>{sessionStorage.removeItem('inhouse-first');if(!demo)await app.signOut();else sessionStorage.removeItem('inhouse-person');go('/sign-in')}
     }
     const extra=route.key==='shared/tool-menu'
     const view=extra?logPage:views[route.key]

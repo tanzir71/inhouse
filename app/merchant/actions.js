@@ -121,7 +121,7 @@ function shopPage(ctx){
   const requests=Object.values(ctx.state.approvals).filter(r=>r.asked_by===ctx.who.id&&r.merchant===merchant.id&&r.quote&&r.state==='waiting'&&r.until>ctx.at).map(r=>({...select(r,['id','input','quote']),ends_at:r.until}))
   return {...data,plan:merchant.plan,people,keys,news,activity,requests,can:ctx.who.shop_rules}
 }
-const reserved=new Set('api app demo docs m t r o v q c mcp data contracts assets admin setup access login track parcels visits plan pay checks guide index server'.split(' '))
+const reserved=new Set('api app demo docs m t r o v q c mcp trial data contracts assets admin setup access login track parcels visits plan pay checks guide index server'.split(' '))
 function setPage(ctx){
   const merchant=shop(ctx),fields={...ctx.input}
   if(fields.colour&&!/^#[0-9a-f]{6}$/i.test(fields.colour))invalid('Choose a six digit colour.')

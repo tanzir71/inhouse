@@ -1,4 +1,6 @@
 import {html,button,nothing,line,panel,notify,jump,download,badge,metrics} from '../../ui/view.js'
+import {formFor} from '../../core/form.js'
+import {readSheet} from '../../core/files.js'
 import {dialog} from '../../ui/dialog.js'
 import {shell,denied} from '../../ui/shell.js'
 import {grid} from '../../ui/table.js'
@@ -57,9 +59,15 @@ function sample(a){
 }
 function sandbox(ctx,a){
   const out=document.createElement('pre');out.className='rule-sql'
+  const schema=formFor(a,sample(a),{person:options(ctx.directory),acts_for:options(ctx.directory),role:options(ctx.contracts.roles.roles)})
   return dialog({title:'Preview '+a.name,yes:'Preview',body:html`<p>Uses this browser’s made-up data. Changes are discarded.</p>
-    ${note('Input as JSON','input',JSON.stringify(sample(a),null,2))}${out}`,submit:async d=>{
-      const result=await ctx.act(a.name,JSON.parse(d.get('input')),{dry_run:true})
+    ${schema.body}${out}`,submit:async d=>{
+      const args=await schema.values(d,async file=>{
+        const id=crypto.randomUUID()
+        ctx.files.set(id,await readSheet(file))
+        return id
+      })
+      const result=await ctx.act(a.name,args,{dry_run:true})
       out.textContent=JSON.stringify(result.ok?result.result.preview:result,null,2).slice(0,12000)
       return false
     }})

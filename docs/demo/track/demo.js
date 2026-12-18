@@ -7,7 +7,12 @@ export async function trackingDemo(){
   const projection=new DemoStore(data)
   let regular
   async function full(){
-    if(!regular)regular=new DemoStore(await (await fetch('data/seed.json')).json())
+    if(!regular){
+      const seed=await (await fetch('data/seed.json')).json()
+      const parts=await Promise.all(seed.chunks.map(async ([name])=>(await fetch('data/'+name+'.json')).json()))
+      seed.chunks.forEach(([,table],i)=>(seed.tables[table]??=[]).push(...parts[i]))
+      regular=new DemoStore(seed)
+    }
     return regular
   }
   const handlers=trackingActions

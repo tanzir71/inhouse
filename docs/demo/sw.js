@@ -19,6 +19,17 @@ self.addEventListener('fetch',event=>{
   if(event.request.method!=='GET')return
   const url=new URL(event.request.url)
   if(url.href===self.registration.scope)url.pathname+='index.html'
+  if(url.href===new URL('config.json',self.registration.scope).href&&!files.has(url.href)){
+    event.respondWith((async()=>{
+      const cache=await caches.open(cacheName)
+      try{
+        const config=await fetch(event.request)
+        if(config.ok)await cache.put(url.href,config.clone())
+        return config
+      }catch{return await cache.match(url.href)??new Response(JSON.stringify({demo:false,tools:[]}),{headers:{'Content-Type':'application/json'}})}
+    })())
+    return
+  }
   if(!files.has(url.href))return
   event.respondWith(caches.open(cacheName).then(async cache=>(await cache.match(url.href))??fetch(event.request)))
 })

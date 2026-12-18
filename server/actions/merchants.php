@@ -55,7 +55,7 @@ function setShopPage(Context $c):array {
     $m=shop($c,$i['merchant']??null);
     $id=$m['id'];$row=$db->row('merchant_page',$id,'merchant_id');
     $slug=strtolower(trim($i['address']??$row['address']??''));
-    $reserved=explode(' ','api app demo docs m t r v c o q mcp data install server setup tools assets track parcels pay plan checks visits access guide sign-in admin lib');
+    $reserved=explode(' ','api app demo docs m t r v c o q mcp trial data install server setup tools assets track parcels pay plan checks visits access guide sign-in admin lib');
     if(!preg_match('/^[a-z][a-z0-9-]{2,29}$/D',$slug)||in_array($slug,$reserved,true)||$db->value('SELECT 1 FROM merchant_page WHERE address=? AND merchant_id<>?',[$slug,$id]))bad('Choose another shop address.');
     $colour=$i['colour']??$row['colour']??'#1d4f91';
     if(!preg_match('/^#[0-9a-f]{6}$/iD',$colour))bad('Choose a six digit colour.');

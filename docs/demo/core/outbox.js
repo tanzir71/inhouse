@@ -1,7 +1,7 @@
 let database
 function open(){
   if(!database)database=new Promise((resolve,reject)=>{
-    const req=indexedDB.open('inhouse-outbox',1)
+    const req=indexedDB.open('inhouse-outbox:'+location.pathname.replace(/index\.html$/,''),1)
     req.onupgradeneeded=()=>{
       req.result.createObjectStore('jobs',{keyPath:'seq',autoIncrement:true})
       req.result.createObjectStore('pages')
@@ -36,14 +36,16 @@ export async function enqueue(key,name,input,version){
 export async function drain(ctx,key){
   async function submit(){
     if(!navigator.onLine)return {offline:true}
+    let notice
     for(const item of await waiting(key)){
       let reply
       try{reply=await ctx.act(item.name,item.input,{once:item.once,seen_version:item.version})}
       catch{return {offline:true}}
-      if(!reply.ok)return reply
+      if(reply.code==='conflict'&&reply.review)notice=reply.say
+      else if(!reply.ok)return reply
       await request('jobs','readwrite',s=>s.delete(item.seq))
     }
-    return {ok:true}
+    return {ok:true,say:notice}
   }
   return navigator.locks?navigator.locks.request('inhouse-send-'+key,submit):submit()
 }
