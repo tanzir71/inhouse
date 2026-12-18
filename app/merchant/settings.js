@@ -134,6 +134,14 @@ async function callbacks(ctx,page){
     submit:d=>ctx.act('parcels.set_shop_news',{url:d.get('url'),on:d.has('on'),events:items.filter(k=>d.has(k))})})
   if(result?.ok){await secret(result.result.secret);ctx.refresh()}
 }
+async function connectSheet(ctx){
+  const result=await dialog({title:'Connect an order sheet',yes:'Connect sheet',body:html`<p>Anyone with this CSV address can read the sheet. Use a separate sheet and avoid sharing private records publicly.</p>
+    <p>Use the column headings from the order template. The courier checks each row every hour and skips order numbers it already has.</p>
+    ${ctx.demo?html`<p>Use a made-up address. The demo does not fetch files from another site.</p>`:nothing}
+    <label class="field">Public CSV address<input name="url" type="url" required placeholder="https://shop.example/orders.csv"></label>`,
+    submit:d=>ctx.act('parcels.set_shop_sheet',{url:d.get('url')},{confirm:true})})
+  if(result?.ok){notify('Sheet saved.');ctx.refresh()}
+}
 function connections(ctx,page){
   const samples={
     'Add orders':['parcels.add_order',{orders:[{their_number:'MW-2310',recipient:'Njeri Kamande',phone:'0712555803',address:'Ring Rd, apt 12',area:'Kilimani',weight_g:500,cash:290000}]}],
@@ -154,7 +162,7 @@ function connections(ctx,page){
     const summary=reply.ok?reply.result.preview:reply.say
     await dialog({title:'Example response',body:html`<p>No orders were placed. This preview uses your current permissions.</p><pre class="shop-code">${JSON.stringify(summary,null,2)}</pre>`})
   }
-  return shell(ctx,{title:'Connect your shop',hint:'Send orders and follow them from your own site',actions:[button('Hear about changes',()=>callbacks(ctx,page)),button('New key',()=>issueKey(ctx),'p','plus')],
+  return shell(ctx,{title:'Connect your shop',hint:'Send orders and follow them from your own site',actions:[button('Connect a sheet',()=>connectSheet(ctx)),button('Hear about changes',()=>callbacks(ctx,page)),button('New key',()=>issueKey(ctx),'p','plus')],
     body:html`<div class="merchant-scroll"><div class="shop-columns"><div class="shop-stack">
       <section class="shop-card"><h2>Connections</h2>${page.keys.map(k=>html`<div class="shop-lane">
         <div><b>${k.name}</b><small>${k.note}</small></div><p>${k.last??'Not used yet'}</p>${k.orders??0} today
@@ -168,6 +176,7 @@ ${code}</pre><div class="shop-actions">${button('Copy request',()=>copy(code))}$
       <p>Send the key from your server. Keep it out of customer pages. Start with a preview, then set <code>dry_run</code> to false to place orders.</p>
       <p>Keep the same <code>once</code> value when retrying the same request. Give each order a unique number.</p>
       ${page.news.map(n=>html`<div class="shop-lane"><p>${n.url}</p>${badge(n.on?'On':'Off')}</div>`)}
+      ${page.sheet?html`<p>Last sheet read · ${page.sheet.last_at??'Waiting'}</p><p>${page.sheet.last_result}</p>`:nothing}
       ${ctx.demo?html`<p>This example uses made-up data. It does not contact another site.</p>`:nothing}</aside></div></div>`})
 }
 export async function shopSettings(ctx){

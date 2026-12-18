@@ -151,6 +151,10 @@ function act(Database $db,string $name,array $input,array $auth,array $options=[
         $who=[];$c=null;
         try{
             $who=identity($db,$auth);
+            if(in_array($name,contract('roles')['links']['anyone'],true)){
+                $who=['id'=>null,'name'=>'Visitor'];
+                unset($options['once']);
+            }
             $c=new Context($db,$who,$name,$input,$options);
             $once=$options['once']??null;
             $key=null;

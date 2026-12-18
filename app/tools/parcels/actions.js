@@ -152,6 +152,23 @@ function scan(ctx){
   const row=p.status==='new'?custody(ctx,p,'picked_up',ctx.who.name):p
   return custody(ctx,row,'at_hub',input.hub,patch,'Scanned in')
 }
+function sendBag(ctx){
+  const {hub,destination,parcels,seal}=ctx.input
+  if(!parcels.length||parcels.length>500||hub===destination)invalid('Choose parcels and another hub.')
+  const source=ctx.get('place',hub)
+  const target=ctx.state.tables.place.find(r=>r.company===ctx.who.company&&r.id===destination&&!r.closed)
+  if(!target)missing()
+  const id='B-'+(1+Math.max(100,...ctx.state.tables.bag.map(b=>Number(b.id.slice(2))||0)))
+  const expected=[...new Set(parcels)]
+  ctx.put('bag',{id,hub:destination,from:source.name,state:'open',seal,expected,scans:[]},{internal:true})
+  for(const code of expected){
+    const p=ctx.get('parcel',code)
+    if(p.hub!==hub||p.status!=='at_hub'||p.run)invalid('Choose parcels at this hub that have no run.')
+    custody(ctx,p,'between_hubs',id,{bag:id},'Sent in '+id)
+    ctx.put('parcel',{id:code,hub:destination},{internal:true})
+  }
+  return {id}
+}
 function closeBag(ctx){
   const {input,record:bag}=ctx
   const absent=bag.expected.filter(id=>!bag.scans.some(s=>s.parcel===id))
@@ -191,6 +208,7 @@ export function parcelActions(files){
       return ctx.put('pickup',{...ctx.input,name:merchant.name,state:'planned',day:ctx.at.slice(0,10)})
     }},
     'parcels.scan':{lookup,run:scan},
+    'parcels.send_bag':{run:sendBag},
     'parcels.close_bag':{lookup:ctx=>ctx.get('bag',ctx.input.bag),run:closeBag},
     'parcels.trace':{lookup,run:ctx=>ctx.rows('custody').filter(row=>row.parcel===ctx.record.id)},
     'parcels.list_hubs':{run:ctx=>({hubs:ctx.rows('hub'),bags:ctx.rows('bag'),events:ctx.rows('custody').slice(-20).reverse()})},

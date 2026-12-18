@@ -2,6 +2,7 @@
 
 ## In development
 
+- Added server-side Parcels, merchant operations, tracking links and codes, pickup scans, staff and rider counts, scheduled messages, shared sheets and callbacks. These are still awaiting verification.
 - Started the PHP server with SQLite transactions, role and place checks, approval requests, encrypted log snapshots and a PHP version of the example rules.
 - Added courier settings, shop contacts and keys, tracking page preferences, a separate customer entry and a tracking box for shops.
 - Added a merchant order sheet, multi-order lookup, delivery answers, pickup reconciliation and a weekly statement to the demo.

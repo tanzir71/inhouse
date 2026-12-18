@@ -212,5 +212,13 @@ export const merchantActions={
     return {stopped:true}
   }},
   'parcels.set_shop_news':{run:news},
+  'parcels.set_shop_sheet':{run:ctx=>{
+    if(!ctx.who.merchant||ctx.who.assistant||ctx.who.key||ctx.options.via!=='page')missing()
+    const url=new URL(ctx.input.url)
+    if(url.protocol!=='https:'||!url.hostname.includes('.')||url.username||url.password)invalid('Enter a public HTTPS address.')
+    for(const row of ctx.rows('shop_key').filter(r=>r.kind==='sheet'))ctx.put('shop_key',{id:row.id,closed:true})
+    const saved=ctx.put('shop_key',{merchant:ctx.who.merchant,kind:'sheet',name:'Order sheet',person_id:ctx.who.id,note:'Demo · no file fetched',a_day:2000,can:['parcels.orders.add']})
+    return {id:saved.id}
+  }},
   'pay.explain':{run:explainShop},'pay.ask_about_line':{run:question},'pay.ask_new_account':{run:question},'pay.ask_plan':{run:question}
 }

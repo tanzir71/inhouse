@@ -30,6 +30,14 @@ export async function hubs(ctx){
     {key:'riders',label:'Riders',priority:2},{key:'held',label:'Cash held, KES',numeric:true,render:h=>money(h.held)},{key:'manager',label:'Manager',priority:2}]
   const q=ctx.route.query,selected=hubs.find(h=>h.id===q.get('hub'))??hubs.find(h=>h.id==='kilimani')??hubs[0]
   const open=bags.filter(b=>b.state==='open')
+  async function send(){
+    const answer=await dialog({title:'Send a bag from '+selected.name,yes:'Seal and send',body:html`
+      <label class="field">Destination<select name="destination" required>${hubs.filter(h=>h.id!==selected.id).map(h=>html`<option value=${h.id}>${h.name}</option>`)}</select></label>
+      <label class="field">Seal number<input name="seal" required></label>
+      <label class="field">Scan or paste the parcel numbers<textarea rows="6" required name="numbers"></textarea></label>`,
+      submit:d=>ctx.act('parcels.send_bag',{hub:selected.id,destination:d.get('destination'),seal:d.get('seal'),parcels:d.get('numbers').trim().toUpperCase().split(/[\s,]+/)},{once:crypto.randomUUID()})})
+    if(answer?.ok){notify('Sent bag '+answer.result.id);ctx.refresh()}
+  }
   async function receive(){
     if(!open.length){notify('No bags are waiting.');return}
     const answer=await dialog({title:'Receive a bag',body:html`<label class="field">Bag number<select name="id">${open.map(b=>html`<option value=${b.id}>${b.id} from ${b.from}</option>`)}</select></label>`,yes:'Open bag',submit:data=>data.get('id')})
@@ -39,7 +47,7 @@ export async function hubs(ctx){
     if(await actionForm(ctx,'access.change_place',{initial:{kind:'hub'}}))ctx.refresh()
   }
   return shell(ctx,{title:'Hubs',hint:hubs.filter(h=>h.kind==='Hub').length+' hubs, '+hubs.filter(h=>h.kind==='Counter').length+' partner counters',
-    actions:[button('Receive a bag',receive,'','bag'),button('Add a hub',add,'p','plus')],counts:{'/parcels/hubs':hubs.length},
+    actions:[button('Send a bag',send,'','',hubs.length<2),button('Receive a bag',receive,'','bag'),button('Add a hub',add,'p','plus')],counts:{'/parcels/hubs':hubs.length},
     body:html`<div class="workspace hub-page"><section class="column">
       ${ctx.demo?network(hubs):nothing}
       ${grid({caption:'Hubs',columns,rows:hubs,query:q,selected:selected?.id,open:h=>filters({hub:h.id}),page:false})}
