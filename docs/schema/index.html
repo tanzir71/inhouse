@@ -290,9 +290,9 @@
   ],
   &quot;additionalProperties&quot;: false
 }</pre></details></article><article id="parcels.scan" data-action>
-    <h3><a href="#parcels.scan">Scan a parcel at a hub</a></h3><code>parcels.scan</code><p>Record a parcel arriving or leaving. A new weight changes the charge and tells the shop.</p>
+    <h3><a href="#parcels.scan">Scan a parcel at pickup or at a hub</a></h3><code>parcels.scan</code><p>Record a parcel arriving or leaving. A new weight changes the charge and tells the shop.</p>
     <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>parcels.bags.change</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
-    <details><summary>Inputs (6)</summary><pre>{
+    <details><summary>Inputs (7)</summary><pre>{
   &quot;type&quot;: &quot;object&quot;,
   &quot;properties&quot;: {
     &quot;parcel&quot;: {
@@ -300,6 +300,10 @@
       &quot;pattern&quot;: &quot;^[A-Z]{2}-\\d{5}$&quot;
     },
     &quot;hub&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;pickup&quot;: {
       &quot;type&quot;: &quot;string&quot;,
       &quot;format&quot;: &quot;id&quot;
     },

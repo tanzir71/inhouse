@@ -1,4 +1,5 @@
 import {priceOfParcel} from '../rules/price.js'
+import {merchantData} from './merchant.mjs'
 import {areas} from '../tools/parcels/fields.js'
 import {after,hour} from '../core/clock.js'
 import {cents,sum} from '../core/money.js'
@@ -26,6 +27,7 @@ export function parcelData({tables,read,random,now,card}){
     merchants.push(record(slug(name),{name,owner:person(i),weekly:120-i,first:'89%',paid:'Weekly',source:'File',plan:'standard',phone:phone(i+100),status:i<84?'Active':'Waiting'}))
   }
   tables.merchant=merchants
+  if(!shop('Pwani Spices'))merchants[86]=record('pwani',{name:'Pwani Spices',owner:'Halima Omar',phone:phone(186),plan:'small_shop',status:'Waiting',weekly:0})
   const riders=rows('riders').map(([name,hub,vehicle,work,holding,first,,state],i)=>record(i===0?'brian':slug(name),
     {name,hub:slug(hub),vehicle,work,cash_held:cents(num(holding)),cash_limit:6000000,first,state,phone:phone(810+i)}))
   for(let i=riders.length;i<31;i++)riders.push(record('rider-'+i,{name:person(i+25),hub:'kilimani',vehicle:'Motorbike',work:'Free',state:i<27?'Ready':'Off',cash_limit:6000000,cash_held:0,first:'83%',phone:phone(810+i)}))
@@ -93,6 +95,7 @@ export function parcelData({tables,read,random,now,card}){
   })
   tables.bag=[record('B-216',{hub:'kilimani',from:'Embakasi',state:'open',scans,expected:scans.map(s=>s.parcel).concat('TC-60521')})]
   if(!find('TC-60521'))parcel('TC-60521',{status:'between_hubs',bag:'B-216'})
+  merchantData({tables,read,now,find,parcel,record,parcels})
   const fill=(status,n,more={})=>{
     const count=parcels.filter(p=>p.status===status&&Object.entries(more).every(([k,v])=>p[k]===v)).length
     for(let i=count;i<n;i++)parcel('TC-'+(58000+parcels.length),{status,...more})
@@ -104,6 +107,7 @@ export function parcelData({tables,read,random,now,card}){
   const amounts=split(684300-fixed/100,rest.length)
   rest.forEach((p,i)=>{p.cash=amounts[i]*100})
   for(const row of parcels){
+    if(row.merchant==='pwani')Object.assign(row,{merchant:'mwezi',merchant_name:'Mwezi Cosmetics'})
     row.zone=areas[row.area]??'next_day_city'
     row.plan=merchants.find(m=>m.id===row.merchant)?.plan??'standard'
     row.price=priceOfParcel(row,card).total

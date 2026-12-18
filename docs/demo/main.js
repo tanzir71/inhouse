@@ -16,6 +16,9 @@ import {labelsPage} from './tools/parcels/labels.js'
 import {hubs,bagPage} from './tools/parcels/hubs.js'
 import {directoryPage,messagesPage} from './tools/parcels/lists.js'
 import {trackingPage} from './track/pages.js'
+import {addOrders} from './merchant/sheet.js'
+import {merchantOrders,merchantOrder,today,needsYou} from './merchant/orders.js'
+import {pickups,moneyPage} from './merchant/settlement.js'
 
 const target=document.getElementById('app')
 const json=async url=>{
@@ -24,6 +27,10 @@ const json=async url=>{
   return response.json()
 }
 const views={
+  'merchant/pickups':pickups,'merchant/phone-hand-over':pickups,'merchant/money':moneyPage,
+  'merchant/orders':merchantOrders,'merchant/order':merchantOrder,'merchant/today':today,'merchant/phone-today':today,'merchant/first-day':today,
+  'merchant/needs-you':needsYou,'merchant/phone-answer':needsYou,
+  'merchant/add':addOrders,'merchant/phone-add':addOrders,'merchant/confirm-placed':addOrders,'merchant/error-connection-dropped':addOrders,
   'parcels/labels':labelsPage,'parcels/hubs':hubs,'parcels/bag':bagPage,
   'parcels/riders':directoryPage,'parcels/pickups':directoryPage,'parcels/merchants':directoryPage,'parcels/messages':messagesPage,
   'parcels/runs':runsPage,'parcels/confirm-send-runs':runsPage,'parcels/runs-assistant':runsPage,
@@ -44,7 +51,8 @@ async function demoClient(config,contracts){
   const {parcelActions}=await import('./tools/parcels/actions.js')
   const {dispatchActions}=await import('./tools/parcels/dispatch.js')
   const {trackingActions}=await import('./track/actions.js')
-  const handlers={...accessActions,...parcelActions(files),...dispatchActions,...trackingActions}
+  const {merchantActions}=await import('./merchant/actions.js')
+  const handlers={...accessActions,...parcelActions(files),...dispatchActions,...trackingActions,...merchantActions}
   const act=createActions({store,contracts,handlers})
   function phoneExample(done){
     const snapshot=structuredClone(data)
@@ -63,6 +71,14 @@ async function demoClient(config,contracts){
   }
   const previews=new Map()
   function dispatch(name,input,actor,options){
+    if(actor.scenario){
+      if(!previews.has(actor.scenario)){
+        const snapshot=structuredClone(data)
+        snapshot.revision+='-'+actor.scenario
+        previews.set(actor.scenario,createActions({store:new DemoStore(snapshot),contracts,handlers}))
+      }
+      return previews.get(actor.scenario)(name,input,actor,options)
+    }
     if(!['example-run','example-return'].includes(actor.link))return act(name,input,actor,options)
     if(!previews.has(actor.link))previews.set(actor.link,phoneExample(actor.link==='example-return'))
     return previews.get(actor.link)(name,input,actor,options)
@@ -113,21 +129,30 @@ async function run(){
     if(demo&&route.seeing&&route.key==='parcels/phone-could-not-deliver')route.params.id='TC-60482'
     let user=app.user,actor={}
     if(demo){
+      if(route.tool==='parcels'&&route.query.get('as')==='courier')sessionStorage.removeItem('inhouse-person')
       const chosen=route.seeing?app.directory.find(p=>p.name===route.person):app.directory.find(p=>p.id===pinned())
       user=chosen??app.directory.find(p=>p.id===defaultPerson(route))
       actor={id:user.id}
+      if(route.tool==='merchant'&&!user.merchant){
+        user=app.directory.find(p=>p.id==='joyce')
+        actor.id=user.id
+      }
+      if(route.seeing&&['merchant/error-connection-dropped','merchant/confirm-placed'].includes(route.key))actor.scenario=route.key
       if(tracking){
         user=app.directory.find(person=>person.id==='farah')
         actor={id:'visitor-tandem',link:route.params.code}
       }
       if(route.path.startsWith('/r/'))actor.link=route.params.token
       if(route.path.startsWith('/v/'))actor.link=route.params.token
-      if(route.seeing&&!['shared','setup'].includes(route.tool))sessionStorage.removeItem('inhouse-person')
+      if(route.seeing&&!['shared','setup'].includes(route.tool)){
+        if(route.tool==='merchant')sessionStorage.setItem('inhouse-person',user.id)
+        else sessionStorage.removeItem('inhouse-person')
+      }
     }
     const firm=app.firms.find(f=>f.id===user?.company)??app.firms[0]
     const ctx={config,demo,words,icons,route,firm,tool,contracts,action,user,actor,now:demo?demoTime:new Date().toISOString(),
       shopName:user?.merchant==='pwani'?'Pwani Spices':'Mwezi Cosmetics',
-      directory:app.directory,files:app.files,tools:config.tools,refresh,switchTool,authenticate:app.authenticate,
+      directory:app.directory,files:app.files,tools:config.tools,refresh,switchTool,authenticate:app.authenticate,merchantSample:app.merchantSample,
       roleName:id=>roles.roles.find(r=>r.id===id)?.name??id,
       act:(name,input={},opts={})=>app.act(name,input,actor,opts),
       as:person=>{
@@ -138,7 +163,7 @@ async function run(){
         else refresh()
         notify('Now viewing as '+person.name)
       },
-      reset:async()=>{await app.store.reset();await resetOutbox();app.files.clear();app.files.set('sample',structuredClone(app.sample));sessionStorage.removeItem('inhouse-person');await refresh();notify('Started over with made-up data.')},
+      reset:async()=>{await app.store.reset();await resetOutbox();app.files.clear();app.files.set('sample',structuredClone(app.sample));sessionStorage.removeItem('inhouse-person');for(const key of Object.keys(localStorage))if(key.startsWith('inhouse-sheet.')&&key.endsWith('.demo'))localStorage.removeItem(key);await refresh();notify('Started over with made-up data.')},
       signOut:async()=>{if(!demo)await app.signOut();else sessionStorage.removeItem('inhouse-person');go('/sign-in')}
     }
     const extra=route.key==='shared/tool-menu'

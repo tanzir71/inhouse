@@ -1,6 +1,6 @@
 import {refuse,missing} from '../../core/schema.js'
 import {hour,after} from '../../core/clock.js'
-import {priceOfParcel,placeManyOrders,orderKey} from '../../rules/price.js'
+import {priceOfParcel,placeManyOrders,orderKey,orderProblem} from '../../rules/price.js'
 import {areas,parseOrder,reference} from './fields.js'
 import {cents,sum} from '../../core/money.js'
 import {customerTrack} from '../../track/actions.js'
@@ -46,7 +46,7 @@ function review(ctx,inputRows,fromFile=false){
   const {contracts}=ctx
   const merchant=shopFor(ctx,inputRows)
   const already_here=ctx.rows('parcel').filter(p=>p.merchant===merchant.id).map(p=>p.their_number)
-  const orders=inputRows.map(row=>({...select(row,sharedFields),their_number:orderKey(row.their_number)}))
+  const orders=inputRows.map(row=>({...select(row,sharedFields),recipient:String(row.recipient??row.name??''),address:String(row.address??''),their_number:orderKey(row.their_number)}))
   const valid=[],problems=[]
   for(const row of orders){
     let field
@@ -93,13 +93,19 @@ function add(ctx){
   const added=[]
   let sequence=reference(ctx.state.tables.parcel)
   for(const accepted of result.orders){
-    const row=orders.find(p=>p.their_number===accepted.their_number)
+    const row=orders.find(p=>p.their_number===accepted.their_number&&p.recipient.trim()&&p.address.trim().length>3&&!orderProblem(p,areas))
     const id='TC-'+String(sequence++).padStart(5,'0')
     const p=ctx.put('parcel',{id,...row,zone:areas[row.area],price:accepted.price,status:'new',tries:0,merchant:merchant.id,
       plan:merchant.plan,merchant_name:merchant.name,held_by:merchant.name,hub,hubs:['Kilimani'],created_at:ctx.at,
-      import:batch.id,lat:-1.289+sequence%23*.00055,lng:36.785+sequence%17*.0006})
+      import:batch.id,once:JSON.stringify([merchant.id,accepted.their_number]),lat:-1.289+sequence%23*.00055,lng:36.785+sequence%17*.0006})
     ctx.put('custody',{parcel:id,merchant:p.merchant,hub,at:ctx.at,status:'new',holder:merchant.name,person:ctx.who.id},{internal:true})
     added.push({id,their_number:p.their_number})
+  }
+  if(ctx.input.pickup){
+    const {day,slot}=ctx.input.pickup
+    if(!canRead(ctx,'parcels.ask_pickup',batch)||!['am','noon','pm'].includes(slot)||!/^\d{4}-\d\d-\d\d$/.test(day)||day<ctx.at.slice(0,10)||new Date(day).getUTCDay()===0)invalid('Choose an available pickup time.')
+    const pickup=ctx.put('pickup',{day,slot,hub,merchant:merchant.id,name:merchant.name,import:batch.id,items:added.map(p=>p.id),parcels:added.length,state:'planned',scans:[]},{internal:true})
+    for(const p of added)ctx.put('parcel',{id:p.id,pickup:pickup.id})
   }
   ctx.says='Added '+added.length+' orders from '+merchant.name
   return {...result,import:batch.id,added}
@@ -117,7 +123,7 @@ function change(ctx){
   if(changes.weight_g||changes.area)next.price=priceOfParcel(next,ctx.contracts.card).total
   if(input.changes.status){
     const status=input.changes.status
-    if(who.merchant&&status!=='cancelled')invalid('A shop can only take back an order before pickup.')
+    if(who.merchant&&(status!=='cancelled'||p.status!=='new'))invalid('A shop can only take back an order before pickup.')
     if(['delivered','failed','on_run','returning','returned','missing'].includes(status))invalid('Use the run, return or bag page to record this step.')
     return custody(ctx,p,status,status==='cancelled'?p.merchant_name:ctx.who.name,next,'Status changed')
   }
@@ -126,6 +132,13 @@ function change(ctx){
 }
 function scan(ctx){
   const {record:p,input,contracts}=ctx
+  if(input.pickup){
+    const pickup=ctx.get('pickup',input.pickup)
+    if(pickup.hub!==input.hub||pickup.merchant!==p.merchant||!pickup.items?.includes(p.id)||pickup.state!=='planned'||p.status!=='new')invalid('That order is not waiting at this pickup.')
+    const scans=[...new Set([...(pickup.scans??[]),p.id])]
+    ctx.put('pickup',{id:pickup.id,scans})
+    return {parcel:p.id,scanned:scans.length,total:pickup.items.length}
+  }
   const patch=select(input,['hub','weight_g','shelf','damage','photo'])
   patch.price=priceOfParcel({...p,...patch},contracts.card).total
   const bag=ctx.rows('bag').find(b=>b.state==='open'&&b.expected.includes(p.id))
@@ -160,6 +173,7 @@ export function parcelActions(files){
       const parcels=ctx.rows('parcel').filter(p=>p.import===batch.id)
       if(after(batch.at,hour)<=ctx.at||parcels.some(p=>p.status!=='new'))refuse('too_late','One or more parcels have moved or the first hour has passed.')
       for(const p of parcels)ctx.put('parcel',{id:p.id,status:'cancelled',closed:true})
+      for(const pickup of ctx.rows('pickup').filter(r=>r.import===batch.id))ctx.put('pickup',{id:pickup.id,closed:true})
       ctx.put('import',{id:batch.id,closed:true})
       return {removed:parcels.length}
     }},
@@ -183,7 +197,11 @@ export function parcelActions(files){
     'parcels.return_parcel':{lookup,run:ctx=>custody(ctx,ctx.record,'returning',ctx.record.held_by,{return_fee:14000},ctx.input.why)},
     'parcels.list_riders':byFields('rider',['hub','state']),
     'parcels.pause_rider':{lookup:ctx=>ctx.get('rider',ctx.input.rider),run:ctx=>ctx.put('rider',{id:ctx.record.id,state:ctx.input.paused?'Paused':'Ready',paused:ctx.input.paused})},
-    'parcels.list_merchants':{run:ctx=>ctx.rows('merchant').filter(m=>(!ctx.input.plan||m.plan===ctx.input.plan)&&(!ctx.input.text||m.name.toLowerCase().includes(ctx.input.text.toLowerCase())))},
+    'parcels.list_merchants':{run:ctx=>{
+      const config=ctx.rows('merchant_can')
+      const defaults=config.find(row=>!row.merchant)?.can
+      return ctx.rows('merchant').filter(m=>(!ctx.input.plan||m.plan===ctx.input.plan)&&(!ctx.input.text||m.name.toLowerCase().includes(ctx.input.text.toLowerCase()))).map(m=>({...m,defaults,can:config.find(row=>row.merchant===m.id)?.can}))
+    }},
     'parcels.add_merchant':{run:ctx=>ctx.put('merchant',{...select(ctx.input,['name','phone','plan']),status:'Waiting',weekly:0})},
     'parcels.print_labels':{run:ctx=>{
       const ids=[...new Set(ctx.input.parcels)]

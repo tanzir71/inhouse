@@ -20,6 +20,10 @@ function identity(db,actor){
   const who=byId(db,'person',linked?.person_id??actor.id)
   if(!who)return {id:actor.id,active:false}
   const user={...who}
+  if(user.merchant){
+    const settings=(db.tables.merchant_can??[]).filter(row=>row.company===user.company&&!row.closed)
+    user.shop_rules={...settings.find(r=>!r.merchant)?.can,...settings.find(r=>r.merchant===user.merchant)?.can}
+  }
   for(const [key,table] of [['assistant','assistant'],['key','shop_key'],['link','links']]){
     if(!actor[key])continue
     const item=byId(db,table,actor[key])
@@ -165,7 +169,15 @@ export function createActions({store,contracts,handlers}){
   return async function act(name,input={},actor={},options={}){
     // Approval is reachable only through access.answer and its own permission check.
     const {once,why,dry_run=false,confirm=false,via='page',seen_version}=options
-    return store.transaction(state=>execute(state,name,input,actor,{once,why,dry_run,confirm,via,seen_version}))
+    const secret=!dry_run&&['parcels.make_shop_key','access.make_assistant','parcels.set_shop_news'].includes(name)?
+      crypto.randomUUID().replaceAll('-','')+crypto.randomUUID().replaceAll('-',''):null
+    const keyHash=secret?Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(secret))),b=>b.toString(16).padStart(2,'0')).join(''):null
+    const reply=await store.transaction(state=>execute(state,name,input,actor,{once,why,dry_run,confirm,via,seen_version,keyHash}))
+    if(secret&&reply.ok&&reply.result?.issued===keyHash){
+      delete reply.result.issued
+      reply.result.secret=secret
+    }else if(secret&&reply.result)delete reply.result.issued
+    return reply
   }
 }
 

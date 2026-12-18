@@ -53,7 +53,12 @@ export async function directoryPage(ctx){
       ${selected.phone?line('Phone',selected.phone):nothing}
       ${key==='riders'?html`${line('Cash limit','KES '+money(selected.cash_limit))}${button(selected.paused?'Resume rider':'Pause rider',()=>pause(ctx,selected),'bad')}`:nothing}
       ${key==='merchants'?html`${line('Rate plan',selected.plan.replaceAll('_',' '))}${jump('/parcels/orders?merchant='+selected.id,'Show orders','bt')}${selected.id==='mwezi'?jump('/m/today','See what they see','bt'):nothing}`:nothing}
-      ${key==='pickups'?html`${line('Address',selected.address)}${jump('/parcels/orders?merchant='+selected.merchant,'Show parcels','bt')}`:nothing}
+      ${key==='pickups'?html`${line('Address',selected.address)}${jump('/parcels/orders?merchant='+selected.merchant,'Show parcels','bt')}
+        ${selected.items?.length?html`<h3>Pickup scans</h3>${selected.items.map(id=>line(id,selected.scans?.includes(id)?badge('Scanned','ok'):button('Scan',async()=>{
+          const reply=await ctx.act('parcels.scan',{parcel:id,hub:selected.hub,pickup:selected.id})
+          if(reply.ok)ctx.refresh()
+          else notify(reply.say)
+        },'s')))}`:nothing}`:nothing}
     `,()=>filters({row:null})):nothing}</div>`})
 }
 export async function messagesPage(ctx){

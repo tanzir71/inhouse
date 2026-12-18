@@ -1,0 +1,280 @@
+{
+  "orders": [
+    {
+      "their_number": "MW-2310",
+      "phone": "0712555803",
+      "area": "Kilimani",
+      "weight_g": 500,
+      "cash": 290000,
+      "recipient": "Njeri Kamande",
+      "address": "Ring Rd, apt 12",
+      "contents": "Face serum x2",
+      "paid": false
+    },
+    {
+      "their_number": "MW-2311",
+      "phone": "0720555146",
+      "area": "Westlands",
+      "weight_g": 1800,
+      "cash": 640000,
+      "recipient": "Mercy Adhiambo",
+      "address": "Waiyaki Way, house 9",
+      "contents": "Gift box",
+      "paid": false
+    },
+    {
+      "their_number": "MW-2312",
+      "phone": "0733555720",
+      "area": "Donholm",
+      "weight_g": 900,
+      "cash": 124000,
+      "recipient": "Purity Wanjala",
+      "address": "Outer Ring Rd, flat 3",
+      "contents": "Shea butter",
+      "paid": false
+    },
+    {
+      "their_number": "MW-2313",
+      "phone": "0701555338",
+      "area": "Kiambu town",
+      "weight_g": 1200,
+      "cash": 312000,
+      "recipient": "Sharon Kiprop",
+      "address": "Kiambu town, stage 2",
+      "contents": "Hair oil x3",
+      "paid": false
+    },
+    {
+      "their_number": "MW-2314",
+      "phone": "0745555911",
+      "area": "Nakuru",
+      "weight_g": 300,
+      "cash": 76000,
+      "recipient": "Gladys Moraa",
+      "address": "Section 58, house 7",
+      "contents": "Lip balm set",
+      "paid": false
+    },
+    {
+      "their_number": "MW-2315",
+      "phone": "0711555064",
+      "area": "Langata",
+      "weight_g": 600,
+      "cash": 245000,
+      "recipient": "Winnie Auma",
+      "address": "Mbagathi Way, gate 2",
+      "contents": "Face cream x2",
+      "paid": false
+    },
+    {
+      "their_number": "MW-2316",
+      "phone": "07125554",
+      "area": "Kilimani",
+      "weight_g": 1000,
+      "cash": 189000,
+      "recipient": "Irene Wangeci",
+      "address": "Riara Rd, house 14",
+      "contents": "Body scrub",
+      "paid": false
+    },
+    {
+      "their_number": "MW-2317",
+      "phone": "0798555277",
+      "area": "Roysambu",
+      "weight_g": 500,
+      "cash": 104000,
+      "recipient": "Hellen Nekesa",
+      "address": "Thika Rd, apt 6",
+      "contents": "Hair oil",
+      "paid": false
+    },
+    {
+      "their_number": "MW-2318",
+      "phone": "0723555619",
+      "area": "South B",
+      "weight_g": 1800,
+      "cash": 640000,
+      "recipient": "Agnes Mutheu",
+      "address": "Mombasa Rd, gate A",
+      "contents": "Gift box",
+      "paid": false
+    },
+    {
+      "their_number": "MW-2319",
+      "phone": "0706555452",
+      "area": "Kisumu",
+      "weight_g": 400,
+      "cash": 145000,
+      "recipient": "Tabitha Cherono",
+      "address": "Milimani, plot 3",
+      "contents": "Face serum",
+      "paid": false
+    },
+    {
+      "their_number": "MW-2320",
+      "phone": "0715555830",
+      "area": "Parklands",
+      "weight_g": 700,
+      "cash": 330000,
+      "recipient": "Lydia Waithera",
+      "address": "Limuru Rd, block C",
+      "contents": "Sun cream x2",
+      "paid": false
+    },
+    {
+      "their_number": "MW-2321",
+      "phone": "0727555208",
+      "area": "Mombasa",
+      "weight_g": 600,
+      "cash": 275000,
+      "recipient": "Naomi Akinyi",
+      "address": "Nyali, Links Rd 40",
+      "contents": "Night cream",
+      "paid": false
+    },
+    {
+      "their_number": "MW-2322",
+      "phone": "0722555974",
+      "area": "Kilimani",
+      "weight_g": 300,
+      "cash": 76000,
+      "recipient": "Joan Karimi",
+      "address": "Kindaruma Rd, flat 8",
+      "contents": "Lip balm set",
+      "paid": false
+    },
+    {
+      "their_number": "MW-2323",
+      "phone": "0734555513",
+      "area": "Ngong",
+      "weight_g": 1600,
+      "cash": 248000,
+      "recipient": "Rose Jeptoo",
+      "address": "Ngong, by the market",
+      "contents": "Shea butter x2",
+      "paid": false
+    },
+    {
+      "their_number": "MW-2324",
+      "phone": "0710555385",
+      "area": "",
+      "weight_g": 400,
+      "cash": 122500,
+      "recipient": "Zipporah Muli",
+      "address": "Near the big church",
+      "contents": "Face cream",
+      "paid": false
+    },
+    {
+      "their_number": "MW-2325",
+      "phone": "0708555692",
+      "area": "Donholm",
+      "weight_g": 2100,
+      "cash": 378000,
+      "recipient": "Doreen Anyango",
+      "address": "Jogoo Rd, house 22",
+      "contents": "Body scrub x2",
+      "paid": false
+    },
+    {
+      "their_number": "MW-2326",
+      "phone": "0746555120",
+      "area": "Kilimani",
+      "weight_g": 400,
+      "cash": 165000,
+      "recipient": "Esther Naliaka",
+      "address": "Lenana Rd, apt 2",
+      "contents": "Sun cream",
+      "paid": false
+    },
+    {
+      "their_number": "MW-2327",
+      "phone": "0729555847",
+      "area": "Westlands",
+      "weight_g": 1800,
+      "cash": 0,
+      "recipient": "Maureen Wairimu",
+      "address": "Peponi Rd, gate 1",
+      "contents": "Gift box",
+      "paid": true
+    },
+    {
+      "their_number": "MW-2214",
+      "phone": "0712555014",
+      "area": "Kilimani",
+      "weight_g": 1400,
+      "cash": 348000,
+      "recipient": "Wanjiru Kamau",
+      "address": "Apt 4C, Argwings Kodhek",
+      "contents": "Shea butter x2",
+      "paid": false
+    },
+    {
+      "their_number": "MW-2329",
+      "phone": "0703555366",
+      "area": "Embakasi",
+      "weight_g": 800,
+      "cash": 208000,
+      "recipient": "Phoebe Atieno",
+      "address": "Kangundo Rd, flat 19",
+      "contents": "Hair oil x2",
+      "paid": false
+    },
+    {
+      "their_number": "MW-2330",
+      "phone": "0714555731",
+      "area": "Thika",
+      "weight_g": 600,
+      "cash": 275000,
+      "recipient": "Salome Njoki",
+      "address": "Thika, section 9",
+      "contents": "Night cream",
+      "paid": false
+    },
+    {
+      "their_number": "MW-2331",
+      "phone": "0791555049",
+      "area": "Madaraka",
+      "weight_g": 400,
+      "cash": 145000,
+      "recipient": "Vivian Chepkoech",
+      "address": "Strathmore, gate B",
+      "contents": "Face serum",
+      "paid": false
+    },
+    {
+      "their_number": "MW-2332",
+      "phone": "0738555588",
+      "area": "Kilimani",
+      "weight_g": 900,
+      "cash": 367500,
+      "recipient": "Brenda Wanza",
+      "address": "Galana Rd, house 5",
+      "contents": "Face cream x3",
+      "paid": false
+    },
+    {
+      "their_number": "MW-2333",
+      "phone": "0719555213",
+      "area": "Karen",
+      "weight_g": 1000,
+      "cash": 189000,
+      "recipient": "Cynthia Moraa",
+      "address": "Karen Rd, house 61",
+      "contents": "Body scrub",
+      "paid": false
+    }
+  ],
+  "statement": {
+    "shop": "Mwezi Cosmetics",
+    "collected": 120430000,
+    "delivery_and_weight": 11842000,
+    "cash_fee": 1204300,
+    "returns": 12,
+    "return_fee": 14000,
+    "third_tries": 8,
+    "third_try_fee": 10000,
+    "hand_carried": 84,
+    "hand_carried_fee": 8000
+  }
+}

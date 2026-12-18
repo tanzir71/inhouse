@@ -2,6 +2,7 @@
 
 ## In development
 
+- Added a merchant order sheet, multi-order lookup, delivery answers, pickup reconciliation and a weekly statement to the demo.
 - Opened the Parcels demo with label printing, hub and bag scans, pickups, message settings and a customer tracking flow. Testing is scheduled after implementation.
 - Added planning and dispatch, phone links for riders, a saved queue for delivery attempts and separate cash counts at the hub.
 - Added the Parcels order list, single order view, example import, CSV and spreadsheet reading, and a way to resolve conflicting edits.

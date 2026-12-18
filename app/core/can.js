@@ -43,11 +43,13 @@ export function can(policy,who,action,{place,record,at=demoTime,amount=0,via='pa
   if(who.merchant){
     if(record&&(record.merchant??record.merchant_id)!==who.merchant)return outside()
     if(who.shop_can&&!who.shop_can.includes(action.needs))return no('The courier has not enabled this for your shop.')
+    if(who.shop_rules?.[action.needs]===false||who.shop_rules?.[name]===false)return no('The courier has turned this off for your shop.')
+    if(who.person_can&&!who.person_can.includes(action.needs))return no('Ask your shop owner for access.')
     if((who.key||assistant)&&keyProhibitions.has(name))return no('The shop owner must do this in person.')
   }
   if(who.key){
     const key=who.key
-    if(!active(key,at)||!who.merchant||key.merchant!==who.merchant||!policy.shop_keys.may_have.includes(action.needs)||!key.can.includes(action.needs))return no('This shop key does not allow that action.')
+    if(!active(key,at)||!who.merchant||key.merchant!==who.merchant||!policy.shop_keys.may_have.includes(action.needs)||!key.can.includes(action.needs)||['parcels.make_links','parcels.mark_paid'].includes(name))return no('This shop key does not allow that action.')
   }
   const check=differentPeople[name]
   if(check&&record?.[check]===who.id)return no('Someone else must make this decision.')
