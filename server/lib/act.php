@@ -117,6 +117,11 @@ function answer(Context $c):array {
     if($req['state']!=='waiting'||$req['ends_at']<=now())fail('too_late','That request was already answered or expired.');
     if($req['asked_by']===$c->who['id'])denied('Ask a different person to decide.');
     $meta=decode($req['context']);$result=null;
+    if(isset($c->who['merchant']))denied();
+    $target=catalog()[$req['action']]??missing();
+    $permission=can($c->who,$target,null,$req['place_id'],$req['amount']??0);
+    insist($permission);
+    if(!empty($permission['waiting']))denied();
     if($input['yes']){
         if(($meta['kind']??'')==='grant'){
             $result=grantRequest($c,$req,$meta);

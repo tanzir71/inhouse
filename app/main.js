@@ -199,6 +199,7 @@ async function run(){
     let user=app.user,actor={}
     if(demo){
       if(route.tool==='parcels'&&route.query.get('as')==='courier')sessionStorage.removeItem('inhouse-person')
+      if(route.seeing&&route.key==='plan/confirm-write-off')route.person='Rosa Garcia'
       let chosen=route.seeing?app.directory.find(p=>p.name===route.person):app.directory.find(p=>p.id===pinned())
       if(!route.seeing&&['pay','plan','visits','checks'].includes(route.tool)&&chosen&&chosen.company!==app.directory.find(p=>p.id===defaultPerson(route)).company&&!route.query.has('company')){
         chosen=null
@@ -262,6 +263,7 @@ async function run(){
     else body=html`<main class="empty-page"><h1>That page isn’t here</h1><a href="#/log">Go to the log</a></main>`
     if(revision!==generation)return
     render(body,target)
+    ctx.afterShow?.()
     document.title=(target.querySelector('h1')?.textContent.trim()||'Tools')+' | '+words.brand
     if(extra)toolsMenu(ctx)
     else await pageTools(ctx,app.allowed)

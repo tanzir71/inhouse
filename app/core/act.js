@@ -70,7 +70,7 @@ export function createActions({store,contracts,handlers}){
     const ctx={state,action,who,policy,options,input,actions,at:state.now,contracts,can,
       ...changeset(state,who,action,policy,options)}
     ctx.record=impl.lookup?.(ctx)
-    const amount=impl.amount?.(ctx)??0
+    const amount=ctx.amount=impl.amount?.(ctx)??0
     const verdict=can(policy,who,action,{record:ctx.record,place:input.hub??input.place,amount,at:state.now,via:options.via})
     if(!verdict.ok)deny(verdict)
     const seen=input.seen_version??options.seen_version
@@ -91,7 +91,7 @@ export function createActions({store,contracts,handlers}){
       const id=randomId()
       const assistant=!!who.assistant||['browser_tool','mcp'].includes(options.via)
       const request={id,company:who.company,merchant:who.merchant,asked_by:who.id,assistant:who.assistant?.id,
-        action:action.name,input,note:options.why??'',at:state.now,until:after(state.now,assistant?hour/4:3*day),
+        action:action.name,input,place:ctx.record?.place??ctx.record?.hub??input.hub??input.place,amount:ctx.amount,note:options.why??'',at:state.now,until:after(state.now,assistant?hour/4:3*day),
         state:'waiting',different:ctx.mustBeDifferent,reason:ctx.waiting,version:ctx.record?.version}
       if(who.merchant&&action.name==='parcels.add_order'&&assistant){
         const copy=structuredClone(state)
@@ -116,9 +116,18 @@ export function createActions({store,contracts,handlers}){
     return {reply:{ok:true,result},changes:[...ctx.changes.values()],says:ctx.says,waiting:ctx.waiting}
   }
 
-  function approve({state,input,who,options},shop=false){
+  function approve({state,input,who,options,policy},shop=false){
     const req=state.approvals[input.request]
     if(!req||req.company!==who.company||who.merchant&&who.merchant!==req.merchant)missing()
+    if(!shop){
+      if(req.quote||who.merchant)missing()
+      const task=actions.get(req.action)
+      if(!task)missing()
+      for(const action of [actions.get('access.answer'),task]){
+        const permission=can(policy,who,action,{at:state.now,place:req.place,amount:req.amount??0})
+        if(!permission.ok||permission.waiting)missing()
+      }
+    }
     if(!pending(req,state.now))refuse('too_late','This request was answered or expired.')
     if(req.asked_by===who.id&&!shop)refuse('not_allowed','Ask another person to decide this request.')
     let changes=[],result

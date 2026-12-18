@@ -26,12 +26,13 @@ function requests(Context $c):array {
     $out=[];
     foreach($rows as $r){
         $meta=decode($r['context']);$body=$r['input'];unset($r['input'],$r['context']);
-        if(!empty($meta['merchant'])&&$meta['merchant']!==($who['merchant']??null))continue;
+        if(isset($who['merchant'])&&($meta['merchant']??null)!==$who['merchant'])continue;
         if(($meta['via']??null)==='browser_tool')$r['assistant']='Browser assistant';
         if(isset($meta['kind'])){$r['kind']=$meta['kind'];$r['grant_until']=$meta['until']??null;}
         $action=catalog()[$r['action']]??null;
         $v=$action?can($who,$action,null,$r['place'],$r['amount']??0):['ok'=>false];
-        $r['reviewable']=$v['ok']&&empty($v['waiting'])&&$r['asked_by']!==$who['id'];
+        $r['reviewable']=$v['ok']&&empty($v['waiting'])&&$r['asked_by']!==$who['id']&&$c->may('access.answer',['place_id'=>$r['place'],'asked_by'=>$r['asked_by']]);
+        if(!empty($meta['merchant'])&&!$r['reviewable']&&$r['asked_by']!==$who['id'])continue;
         if(!isAssistant($who,$c->via)&&($r['reviewable']||$r['asked_by']===$who['id']))$r['input']=decode($db->open($body));
         $r['state']=match($r['state']){'waiting'=>$r['until']>now()?'waiting':'expired','yes'=>'approved','no'=>'declined','taken_back'=>'withdrawn',default=>'expired'};
         if(!isset($i['state'])||($r['state']==='waiting')===($i['state']==='waiting'))$out[]=$r;

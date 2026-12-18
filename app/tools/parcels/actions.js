@@ -206,7 +206,7 @@ export function parcelActions(files){
       return {removed:parcels.length}
     }},
     'parcels.change_order':{lookup,run:change},
-    'parcels.change_cash':{lookup,approval:ctx=>ctx.who.merchant&&ctx.record.status!=='new'?'The courier must approve this change.':null,
+    'parcels.change_cash':{lookup,amount:ctx=>ctx.input.amount,approval:ctx=>ctx.who.merchant&&ctx.record.status!=='new'?'The courier must approve this change.':null,
       independent:ctx=>!!ctx.who.merchant,run:ctx=>{
         const p=ctx.record,cash=ctx.input.amount
         if(p.paid||['delivered','cancelled','returned'].includes(p.status))invalid('This amount can no longer change.')

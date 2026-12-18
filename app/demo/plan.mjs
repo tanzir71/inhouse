@@ -51,7 +51,7 @@ export function planData({tables,read,now}){
   })
   for(const [i,n] of [0,5,4].entries()){
     const [,a,b,,why]=t.stock[2][i]
-    tables.count_line.push(rec('gap-'+i,{count:'count-gaps',shelf:['A1','C2','D1'][i],item:code[n],name:items[n].name,per_case:items[n].per_case,books:+a,first:+b,second:+b,by:'other',gap:b-a,note:why}))
+    tables.count_line.push(rec('gap-'+i,{count:'count-gaps',shelf:['A1','C2','D1'][i],item:code[n],name:items[n].name,per_case:items[n].per_case,books:+a,first:+b,second:+b,by:'other',second_by:'nestor',gap:b-a,note:why}))
   }
   tables.person.push(rec('shop-guest',{active:true,guest:true,name:'Shop',grants:[]}))
   for(const [id,kind,record,person_id] of [['example-count','count','count-open','nestor'],['example-order','shop','SO-example','shop-guest'],['example-coming','shop','SO-512','shop-guest']])

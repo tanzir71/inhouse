@@ -136,11 +136,11 @@ export async function addOrders(ctx){
         placed=placed.filter(p=>!ids.includes(p.id));batch=null;save();paint()
       }):nothing}</div>`
   }
-  async function submit(ready,cut=false){
+  async function submit(ready,cut=false,example=false){
     if(!ready.length||pending)return
     const sending=cut?ready.slice(0,14):ready
     const input={orders:sending.map(r=>r.p),...(book?{pickup:{day:pickup,slot}}:{})}
-    if(!cut&&!await confirmAction('Place '+sending.length+' orders?',html`The courier will see these orders now. ${book?'Pickup on '+pickup+'.':''} You can undo the sheet for one hour if none has moved.`,'Place orders'))return
+    if(!example&&!cut&&!await confirmAction('Place '+sending.length+' orders?',html`The courier will see these orders now. ${book?'Pickup on '+pickup+'.':''} You can undo the sheet for one hour if none has moved.`,'Place orders'))return
     pending=true;paint()
     try{
       const reply=await ctx.act('parcels.add_order',input,{once:crypto.randomUUID()})
@@ -199,13 +199,29 @@ export async function addOrders(ctx){
     const ready=inspect(rows,known,ctx.contracts.card,'small_shop').filter(r=>r.ready)
     const count=ctx.route.key.endsWith('connection-dropped')?14:21
     const already=known.filter(p=>sample.some(r=>r[0]===p.their_number)&&p.their_number!=='MW-2214')
-    if(already.length<count&&ready.length)await submit(ready.slice(0,count-already.length),true)
+    if(already.length<count&&ready.length)await submit(ready.slice(0,count-already.length),count===14,true)
     else{
       placed=already
       batch=already[0]?.import
       rows=rows.filter(r=>!placed.some(p=>p.their_number===r[0]))
     }
-    interrupted=count===14
+    interrupted=count===14&&already.length<=14
+    const remaining=inspect(rows,known,ctx.contracts.card,'small_shop').filter(r=>r.ready)
+    if(placed.length)ctx.afterShow=async()=>{
+      const retry=interrupted&&remaining.length
+      const ids=placed.map(p=>p.id)
+      const proceed=await dialog({title:retry?'The connection dropped. '+ids.length+' of '+(ids.length+remaining.length)+' are placed':ids.length+' orders placed',
+        yes:retry?'Send the other '+remaining.length:'Fix the other rows',back:retry?'Keep them for later':'Close',body:html`
+        <p>${retry?'Nothing was lost. Only the rows still waiting will be sent. The courier can already see the others.':'Your courier can see these orders. You can now print their labels and tell your customers.'}</p>
+        ${retry?html`<div class="order-progress" aria-hidden="true">${[...placed,...remaining].map((_,i)=>html`<i class=${i<placed.length?'sent':''}></i>`)}</div>
+          ${remaining.map(({p})=>line(p.their_number+' · '+p.recipient,'KES '+number(p.cash/100)))}`:
+          html`${line('Print '+ids.length+' labels',button('Print labels',()=>printLabels(ctx,ids),'s'))}
+          ${line('Order numbers',button('Copy numbers',async()=>{await navigator.clipboard.writeText(ids.join('\n'));notify('Order numbers copied.')},'s'))}
+          ${line('Pickup',pickup+' · 9 am to noon')}<p>Review the remaining rows on this sheet. An order already with the courier will stay out of the next batch.</p>`}
+        <p>You can undo this sheet for an hour if no parcel has moved.</p>`})
+      if(proceed&&retry)await submit(remaining,false,true)
+      else if(proceed)locate(0,0)
+    }
   }
   paint()
   return shell(ctx,{title:phone?'Add an order':'Add orders',selected:'/m/add',hint:phone?ctx.shopName:'Up to 500 rows',

@@ -102,6 +102,14 @@ export async function purchase(ctx){
   const total=sum(group,'total'),budget=current.budget
   const ready=group.filter(r=>['draft','not_sent'].includes(r.state)),second=ready.filter(r=>over(ctx,r)).length
   const r=current,mayEdit=ready.includes(r),failed=ctx.route.key==='plan/error-order-not-sent'||r.state==='not_sent'
+  if(failed&&mayEdit&&ctx.route.seeing)ctx.afterShow=async()=>{
+    const retry=await dialog({title:'One order didn’t go out',yes:'Try again',back:'Keep the draft',body:html`
+      <p>The supplier hasn’t received this order. The draft and its number are safe.</p>
+      ${line(r.supplier_name,units(ctx,r.total))}${line('Order',r.id)}${line('Bring by',r.due)}
+      <p>Check the address before sending again. You can also download the order and send it yourself.</p>
+      ${button('Download as a file',()=>file(ctx,r))}`})
+    if(retry)await send(ctx,[r])
+  }
   const columns=[col('name','Item'),num('cases','Cases',number),num('cost','Each, '+ctx.firm.currency,value),col('amount','Total',l=>value(l.cost*l.cases)),col('action','',l=>mayEdit?button('Change',()=>amend(ctx,l),'s'):flag(l.why))]
   const label=second?'Send '+(ready.length-second)+' now, '+second+' after a yes':'Send '+ready.length+' orders'
   return shell(ctx,{title:'Supplier orders',selected:root,hint:units(ctx,total)+' of '+value(budget),actions:[jump(root,'Back to the list','bt'),button('Download',()=>file(ctx,r)),ready.length?button(label,()=>send(ctx,ready),'p'):nothing],body:html`

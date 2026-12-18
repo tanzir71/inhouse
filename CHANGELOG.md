@@ -2,6 +2,8 @@
 
 ## In development
 
+- Fixed offline reloads of private links, shop batch examples, courier approval visibility and stock review. Added browser journeys and replaced all 45 site screenshots with captures of the demo.
+
 - Added MCP, CLI and optional browser tools, merchant batch review, approval links and a Runs walkthrough.
 - Added Access roles, reviews, passkey support behind a switch, three app clients and eight installation presets.
 - Added Checks schedules, evidence, responses and decisions, including a separate read-only query process.

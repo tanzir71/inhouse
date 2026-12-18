@@ -1,8 +1,8 @@
 import {html,render,iconButton,button,nothing} from './view.js'
-export function dialog({title,body,yes,back='Cancel',submit,tool,compact=false}){
+export function dialog({title,body,yes,back='Cancel',submit,tool,compact=false,side=false}){
   const el=document.createElement('dialog')
   el.dataset.tool=tool??document.querySelector('#app [data-tool]')?.dataset.tool??'shared'
-  el.className=compact?'popup':'modal'
+  el.className=compact?'popup':side?'modal sheet-side':'modal'
   el.setAttribute('aria-label',title)
   let resolve
   const answer=new Promise(done=>{resolve=done})

@@ -71,8 +71,18 @@ export const accessActions={
     req.state='withdrawn'
     return {request:req.id,state:req.state}
   }},
-  'access.list_approvals':{run:({state,who,input,at})=>Object.values(state.approvals).filter(r=>r.company===who.company&&
-    (!who.merchant||r.merchant===who.merchant)).map(r=>({...r,author:state.tables.person.find(p=>p.id===r.asked_by)?.name,state:r.state==='waiting'&&r.until<=at?'expired':r.state}))
+  'access.list_approvals':{run:({state,who,input,at,can,policy,actions,action,options})=>Object.values(state.approvals).filter(r=>r.company===who.company&&!r.quote&&!who.merchant&&
+    (r.asked_by===who.id||can(policy,who,action,{place:r.place,at}).ok)).flatMap(r=>{
+      const own=r.asked_by===who.id
+      const reviewable=!own&&[actions.get(r.action),actions.get('access.answer')].every(task=>{
+        if(!task)return false
+        const verdict=can(policy,who,task,{place:r.place,amount:r.amount,at})
+        return verdict.ok&&!verdict.waiting
+      })
+      if(r.merchant&&!reviewable&&!own)return []
+      const visible=(reviewable||own)&&!who.assistant&&!['browser_tool','mcp'].includes(options.via)
+      return [{...r,reviewable,input:visible?r.input:undefined,author:state.tables.person.find(p=>p.id===r.asked_by)?.name,state:r.state==='waiting'&&r.until<=at?'expired':r.state}]
+    })
     .filter(r=>!input.state||(input.state==='waiting')===(r.state==='waiting'))},
   'access.system_check':{run:({state,policy,who,actions,at,contracts})=>({
     demo:true,checks:[

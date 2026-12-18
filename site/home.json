@@ -77,13 +77,13 @@
     ],
     [
       "The page’s own tools",
-      "Trial in Chrome and Edge",
+      "Where WebMCP is available",
       "Forms and actions announce themselves with a schema, so an assistant calls them instead of guessing where to click."
     ],
     [
       "A server beside it",
-      "Any MCP client",
-      "The same actions over MCP or the command line, for work that runs at night with no browser open."
+      "MCP preview",
+      "A private installation offers MCP and command line access. Owners choose the actions each assistant can use."
     ]
   ],
   "questions": [

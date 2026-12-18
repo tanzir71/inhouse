@@ -18,6 +18,7 @@ self.addEventListener('activate',event=>{
 self.addEventListener('fetch',event=>{
   if(event.request.method!=='GET')return
   const url=new URL(event.request.url)
+  url.hash=''
   if(url.href===self.registration.scope)url.pathname+='index.html'
   if(url.href===new URL('config.json',self.registration.scope).href&&!files.has(url.href)){
     event.respondWith((async()=>{

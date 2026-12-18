@@ -284,6 +284,7 @@ function editOrder(Context $c):array {
     }else{
         if(in_array($p['status'],['cancelled','delivered','returned','returning'],true))bad('This order cannot be changed now.');
         if($c->name==='parcels.change_cash'){
+            $c->guard($p,$i['amount']);
             if($p['paid_first'])bad('This parcel was already paid for.');
             if($merchant&&$p['status']!=='new'&&!$c->approver)$c->waiting='The courier must approve this change.';
             if($merchant&&isset($c->approver['merchant']))denied('A courier must check this amount.');

@@ -12,6 +12,19 @@ function trial(){
 }
 const yes={confirm:true}
 const total=(list,key)=>list.reduce((v,row)=>v+row[key],0)
+test('In-transit merchant cash goes to the courier for a separate decision',async()=>{
+  const {act,doIt}=trial()
+  const change=await act('joyce','parcels.change_cash',{parcel:'TC-60481',amount:340000,why:'Correction'},yes)
+  assert.equal(change.code,'waiting')
+  const requests=await doIt('farah','access.list_approvals',{state:'waiting'})
+  const request=requests.find(r=>r.id===change.request)
+  assert.ok(request.reviewable)
+  assert.equal(request.amount,340000)
+  const input={request:request.id,yes:true}
+  assert.ok(!(await act('joyce','access.answer',input,yes)).ok)
+  const reply=await doIt('farah','access.answer',input,yes)
+  assert.equal(reply.result.cash,340000)
+})
 test('File to door, with replay, rider scope and a duplicate receipt',async()=>{
   const {state,act,doIt}=trial()
   const data=await doIt('farah','parcels.read_file',{file:'sample',columns:{...guessColumns(state.sample[0]),merchant:'mwezi'}})

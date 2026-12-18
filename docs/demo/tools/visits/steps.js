@@ -115,9 +115,14 @@ export async function photosPage(ctx){
   const decide=result=>ask(ctx,result==='accept'?'Accept this count?':result==='fix_count'?'Use the marks as the count?':'Ask for a new photo?',html`
     ${line('Person’s count',r.counted)}${line('Marks now',marks.length)}${note('Note for the person','note','',result==='new_photo')}`,'Save decision','visits.review_photo',d=>({photo:r.id,marks,result,note:d.get('note')}))
   return shell(ctx,{title:'Photo review',hint:rows.length+' waiting',actions:controls,body:html`${bar}
-    <div class="workspace"><aside class="visit-list">${rows.map(p=>html`<a href=${'#/visits/photos?'+new URLSearchParams({...Object.fromEntries(q),photo:p.id})} class=${p===r?'on':''}>
+    <div class="workspace"><aside class="visit-list proofs">${rows.map(p=>html`<a href=${'#/visits/photos?'+new URLSearchParams({...Object.fromEntries(q),photo:p.id})} class=${p===r?'on':''}>
       ${ctx.demo&&p.file.startsWith('data/photos/')?html`<img src=${p.file} alt="" loading="lazy">`:badge('View')}<span><b>${p.name}</b><small>${p.area}</small>${p.reason}</span></a>`)}</aside>
-    <div class="column visit-review">${url?marker(url,marks,update):'This photo is unavailable.'}</div>
+    <div class="column visit-review">
+      <header class="bh"><b>${r.name}</b><span class="muted">${r.day} · ${r.area}</span></header>
+      ${url?marker(url,marks,update):'This photo is unavailable.'}
+      ${ctx.demo?html`<div class="bh"><b>Other photos to review</b></div><nav aria-label="Review more photos">${rows.filter(p=>p!==r&&p.file.startsWith('data/photos/')).slice(0,6).map(p=>html`
+        <a href=${'#/visits/photos?'+new URLSearchParams({...Object.fromEntries(q),photo:p.id})}><img src=${p.file} alt=""><small>${p.name}</small></a>`)}</nav>`:nothing}
+    </div>
     ${panel(r.name,html`<p>${r.area} · ${r.day}</p>${badge(r.reason,'ho')}
       ${line('Counted',r.counted)}${line('Suggested',r.suggested??'None')}${line('Last visit',r.previous??'None')}${line('Marks now',html`<b id="new-count">${marks.length}</b>`)}
       <p>Tap to add or remove marks. The original count stays until you confirm a change.</p>

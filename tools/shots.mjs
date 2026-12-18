@@ -12,7 +12,7 @@ try{
     if(process.argv.length>3&&!process.argv.slice(3).includes(row[0]))continue
     const phone=row[2]==='phone'||file.includes('-phone-')
     const viewport=phone?{width:300,height:620}:{width:1440,height:900}
-    const page=await browser.newPage({viewport,serviceWorkers:'block'})
+    const page=await browser.newPage({viewport,deviceScaleFactor:2,serviceWorkers:'block'})
     try{
       await page.goto(new URL('#/see/'+row[0],root).href)
       await page.locator('#app main, #app .phone, #app h1').first().waitFor({timeout:12000})

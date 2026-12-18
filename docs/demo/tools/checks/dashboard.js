@@ -27,6 +27,14 @@ export async function scheduled(ctx){
   const q=ctx.route.query,data=res.result
   const rows=data.filter(r=>includes(r,q.get('q'))&&(!q.get('state')||r.state===q.get('state')))
   const r=rows.find(r=>r.id===(q.get('pick')??ctx.route.params.id))??rows[0]
+  if(ctx.route.key==='checks/error-check-stopped'&&r?.error)ctx.afterShow=async()=>{
+    const fix=await dialog({title:r.name,side:true,yes:'Choose current fields',back:'Back to checks',body:html`
+      <p class="bad"><b>This check has stopped</b></p><p>${r.error}</p>
+      ${line('Looks at',r.source)}${line('Last run',date(keys(r)))}${line('Runs',runs(r))}${line('Opens for',r.owner)}
+      <h3>What was missed</h3><p>No new cases can open from this check until it runs again. Existing cases are safe.</p>
+      <h3>How to fix it</h3><p>Choose a current field. Test a copy against past records, then turn on the corrected check.</p>`})
+    if(fix)go(rulePath(r.id))
+  }
   const columns=[col('name','Check'),col('source','Looks at',r=>r.source||cap(r.look_at)),col('when','Runs',runs),col('last','Last run',r=>date(keys(r))),
     num('found','Flagged',number),col('percent','Was right',r=>percent(r.stats.percent)),col('owner','Opens for'),col('state','State',r=>badge(r.state,r.state==='stopped'?'bad':'id'))]
   return shell(ctx,{title:'Scheduled checks',selected:'/checks/scheduled',hint:data.length+' checks',actions:[jump('/checks/new','New check','bt p')],

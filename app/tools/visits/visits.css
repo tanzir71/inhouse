@@ -21,7 +21,14 @@
 .mark-choices select{min-height:44px}
 .visit-count input{width:54px;text-align:center}
 .visit-count input::-webkit-inner-spin-button{display:none}
-.visit-review{display:flex;flex-direction:column;justify-content:center;background:var(--side);padding:18px}
+.visit-review{display:flex;flex-direction:column;overflow:auto;padding:0 14px 14px}
+.visit-review .photo-marks{margin:0 auto;flex:none}
+.visit-review .bh{padding:0;min-height:34px;flex-wrap:wrap}
+.visit-review nav{display:flex;gap:7px;overflow-x:auto;flex:none}
+.visit-review nav a{flex:none;width:104px}
+.visit-review nav img{width:100%;aspect-ratio:1.5;object-fit:cover;border-radius:4px}
+.visit-review .muted{color:var(--ink-2)}
+@media(min-width:1100px){.visit-list.proofs{width:224px}}
 .visit-review img{max-height:65vh}
 .visit-list{width:248px;overflow:auto;flex:none;border-right:1px solid var(--line)}
 .visit-list>a,.visit-list>button{display:flex;align-items:center;gap:9px;width:100%;padding:10px;text-align:left;border-bottom:1px solid var(--line)}

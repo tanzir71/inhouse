@@ -63,6 +63,14 @@ try{
     verify(!act($db,'parcels.answer_shop_request',$decision,$a,$yes)['ok'],'Answered once');
     verify(!assistantCommand($db,$agent,'parcels.make_shop_key',[])['ok'],'Cannot create keys');
     $db->sql("UPDATE parcel SET status='at_hub' WHERE code=?",[$parcel]);
+    $cash=act($db,'parcels.change_cash',['parcel'=>$parcel,'amount'=>50100,'why'=>'Correct total'],$a,$yes);
+    verify(($cash['code']??'')==='waiting','Change in transit waits');
+    $pending=passed(act($db,'access.list_approvals',['state'=>'waiting'],$ops),'Check courier requests');
+    $new=array_values(array_filter($pending,fn($r)=>$r['id']===$cash['request']));
+    verify(count($new)===1&&$new[0]['reviewable']&&$new[0]['input']['amount']===50100,'Courier reviews change');
+    verify(!act($db,'access.answer',['request'=>$cash['request'],'yes'=>true],$b,$yes)['ok'],'Other shop cannot decide');
+    passed(act($db,'access.answer',['request'=>$cash['request'],'yes'=>true],$ops,$yes),'Courier approved');
+    verify($db->value('SELECT cash FROM parcel WHERE code=?',[$parcel])===50100,'Cash corrected');
     $tools=['parcels.list_orders','parcels.plan_run','parcels.list_runs','parcels.send_runs'];
     $bot=passed(act($db,'access.connect_assistant',['name'=>'Planner','acts_for'=>$ops['internal_person'],'can'=>$tools,'until'=>gmdate('Y-m-d',time()+86400)],$owner,$yes),'Issue assistant');
     $auth=['bearer'=>digest($bot['secret'])];
@@ -93,7 +101,7 @@ try{
     $link=['link'=>digest($sent['result'][0]['link'])];
     $r=passed(act($db,'parcels.list_runs',[],$link),'Open rider link');
     verify(count($r['runs'])===1&&$r['runs'][0]['stops'][0]['id']===$parcel,'Only assigned stops');
-    $try=['parcel'=>$parcel,'result'=>'delivered','at'=>now(),'amount'=>50000,'paid_by'=>'cash','place'=>['lat'=>0,'lng'=>0,'accuracy_m'=>10]];
+    $try=['parcel'=>$parcel,'result'=>'delivered','at'=>now(),'amount'=>50100,'paid_by'=>'cash','place'=>['lat'=>0,'lng'=>0,'accuracy_m'=>10]];
     $job=['once'=>uid(),'seen_version'=>$r['runs'][0]['stops'][0]['version']];
     passed(act($db,'parcels.record_try',$try,$link,$job),'Delivery');
     passed(act($db,'parcels.record_try',$try,$link,$job),'Retry delivery');

@@ -54,7 +54,7 @@ export async function counts(ctx){
   if(!r)return shell(ctx,{title:'Stock counts',body:empty('No counts here','Choose a place and a person to start.',[button('Start a count',open,'p'),jump('/plan/counts','All counts','bt')])})
   const gaps=r.lines.filter(l=>l.gap&&!l.how),short=gaps.filter(l=>l.gap<0&&l.second!=null)
   const sheets=()=>download(r.code+'.csv',csv([['Shelf','Item','Full cases','Loose pieces'],...r.lines.map(l=>[l.shelf,l.name,'',''])]))
-  if(ctx.route.key==='plan/confirm-write-off'&&short.length)setTimeout(()=>{if(location.hash.startsWith('#/see/plan/confirm-write-off'))off(ctx,short)},0)
+  if(ctx.route.key==='plan/confirm-write-off'&&short.length)ctx.afterShow=()=>off(ctx,short)
   const details=html`<div class="pad"><h2 class="h">${r.name} · ${r.lines.filter(l=>l.first!=null).length} of ${r.lines.length} counted</h2>
     <div class="shelves">${r.shelves.map(s=>{
       const list=r.lines.filter(l=>l.shelf===s)
