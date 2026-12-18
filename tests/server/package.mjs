@@ -8,6 +8,7 @@ import {spawn,execFileSync} from 'node:child_process'
 import {once} from 'node:events'
 import {setTimeout as delay} from 'node:timers/promises'
 import assert from 'node:assert/strict'
+import {testClients} from './clients.mjs'
 import {launch} from '../pages/screens.mjs'
 const sha=file=>createHash('sha256').update(fs.readFileSync(file)).digest('hex')
 test('Build and verify the private package, sign in, open all six tools and a separate trial',{timeout:120000},async t=>{
@@ -47,6 +48,7 @@ test('Build and verify the private package, sign in, open all six tools and a se
     const res=await fetch(base+file)
     assert.equal(res.status,404,file)
   }
+  if(process.env.CHECK_CLIENTS==='1')await testClients(base,folder,php)
   const browser=await launch()
   t.after(()=>browser.close())
   const page=await browser.newPage({viewport:{width:1440,height:900}})

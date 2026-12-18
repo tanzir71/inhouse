@@ -2,6 +2,8 @@
 
 ## In development
 
+- Deferred off-screen homepage captures. Verified Node, PHP and Python permission checks over local HTTPS, including revoked keys. Fixed read-only Checks on Windows when the installed PHP location differs from the build default.
+
 - Added route lines, field and delivery maps in the demo, first-day steps, payment and stock comparisons, and a printable customer receipt. Checked all six tools on an unpacked installation.
 
 - Fixed offline reloads of private links, shop batch examples, courier approval visibility and stock review. Added browser journeys and replaced all 45 site screenshots with captures of the demo.

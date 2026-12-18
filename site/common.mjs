@@ -42,7 +42,10 @@ export function frame(tool,w,h,shots,cls='',eager=false){
     const summary = key.replaceAll('/',' ').replaceAll('-',' ')
     const interactive = (available(group) || (['track','merchant'].includes(group) && features.merchant_pages)) && (key!=='parcels/runs-assistant'||features.mcp||features.browser_tools)
     const tag = interactive ? 'a' : 'div'
-    return `<${tag} class="shot" ${interactive ? `href="~/demo/#/see/${key}"` : ''} style="left:${pct(x,w)};top:${pct(y,h)};width:${pct(width,w)};height:${pct(height,h)};border-radius:${radius}"><img alt="${esc(cap(summary))}" loading="${eager?'eager':'lazy'}" decoding="async" src="~/screens/${file}" style="width:${pct(size,width)};left:${pct(left,width)};top:${pct(top,height)}"></${tag}>`
+    const alt=esc(cap(summary))
+    const photo=`<img alt="${alt}" loading="${eager?'eager':'lazy'}" decoding="async" src="~/screens/${file}" style="width:${pct(size,width)};left:${pct(left,width)};top:${pct(top,height)}">`
+    const content=eager?photo:`<template>${photo}</template><noscript>${photo}</noscript>`
+    return `<${tag} class="shot" aria-label="${alt}" ${interactive ? `href="~/demo/#/see/${key}"` : ''} style="left:${pct(x,w)};top:${pct(y,h)};width:${pct(width,w)};height:${pct(height,h)};border-radius:${radius}">${content}</${tag}>`
   })}</div>`
 }
 export function writeScreens(write){

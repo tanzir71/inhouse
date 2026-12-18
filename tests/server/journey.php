@@ -110,6 +110,10 @@ try{
     try{assistantCommand($db,$auth,null);verify(false,'Revoked key still works');}catch(ActionError $denial){verify($denial->answer['code']==='not_allowed','Revoked');}
     require __DIR__.'/credentials.php';
     credentials($db,$owner);
+    require __DIR__.'/boundaries.php';
+    boundaries($db,$a,$parcel);
+    require __DIR__.'/operations.php';
+    operations($db,$owner,$ops,$rider,$hub,$link);
     verify(intact($db),'Log integrity');
     $copy=backup($db);
     $restored=restore($dir.'/backups/'.$copy['backup'],$dir.'/secrets.php',$dir.'-restore');

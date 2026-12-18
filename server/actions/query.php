@@ -100,7 +100,12 @@ function queryCheck(string $file,array $spec,string $from,string $to,int $deadli
 function runBoundedQuery(Database $db,array $spec,string $from,string $to):array {
     $file=$db->one('PRAGMA database_list')['file'];
     $deadline=hrtime(true)+10000000000;
-    $php=PHP_BINDIR.DIRECTORY_SEPARATOR.(PHP_OS_FAMILY==='Windows'?'php.exe':'php');
+    $name=PHP_OS_FAMILY==='Windows'?'php.exe':'php';
+    $php=getenv('INHOUSE_PHP_CLI')?:match(PHP_SAPI){
+        'cli','cli-server'=>PHP_BINARY,
+        default=>PHP_BINDIR.DIRECTORY_SEPARATOR.$name
+    };
+    if(!is_file($php)&&PHP_OS_FAMILY==='Windows'&&!getenv('INHOUSE_PHP_CLI'))$php=dirname(PHP_BINARY).DIRECTORY_SEPARATOR.$name;
     if(!function_exists('proc_open')||!is_file($php))bad('Checks need PHP CLI and proc_open so a slow read can be stopped.');
     $in=tmpfile();$out=tmpfile();$err=tmpfile();
     if(!$in||!$out||!$err)bad('A private temporary file could not be opened.');

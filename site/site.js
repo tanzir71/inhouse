@@ -1,3 +1,19 @@
+// Keep the large demo captures out of the initial transfer, including hidden tabs.
+const showPicture=frame=>{
+  const template=frame.querySelector('template')
+  if(template)template.replaceWith(template.content)
+}
+const pictures='IntersectionObserver' in window?new IntersectionObserver(entries=>{
+  for(const {target,isIntersecting} of entries)if(isIntersecting){
+    showPicture(target)
+    pictures.unobserve(target)
+  }
+},{rootMargin:'320px 0px'}):null
+for(const frame of document.querySelectorAll('.shot')){
+  if(!frame.querySelector('template'))continue
+  if(pictures)pictures.observe(frame)
+  else showPicture(frame)
+}
 const tabs = [...document.querySelectorAll('[data-tab]')]
 function choose(tab,focus) {
   for (const item of tabs) {

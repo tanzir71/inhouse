@@ -34,7 +34,7 @@ Use `php server/inhouse restore --from=/private/backup-folder --keys=/private/ke
 
 ## Checks
 
-Checks needs PHP CLI in the same installation as the web runtime, with PDO SQLite, private temporary storage and proc_open available. The read-only query runs in a separate process. The parent stops it after ten seconds. The worker runs due checks and alerts the assigned reviewer after two days without an answer. Keep the worker on the minute schedule above.
+Checks needs PHP CLI in the same installation as the web runtime, with PDO SQLite, private temporary storage and proc_open available. The read-only query runs in a separate process. If the web runtime and CLI have different installation folders, set INHOUSE_PHP_CLI to the absolute path of the PHP CLI executable in the server environment. The parent stops it after ten seconds. The worker runs due checks and alerts the assigned reviewer after two days without an answer. Keep the worker on the minute schedule above.
 
 To use a model you control, set INHOUSE_CHECK_MODEL to its public HTTPS endpoint and optionally set INHOUSE_CHECK_MODEL_TOKEN on the server. The endpoint receives a JSON POST with request, look_at, fields, operators and example. Return a JSON object with a steps array matching the example. No company rows are included. Leave personal and confidential details out of the sentence. Without a model, choose the steps by hand. The same allowed fields and operators apply to both.
 
