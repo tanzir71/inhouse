@@ -156,6 +156,6 @@ ALTER TABLE passkey ADD COLUMN revoked_at TEXT;
 ALTER TABLE passkey ADD COLUMN backup INTEGER NOT NULL DEFAULT 0;
 CREATE TABLE credential_challenge(hash TEXT PRIMARY KEY, purpose TEXT NOT NULL, binding TEXT, person_id TEXT, ends_at TEXT NOT NULL);
 ALTER TABLE shop_key ADD COLUMN assistant_until TEXT;
-CREATE TABLE shop_request(id TEXT PRIMARY KEY, merchant_id TEXT NOT NULL REFERENCES merchant(id), person_id TEXT NOT NULL REFERENCES person(id), key_id TEXT REFERENCES shop_key(id), input TEXT NOT NULL, quote TEXT NOT NULL, ends_at TEXT NOT NULL, decision TEXT);
-CREATE INDEX shop_waiting ON shop_request(merchant_id,person_id,ends_at);
+CREATE TABLE shop_batch_review(id TEXT PRIMARY KEY, merchant_id TEXT NOT NULL REFERENCES merchant(id), person_id TEXT NOT NULL REFERENCES person(id), key_id TEXT REFERENCES shop_key(id), input TEXT NOT NULL, quote TEXT NOT NULL, ends_at TEXT NOT NULL, decision TEXT);
+CREATE INDEX shop_waiting ON shop_batch_review(merchant_id,person_id,ends_at);
 PRAGMA user_version=1;

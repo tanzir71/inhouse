@@ -4,7 +4,7 @@ import {chromium} from 'playwright'
 const root=new URL(process.argv[2]??'http://127.0.0.1:8172/demo/')
 if(!['127.0.0.1','localhost','[::1]'].includes(root.hostname)||!root.pathname.endsWith('/demo/'))throw Error('Use a locally served demo.')
 const routes=JSON.parse(await fs.readFile('app/routes.json','utf8'))
-const browser=await chromium.launch()
+const browser=await chromium.launch({executablePath:process.env.CHROME})
 try{
   for(const file of await fs.readdir('site/screens')){
     const row=routes.find(([key])=>key.replace('/','-')+'.webp'===file)

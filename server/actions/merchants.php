@@ -40,7 +40,7 @@ function getShopPage(Context $c):array {
         unset($key);
         $out['requests']=[];
         if(!empty($c->who['shop_owner'])&&!isAssistant($c->who,$c->via)){
-            $pending=$db->all('SELECT s.*,k.name FROM shop_request s LEFT JOIN shop_key k ON k.id=s.key_id WHERE s.merchant_id=? AND s.person_id=? AND s.decision IS NULL AND s.ends_at>? AND (s.key_id IS NULL OR k.stopped_at IS NULL AND k.assistant_until>?) ORDER BY s.ends_at LIMIT 10',[$id,$c->who['id'],now(),now()]);
+            $pending=$db->all('SELECT s.*,k.name FROM shop_batch_review s LEFT JOIN shop_key k ON k.id=s.key_id WHERE s.merchant_id=? AND s.person_id=? AND s.decision IS NULL AND s.ends_at>? AND (s.key_id IS NULL OR k.stopped_at IS NULL AND k.assistant_until>?) ORDER BY s.ends_at LIMIT 10',[$id,$c->who['id'],now(),now()]);
             foreach($pending as $r)$out['requests'][]=fields($r,['id','name','ends_at'])+['input'=>decode($db->open($r['input'])),'quote'=>decode($db->open($r['quote']))];
         }
         $out['news']=$db->all('SELECT url,events,is_on AS "on",last_ok_at,fails FROM shop_news WHERE merchant_id=?',[$id]);

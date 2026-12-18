@@ -1,5 +1,5 @@
 import {html,button,nothing,line,panel,notify,jump,download,badge,metrics} from '../../ui/view.js'
-import {formFor} from '../../core/form.js'
+import {fields as actionFields,values as actionValues} from '../../core/form.js'
 import {readSheet} from '../../core/files.js'
 import {dialog} from '../../ui/dialog.js'
 import {shell,denied} from '../../ui/shell.js'
@@ -59,10 +59,10 @@ function sample(a){
 }
 function sandbox(ctx,a){
   const out=document.createElement('pre');out.className='rule-sql'
-  const schema=formFor(a,sample(a),{person:options(ctx.directory),acts_for:options(ctx.directory),role:options(ctx.contracts.roles.roles)})
+  const body=actionFields(a,sample(a),{person:ctx.directory,acts_for:ctx.directory,role:ctx.contracts.roles.roles})
   return dialog({title:'Preview '+a.name,yes:'Preview',body:html`<p>Uses this browser’s made-up data. Changes are discarded.</p>
-    ${schema.body}${out}`,submit:async d=>{
-      const args=await schema.values(d,async file=>{
+    ${body}${out}`,submit:async d=>{
+      const args=await actionValues(a,d,async file=>{
         const id=crypto.randomUUID()
         ctx.files.set(id,await readSheet(file))
         return id
