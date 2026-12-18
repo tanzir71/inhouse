@@ -79,6 +79,7 @@ function revoke(Database $db,string $person):void {
     $db->sql('UPDATE session SET revocation=? WHERE person_id=? AND revocation IS NULL',[now(),$person]);
     $db->sql('UPDATE link SET revoked_at=? WHERE person_id=? AND revoked_at IS NULL',[now(),$person]);
     $db->sql('UPDATE assistant SET stopped_at=? WHERE acts_for=? AND stopped_at IS NULL',[now(),$person]);
+    $db->sql('UPDATE app_key SET stopped_at=? WHERE made_by=? AND stopped_at IS NULL',[now(),$person]);
     $db->sql('UPDATE shop_key SET stopped_at=? WHERE made_by=? AND stopped_at IS NULL',[now(),$person]);
     $db->sql('UPDATE login_code SET used_at=? WHERE phone=(SELECT phone FROM person WHERE id=?) AND used_at IS NULL',[now(),$person]);
 }

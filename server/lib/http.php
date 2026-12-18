@@ -110,6 +110,7 @@ function serve(Database $db,string $path,string $base,bool $secure):never {
     }
     if($path==='mcp'&&function_exists(__NAMESPACE__.'\mcp'))mcp($db,$auth);
     $body=payload();
+    if($path==='api/can')reply(appDecision($db,$auth,$body));
     if(isset($auth['bearer'])&&$path!=='api/act')denied();
     if($path==='api/send'){
         $answer=loginBegin($db,(string)($body['phone']??''),$address);

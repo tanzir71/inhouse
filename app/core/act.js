@@ -169,7 +169,7 @@ export function createActions({store,contracts,handlers}){
   return async function act(name,input={},actor={},options={}){
     // Approval is reachable only through access.answer and its own permission check.
     const {once,why,dry_run=false,confirm=false,via='page',seen_version}=options
-    const secret=!dry_run&&['parcels.make_shop_key','access.make_assistant','parcels.set_shop_news'].includes(name)?
+    const secret=!dry_run&&['parcels.make_shop_key','access.connect_assistant','access.connect_app','parcels.set_shop_news'].includes(name)?
       crypto.randomUUID().replaceAll('-','')+crypto.randomUUID().replaceAll('-',''):null
     const keyHash=secret?Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(secret))),b=>b.toString(16).padStart(2,'0')).join(''):null
     const reply=await store.transaction(state=>execute(state,name,input,actor,{once,why,dry_run,confirm,via,seen_version,keyHash}))

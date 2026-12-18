@@ -55,7 +55,7 @@
   "answer": ["checks.open_question", "checks.answer"]
  },
  "assistants": {
-  "never": ["access.change_role", "access.connect_assistant", "access.restore", "pay.change_account", "pay.ask_new_account", "parcels.make_shop_key"],
+  "never": ["access.change_role", "access.connect_assistant", "access.connect_app", "access.answer", "access.restore", "pay.change_account", "pay.ask_new_account", "parcels.make_shop_key"],
   "always_ask": "every action where asks_a_person is true",
   "most_days": 90
  },

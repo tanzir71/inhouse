@@ -150,4 +150,6 @@ CREATE INDEX checks_pay ON pay_run(to_on);
 CREATE INDEX checks_visit ON visit(planned_on);
 CREATE INDEX checks_stock ON stock_move(at);
 CREATE INDEX retail_delivery ON shop_order(parcel_id);
+CREATE TABLE app_key(id TEXT PRIMARY KEY,name TEXT NOT NULL,key_hash TEXT NOT NULL UNIQUE,actions TEXT NOT NULL,made_by TEXT NOT NULL REFERENCES person(id),made_at TEXT NOT NULL,stopped_at TEXT,version INTEGER NOT NULL DEFAULT 1);
+ALTER TABLE review_item ADD COLUMN note TEXT;
 PRAGMA user_version=1;

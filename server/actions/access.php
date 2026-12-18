@@ -5,6 +5,8 @@ namespace Inhouse;
 function access(Context $c):mixed {
     $i=$c->input;$db=$c->db;
     return match(substr($c->name,7)){
+        'list_apps','connect_app','stop_app'=>appKeys($c),
+        'list_limits'=>$db->setting('two_people_over',[])+contract('roles')['two_people_over'],
         'set_map'=>setMap($c),
         'log'=>listLog($c),'list_actions'=>array_values(array_filter(catalog(),fn($a)=>!isset($i['tool'])||str_starts_with($a['name'],$i['tool'].'.'))),
         'list_roles','draft_role','change_role','set_limits'=>roles($c),

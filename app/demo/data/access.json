@@ -1,0 +1,430 @@
+{
+  "approvals": [
+    [
+      [
+        "(drawn)",
+        "Pay run, riders, 11 to 17 Dec",
+        "Farah Alam",
+        "Peter Njoroge",
+        "KES 388,210",
+        "2 h 10",
+        "Due tonight"
+      ],
+      [
+        "(drawn)",
+        "Change who can approve pay runs",
+        "Setup assistant, for Farah",
+        "You",
+        "",
+        "2 min",
+        "Ends in 13 min"
+      ],
+      [
+        "(drawn)",
+        "Order PO-2218 to Bayside Foods",
+        "Ramil Ocampo",
+        "Tess Villar",
+        "PHP 567,000",
+        "22 min",
+        "Due today"
+      ]
+    ],
+    [
+      [
+        "(drawn)",
+        "Merchant pay run, 11 Dec",
+        "Dennis Kariuki",
+        "Peter Njoroge",
+        "KES 1,904,880",
+        "18 min",
+        "Yes"
+      ],
+      [
+        "(drawn)",
+        "Change TC-60388 cash to 1,900",
+        "Mercy Achieng",
+        "Rumana Chowdhury",
+        "KES 1,900",
+        "3 min",
+        "Yes"
+      ],
+      [
+        "(drawn)",
+        "Write off 14 cans",
+        "Aira Flores",
+        "Tess Villar",
+        "PHP 882",
+        "1 h 5",
+        "Yes"
+      ],
+      [
+        "(drawn)",
+        "New bank account, Kanga House",
+        "Dennis Kariuki",
+        "Peter Njoroge",
+        "",
+        "2 h",
+        "No, call Said first"
+      ],
+      [
+        "(drawn)",
+        "Remove Imran Sheikh",
+        "Farah Alam",
+        "Nobody yet",
+        "",
+        "6 days",
+        "Ran out"
+      ],
+      [
+        "(drawn)",
+        "Give Arif Hussein all hubs",
+        "Samuel Kariuki",
+        "Farah Alam",
+        "",
+        "12 min",
+        "No, one hub is enough"
+      ],
+      [
+        "(drawn)",
+        "Send 3 runs from Kasarani",
+        "Faith’s assistant",
+        "Rumana Chowdhury",
+        "",
+        "1 min",
+        "Yes"
+      ],
+      [
+        "(drawn)",
+        "Hold Lulu Traders’ pay",
+        "Nadia Karim",
+        "Dennis Kariuki",
+        "KES 118,400",
+        "9 min",
+        "Yes"
+      ],
+      [
+        "(drawn)",
+        "Publish visit steps, version 4",
+        "Carmela Uy",
+        "Tess Villar",
+        "",
+        "26 min",
+        "Yes"
+      ]
+    ]
+  ],
+  "reviews": [
+    [
+      [
+        "Arif Hussein",
+        "Fleet",
+        "All hubs, vehicles",
+        "Never",
+        "62 days ago",
+        "Take away",
+        [
+          "Keep",
+          "Take away"
+        ]
+      ],
+      [
+        "Imran Sheikh",
+        "Hub staff",
+        "Westlands",
+        "12 Dec",
+        "Left 12 Dec",
+        "Take away",
+        [
+          "Keep",
+          "Take away"
+        ]
+      ],
+      [
+        "Rumana Chowdhury",
+        "Hub manager",
+        "Coverage and photos",
+        "Never",
+        "Today",
+        "Take away",
+        [
+          "Keep",
+          "Take away"
+        ]
+      ],
+      [
+        "Rumana Chowdhury",
+        "Hub manager",
+        "Reorder list",
+        "Never",
+        "Today",
+        "Take away",
+        [
+          "Keep",
+          "Take away"
+        ]
+      ],
+      [
+        "Samuel Kariuki",
+        "Fleet",
+        "Change rider pay",
+        "3 Oct",
+        "Today",
+        "Ask him",
+        [
+          "Keep",
+          "Take away"
+        ]
+      ],
+      [
+        "Mercy Achieng",
+        "Hub staff",
+        "Merchants’ phone numbers",
+        "14 Nov",
+        "Today",
+        "Keep",
+        [
+          "Keep",
+          "Take away"
+        ]
+      ],
+      [
+        "Dennis Kariuki",
+        "Account manager",
+        "Bank accounts",
+        "16 Dec",
+        "Today",
+        "Keep",
+        [
+          "Keep",
+          "Take away"
+        ]
+      ],
+      [
+        "Peter Njoroge",
+        "Accounts lead",
+        "Approve pay runs",
+        "11 Dec",
+        "Today",
+        "Keep",
+        [
+          "Keep",
+          "Take away"
+        ]
+      ],
+      [
+        "Shop website",
+        "App key",
+        "Add orders",
+        "Today",
+        "Today",
+        "No end date",
+        [
+          "Keep",
+          "Take away"
+        ]
+      ],
+      [
+        "Janet Moraa",
+        "Hub staff",
+        "Export parcels",
+        "Never",
+        "Today",
+        "Take away",
+        [
+          "Keep",
+          "Take away"
+        ]
+      ],
+      [
+        "Nadia Karim",
+        "Risk lead",
+        "See all rows",
+        "Today",
+        "Today",
+        "Keep",
+        [
+          "Keep",
+          "Take away"
+        ]
+      ],
+      [
+        "Esther Nduta",
+        "Rider, part time",
+        "Pickups",
+        "Today",
+        "Today",
+        "Keep",
+        [
+          "Keep",
+          "Take away"
+        ]
+      ]
+    ]
+  ],
+  "assistants": [
+    [
+      [
+        [
+          "Setup assistant",
+          "On Farah’s laptop"
+        ],
+        "Farah Alam",
+        "(drawn)",
+        "38",
+        "200",
+        "6:10 pm today",
+        true
+      ],
+      [
+        [
+          "Morning check writer",
+          "Scheduled, local model"
+        ],
+        "Nadia Karim",
+        "(drawn)",
+        "12",
+        "50",
+        "31 January",
+        true
+      ],
+      [
+        [
+          "Shop website",
+          "App key, ends 7K2"
+        ],
+        "Tandem Couriers",
+        "(drawn)",
+        "1,104",
+        "5,000",
+        "No end date",
+        true
+      ],
+      [
+        [
+          "Merchant helper",
+          "Chat on the website"
+        ],
+        "The merchant asking",
+        "(drawn)",
+        "211",
+        "2,000",
+        "31 March",
+        true
+      ]
+    ],
+    [
+      [
+        "5:41 pm",
+        "Setup assistant",
+        "Change who can approve pay runs",
+        "Needs your yes"
+      ],
+      [
+        "5:31 pm",
+        "Setup assistant",
+        "Read riders’ phone numbers",
+        "Names and phones are off for it"
+      ],
+      [
+        "5:20 pm",
+        "Merchant helper",
+        "Show another merchant’s returns",
+        "Not that merchant’s parcels"
+      ],
+      [
+        "5:12 pm",
+        "Shop website",
+        "Change a parcel’s cash amount",
+        "Its key can only add orders"
+      ]
+    ]
+  ],
+  "places": [
+    [
+      [
+        "Kilimani",
+        "Hub",
+        "Nairobi",
+        "Rumana Chowdhury",
+        "9",
+        "21",
+        "8 am to 9 pm",
+        "Open"
+      ],
+      [
+        "Kasarani",
+        "Hub",
+        "Nairobi",
+        "Rumana Chowdhury",
+        "7",
+        "17",
+        "8 am to 9 pm",
+        "Open"
+      ],
+      [
+        "Westlands",
+        "Hub",
+        "Nairobi",
+        "Lilian Chebet",
+        "11",
+        "12",
+        "7 am to 8 pm",
+        "Open"
+      ],
+      [
+        "Embakasi",
+        "Sorting",
+        "Nairobi",
+        "Dennis Kiptoo",
+        "0",
+        "6",
+        "All day",
+        "Open"
+      ],
+      [
+        "Nakuru",
+        "Hub",
+        "Nakuru",
+        "Joseph Barasa",
+        "5",
+        "5",
+        "8 am to 7 pm",
+        "Open"
+      ],
+      [
+        "Mombasa",
+        "Partner counter",
+        "Mombasa",
+        "Coast Parcel Point",
+        "3",
+        "2",
+        "9 am to 6 pm",
+        "Open"
+      ],
+      [
+        "Kisumu",
+        "Partner counter",
+        "Kisumu",
+        "Lakeside Counter",
+        "2",
+        "1",
+        "9 am to 6 pm",
+        "Opens in January"
+      ]
+    ],
+    [
+      [
+        "Kitengela",
+        "Embakasi, 24 km",
+        "31",
+        "Nobody covers it. Orders are turned down"
+      ],
+      [
+        "Ruaka",
+        "Westlands, 11 km",
+        "64",
+        "Was split on 2 Dec and not given to a hub"
+      ]
+    ]
+  ]
+}

@@ -33,6 +33,15 @@ export class DemoStore{
               for(const row of records)if(!known.has(row.id))current.push(structuredClone(row))
             }
             state.directory=this.seed.directory
+            if((state.contentVersion??0)<9){
+              state.approvals={...this.seed.approvals,...state.approvals}
+              for(const p of state.tables.person){
+                const seed=this.seed.tables.person.find(r=>r.id===p.id)
+                if(!seed)continue
+                p.phone??=seed.phone
+                p.grants.forEach((g,j)=>{g.id??=p.id+'-grant-'+j})
+              }
+            }
             if((state.contentVersion??0)<6){
               const link=state.tables.links?.find(l=>l.id==='example-visit')
               if(link)link.person_id='jomar'

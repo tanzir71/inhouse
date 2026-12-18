@@ -1,6 +1,7 @@
 import {refuse,missing} from '../../core/schema.js'
 import {undo} from '../../core/act.js'
 import {active,after,day} from '../../core/clock.js'
+import {management} from './manage.js'
 
 const search=(row,term)=>!term||row.name.toLowerCase().includes(term.toLowerCase())
 const filterLog=({input,who,state})=>{
@@ -38,8 +39,9 @@ export const accessActions={
   'access.log':{run:filterLog},
   'access.undo':{run:undo},
   'access.list_actions':{run:({actions,input})=>[...actions.values()].filter(a=>!input.tool||a.name.startsWith(input.tool+'.'))},
-  'access.list_people':{run:({rows,input})=>rows('person').filter(p=>search(p,input.text)&&p.grants.some(g=>(!input.role||g.role===input.role)&&(!input.place||g.places.includes(input.place))))},
-  'access.list_roles':{run:({policy,input})=>policy.roles.filter(r=>!input.role||input.role===r.id)},
+  ...management,
+  'access.list_people':{run:({rows,input,policy,can,who,action,at})=>rows('person').filter(p=>!p.guest&&!p.merchant&&search(p,input.text)
+    &&(!p.grants.length||p.grants.some(g=>(!input.role||g.role===input.role)&&(!input.place||g.places.includes(input.place))&&g.places.some(place=>can(policy,who,action,{place,at}).ok))))},
   'access.list_places':{run:({rows,input})=>rows('place').filter(r=>search(r,input.text))},
   'access.change_place':{run:ctx=>{
     const {place,...values}=ctx.input
@@ -61,7 +63,7 @@ export const accessActions={
     return {request:req.id,state:req.state}
   }},
   'access.list_approvals':{run:({state,who,input,at})=>Object.values(state.approvals).filter(r=>r.company===who.company&&
-    (!who.merchant||r.merchant===who.merchant)).map(r=>r.state==='waiting'&&r.until<=at?{...r,state:'expired'}:r)
+    (!who.merchant||r.merchant===who.merchant)).map(r=>({...r,author:state.tables.person.find(p=>p.id===r.asked_by)?.name,state:r.state==='waiting'&&r.until<=at?'expired':r.state}))
     .filter(r=>!input.state||(input.state==='waiting')===(r.state==='waiting'))},
   'access.system_check':{run:({state,policy,who,actions,at,contracts})=>({
     demo:true,checks:[

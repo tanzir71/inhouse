@@ -1,0 +1,25 @@
+.staff-list,.staff-grants,.role-form,.access-form,.work-map{overflow:auto;min-height:0;min-width:0}
+.staff-list{flex:0 0 226px;border-right:1px solid var(--line)}
+.staff-list>a{display:flex;align-items:center;gap:10px;min-height:50px;padding:9px 14px;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}
+.staff-list>a.on,.staff-list>a:hover{background:var(--soft)}
+.staff-list>a.on{box-shadow:inset 3px 0 var(--deep)}
+.staff-list small{display:block;color:var(--ink-2)}
+.staff-grants{flex:1;display:flex;flex-direction:column}
+.staff-grants h2{padding:16px 16px 6px}
+.staff-grants>p{padding:0 16px 8px}
+.app[data-tool=access] h2:not(.h){font-weight:600;font-size:16px;line-height:1.45}
+.app[data-tool=access] h3{font-size:13px;margin:16px 0 8px}
+.access-form{display:grid;align-content:start;grid-template-columns:minmax(320px,660px) minmax(240px,340px);gap:24px;padding:22px 28px;line-height:1.6}
+.access-form aside{padding:16px 20px;background:var(--head);border-radius:6px;align-self:start}
+.access-form p,.access-form .field,.access-form h2,.role-form p{margin-bottom:14px}
+.access-form h2:not(:first-child){margin-top:20px}
+.grant-list,.role-limits{display:grid;gap:4px 14px;grid-template-columns:1fr 1fr;border:0;margin-bottom:12px}
+.grant-list legend{margin-bottom:6px}
+.grant-list .option{padding:8px 0;justify-content:start;gap:9px}
+.role-form{flex:1;padding:16px}
+.role-form summary,.modal details summary{padding:10px 0;font-weight:600;cursor:pointer;text-transform:capitalize}
+.perm-line{display:flex;align-items:center;border-top:1px solid var(--line);gap:14px}
+.perm-line label{flex:1;display:flex;gap:10px;padding:8px 0}
+.work-map{flex:1;display:flex}
+@media(max-width:1000px){.staff-list{flex-basis:180px}.app[data-tool=access] .detail{width:260px}.access-form{padding:16px;display:block}.access-form aside{margin-top:18px}}
+@media(max-width:820px){.app[data-tool=access] .workspace{overflow:auto;display:block}.app[data-tool=access] .workspace>*{width:100%;overflow:visible}.app[data-tool=access] .staff-list{display:flex;overflow:auto}.staff-list>a{flex:0 0 185px}.work-map{height:310px}.app[data-tool=access] .detail{border-left:none}.grant-list,.role-limits{grid-template-columns:1fr}}

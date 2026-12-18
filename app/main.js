@@ -33,6 +33,9 @@ import {shopOrders,shopPhone,counter} from './tools/plan/retail.js'
 import {flagged,closed,questionPage} from './tools/checks/cases.js'
 import {editor} from './tools/checks/editor.js'
 import {scheduled,results,filesPage} from './tools/checks/dashboard.js'
+import {people,invite,leaving,places} from './tools/access/people.js'
+import {roles as rolesPage,approvals,reviews} from './tools/access/governance.js'
+import {actions as actionDirectory,addApp,assistants} from './tools/access/connections.js'
 
 const target=document.getElementById('app')
 const json=async url=>{
@@ -41,6 +44,9 @@ const json=async url=>{
   return response.json()
 }
 const views={
+  'access/invite':invite,'access/people':people,'access/first-day':people,'access/places':places,'access/roles':rolesPage,
+  'access/leaving':leaving,'access/confirm-close':leaving,'access/approvals':approvals,'access/reviews':reviews,
+  'access/assistants':assistants,'access/actions':actionDirectory,'access/add-to-app':addApp,
   'checks/case':flagged,'checks/decided':flagged,'checks/confirm-hold':flagged,'checks/first-day':flagged,
   'checks/closed':closed,'checks/phone-answer':questionPage,'checks/new':editor,'checks/scheduled':scheduled,
   'checks/error-check-stopped':scheduled,'checks/files':filesPage,'checks/results':results,

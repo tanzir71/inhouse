@@ -6,6 +6,7 @@ import {payData} from './pay.mjs'
 import {visitsData} from './visits.mjs'
 import {planData} from './plan.mjs'
 import {checksData} from './checks.mjs'
+import {accessData} from './access.mjs'
 const read=file=>JSON.parse(fs.readFileSync(new URL('./data/'+file+'.json',import.meta.url),'utf8'))
 const firms=[
   {id:'tandem',name:'Tandem Couriers',city:'Nairobi',currency:'KES',zone:'Africa/Nairobi'},
@@ -66,6 +67,7 @@ export function seed(extensions=[]){
   for(const extend of [parcelData,visitsData,planData,...extensions])extend({tables,random,read,now:demoTime,card})
   const paySample=payData({tables,read,card})
   checksData({tables,read,now:demoTime})
-  const directory=people.filter(p=>!p.rider&&!p.guest).map(({id,name,company,merchant,grants})=>({id,name,company,merchant,role:grants[0].role}))
-  return {revision:2,contentVersion:8,example:true,firms,directory,tables,now:demoTime,log:history(),sequence:4012,sample:sampleSheet(read),merchantSample:read('mwezi').orders,paySample}
+  const approvals=accessData({tables,read,now:demoTime})
+  const directory=people.filter(p=>!p.rider&&!p.guest&&!p.supplement).map(({id,name,company,merchant,grants})=>({id,name,company,merchant,role:grants[0].role}))
+  return {revision:2,contentVersion:9,example:true,firms,directory,tables,approvals,now:demoTime,log:history(),sequence:4012,sample:sampleSheet(read),merchantSample:read('mwezi').orders,paySample}
 }
