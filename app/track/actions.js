@@ -1,3 +1,4 @@
+import {answerDeadline} from '../rules/shop.js'
 import {shopFields,returnWindow} from '../rules/shop.js'
 import {day,hour,after} from '../core/clock.js'
 import {refuse,missing} from '../core/schema.js'
@@ -55,11 +56,22 @@ function customer(ctx){
   if(row.hidden||after(row.created_at,90*day)<=ctx.at)missing()
   return row
 }
+function referenceMatch(state,shop,reference,at){
+  const normal=s=>String(s??'').trim().toLowerCase()
+  if(!normal(shop)||!normal(reference))return null
+  const pages=state.tables.shop_page??[]
+  const matches=state.tables.parcel.filter(p=>{
+    if(p.company!=='tandem'||p.hidden||p.closed||after(p.created_at,90*day)<=at||normal(p.their_number)!==normal(reference))return false
+    const page=pages.find(r=>r.merchant===p.merchant&&!r.closed)
+    return [p.merchant_name,page?.name,page?.address].some(v=>normal(v)===normal(shop))
+  })
+  return matches.length===1?matches[0]:null
+}
 function publicTrack({state,input,at,...ctx}){
   if(input.numbers.length<1||input.numbers.length>50)invalid('Look up between 1 and 50 numbers at a time.')
   return input.numbers.map(value=>{
     const {number}=typedNumber({typed:value})
-    const row=number&&find(state,number,at)
+    const row=input.shop?referenceMatch(state,input.shop,value,at):number&&find(state,number,at)
     return row?presentation({...ctx,state},row,'number'):null
   })
 }
@@ -69,6 +81,7 @@ function makeLink(ctx,p,proof=false){
   return link.id
 }
 const byContact=ctx=>{
+  if(ctx.input.shop)return referenceMatch(ctx.state,ctx.input.shop,ctx.input.reference,ctx.at)
   const p=ctx.input.parcel?find(ctx.state,ctx.input.parcel,ctx.at):
     ctx.state.tables.parcel.find(p=>p.company==='tandem'&&!p.hidden&&!p.closed&&p.phone?.replace(/\s/g,'')===ctx.input.phone?.replace(/\s/g,''))
   return p
@@ -117,8 +130,8 @@ function feedback(table){
     if(table==='how_it_went'&&(!show.rating||p.status!=='delivered'))invalid('Rating is unavailable.')
     const prior=ctx.state.tables.return_ask?.find(r=>r.parcel===p.id&&!r.closed)
     if(table==='return_ask'&&(!show.returns||p.status!=='delivered'||returnWindow(p.attempted_at??p.created_at,page?.return_days,ctx.at,prior)?.state!=='available'))invalid('Ask the shop about its return policy.')
-    const saved=ctx.put(table,{...ctx.input,parcel:p.id,merchant:p.merchant,state:'open',at:ctx.at},{internal:true})
-    if(table==='return_ask')ctx.put('problem',{parcel:p.id,merchant:p.merchant,state:'open',return_id:saved.id,why:'asked',reason:'Return requested · '+ctx.input.why,at:ctx.at},{internal:true})
+    const saved=ctx.put(table,{...ctx.input,parcel:p.id,merchant:p.merchant,state:'open',due:answerDeadline(ctx.at),at:ctx.at},{internal:true})
+    if(table==='return_ask')ctx.put('problem',{parcel:p.id,merchant:p.merchant,state:'open',return_id:saved.id,due:answerDeadline(ctx.at),why:'asked',reason:'Return requested · '+ctx.input.why,at:ctx.at},{internal:true})
     return {saved:true}
   }}
 }
@@ -140,7 +153,7 @@ export const trackingActions={
   'parcels.make_links':{run:ctx=>ctx.input.parcels.map(id=>({parcel:id,link:makeLink(ctx,ctx.get('parcel',id))}))},
   'parcels.mark_paid':{lookup,amount:ctx=>ctx.input.amount,run:ctx=>{
     if(ctx.who.merchant||ctx.record.paid||!ctx.record.cash||!ctx.input.reference.trim()||['delivered','cancelled','returned','returning'].includes(ctx.record.status)||ctx.record.cash!==ctx.input.amount)invalid('Check the amount due before marking it paid.')
-    ctx.put('parcel',{id:ctx.record.id,paid:true,reference:ctx.input.reference})
+    ctx.put('parcel',{id:ctx.record.id,paid:true,paid_reference:ctx.input.reference})
     return {paid:true}
   }}
 }

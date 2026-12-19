@@ -1,3 +1,4 @@
+import { answerDeadline } from '../../app/rules/shop.js'
 import { returnWindow } from '../../app/rules/shop.js'
 import { publicShop, shopSwitches } from './merchants.js'
 import { phone } from '../access.js'
@@ -165,6 +166,17 @@ export async function publicParcel(
   )
 }
 
+async function shopReference(db:Database, shop:string, reference:string) {
+  if(!shop.trim() || typeof reference!=='string' || !reference.trim())return null
+  const matches=await db.all(PARCEL_SELECT+PARCEL_FROM+`
+    WHERE p.hidden=0 AND p.closed_at IS NULL AND p.made_at>?
+      AND lower(p.their_number)=lower(?) AND (lower(m.name)=lower(?)
+        OR EXISTS(SELECT 1 FROM merchant_page b WHERE b.merchant_id=m.id AND
+          (lower(b.address)=lower(?) OR lower(b.name)=lower(?))))
+    LIMIT 2`,[now(-90*86400),reference.trim(),shop.trim(),shop.trim(),shop.trim()])
+  return matches.length===1?matches[0]:null
+}
+
 export async function trackNumbers(c: Context): Promise<any> {
   let number
   let row
@@ -175,7 +187,7 @@ export async function trackNumbers(c: Context): Promise<any> {
   let misses = 0
   for (let typed of values(numbers)) {
     number = Rules.typed_number({ typed })?.number ?? null
-    row = await publicParcel(c.db, number)
+    row = c.input.shop ? await shopReference(c.db,c.input.shop,typed) : await publicParcel(c.db, number)
     results.push(nonempty(row) ? await trackingView(c, row, 'number') : null)
     if (!nonempty(row)) {
       ++misses
@@ -195,7 +207,7 @@ export async function trackCode(c: Context, request: boolean): Promise<Row> {
   const kind = request ? 'send_code' : 'try_code'
   const hash = await publicLimit(c, kind)
   await registerLook(db, hash, kind)
-  const p = await publicParcel(db, i?.parcel ?? null, i?.phone ?? null)
+  const p = i.shop ? await shopReference(db,i.shop,i.reference) : await publicParcel(db, i?.parcel ?? null, i?.phone ?? null)
   if (p) await db.lock('tracking-code:' + p.id)
   const previous = p
     ? await db.one('SELECT * FROM track_code WHERE parcel_id=? ORDER BY rowid DESC LIMIT 1', [p.id])
@@ -364,7 +376,7 @@ export async function tracking(c: Context): Promise<any> {
       why: 'asked',
       found: returnValue ? 'Return requested · ' + i.why : i.text,
       opened_at: now(),
-      answer_by: now(86400),
+      answer_by: answerDeadline(now(),await db.value('SELECT time_zone FROM company LIMIT 1')),
     })
     if (returnValue) await c.add('return_ask', { parcel_id:id, why:i.why, at:now(), problem_id:issue.id })
   }

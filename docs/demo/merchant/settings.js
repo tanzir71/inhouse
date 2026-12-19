@@ -188,7 +188,7 @@ function connections(ctx,page){
         <div class="shop-actions">${button('Review orders',()=>review(req,true),'p')}${button('Decline',()=>review(req,false))}</div></section>`)}
       <section class="shop-card"><h2>Connections</h2>${page.keys.map(k=>html`<div class="shop-lane">
         <div><b>${k.name}</b><small>${k.until?'Assistant · ends '+k.until.slice(0,10):k.note}</small></div><p>${k.last??'Not used yet'}</p>${k.orders??0} today
-        ${Date.parse(ctx.now)-Date.parse(k.last_at)>=60*day?badge('Unused for 60 days','ho'):badge('On','ok')}${button('Open',()=>key(k),'s')}</div>`)}</section>
+        ${Date.parse(ctx.now)-Date.parse(k.last_at??k.made_at??k.at)>=60*day?badge('Unused for 60 days · review','ho'):badge('On','ok')}${button('Open',()=>key(k),'s')}</div>`)}</section>
       <section class="shop-card"><div class="shop-actions">${Object.keys(samples).map(k=>button(k,()=>filters({example:k}),selected===k?'p':'n'))}</div>
         <pre class="shop-code">POST /api/act
 Authorization: Bearer YOUR_SHOP_KEY

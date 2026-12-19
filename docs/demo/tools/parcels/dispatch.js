@@ -1,3 +1,4 @@
+import {answerDeadline} from '../../rules/shop.js'
 import {hour,after} from '../../core/clock.js'
 import {missing,refuse} from '../../core/schema.js'
 import {planRuns,distance} from '../../rules/routes.js'
@@ -25,16 +26,20 @@ function list(ctx){
   const {input,who}=ctx
   const runs=ctx.rows('run').filter(r=>(!input.hub||r.hub===input.hub)&&(!input.state||input.state===r.state)&&(!input.day||input.day===r.day)&&(!input.run||input.run===r.id))
   if(who.link&&!runs.length)missing()
-  return {runs:runs.map(r=>runInfo(ctx,r)),left:who.link?[]:ctx.rows('parcel').filter(p=>p.no_run&&!p.run).map(p=>select(p,['id','area','no_run','cash']))}
+  return {runs:runs.map(r=>runInfo(ctx,r)),left:who.link?[]:ctx.rows('parcel').filter(p=>p.status==='at_hub'&&!p.run&&(!input.hub||p.hub===input.hub)&&(!input.day||!p.day||p.day<=input.day)).map(p=>({id:p.id,area:p.area,cash:p.paid?0:p.cash,no_run:needsAnswer(ctx,p)?'Waiting for an answer':p.no_run||'Waiting for a run'}))}
+}
+function needsAnswer(ctx,p){
+  return ctx.state.tables.problem?.some(b=>b.company===p.company&&b.parcel===p.id&&!b.closed&&b.state==='open')
 }
 function plan(ctx){
   const {input,rows,get,put}=ctx
-  const hub=get('place',input.hub)
-  const riders=rows('rider').filter(r=>!r.paused&&r.state!=='Off'&&r.hub===hub.id)
-  const current=rows('run').filter(r=>r.hub===hub.id&&live.includes(r.state))
+  const hub=get('place',input.hub),day=input.day??ctx.at.slice(0,10)
+  if(day<ctx.at.slice(0,10))invalid('Choose today or a later day.')
+  const riders=rows('rider').filter(r=>!r.paused&&!['Off','Paused'].includes(r.state)&&r.hub===hub.id)
+  const current=rows('run').filter(r=>r.hub===hub.id&&r.day===day&&live.includes(r.state))
   const replace=new Set(current.map(r=>r.id))
   const closed=new Set(rows('run').filter(r=>r.state==='closed').map(r=>r.id))
-  const parcels=rows('parcel').filter(p=>p.hub===hub.id&&p.status==='at_hub'&&(!p.run||replace.has(p.run)||closed.has(p.run))&&(!p.day||p.day<=ctx.at.slice(0,10)))
+  const parcels=rows('parcel').filter(p=>p.hub===hub.id&&p.status==='at_hub'&&(!p.run||replace.has(p.run)||closed.has(p.run))&&!needsAnswer(ctx,p)&&(!p.day||p.day<=day))
   const maxMinutes=minutes(input.back_by??'21:00')-minutes(input.leaves_at)
   if(maxMinutes<=0)invalid('Leave before the end of the shift.')
   const {runs,left}=planRuns(hub,parcels,riders,{capacity:input.max_parcels,maxMinutes})
@@ -47,7 +52,7 @@ function plan(ctx){
   for(const row of left)put('parcel',{id:row.id,run:null,no_run:row.reason})
   for(const run of summary.runs){
     const rider=get('rider',run.rider), id='R-'+(++next)
-    Object.assign(run,{id,plan,day:ctx.at.slice(0,10),state:'planned',hub:hub.id,rider_name:rider.name,back_by:input.back_by??'21:00'})
+    Object.assign(run,{id,plan,day,state:'planned',hub:hub.id,rider_name:rider.name,back_by:input.back_by??'21:00'})
     put('run',run)
     run.stops.forEach((stop,index)=>put('parcel',{id:stop,run:id,rider:run.rider,rider_name:rider.name,stop:index+1,no_run:null}))
   }
@@ -73,6 +78,7 @@ function assign(ctx){
     if(parcel.status!=='at_hub'||parcel.hub!==record.hub)invalid('This parcel is not ready at the same hub.')
     const dest=input.to_run?get('run',input.to_run):record
     if(!live.includes(dest.state)||dest.hub!==record.hub)invalid('Choose a planned run at this hub.')
+    if(needsAnswer(ctx,parcel)||parcel.day&&parcel.day>dest.day)invalid('Check the delivery day and resolve any open problem first.')
     if(parcel.run&&parcel.run!==dest.id){
       const original=get('run',parcel.run)
       if(!live.includes(original.state))invalid('The parcel already left.')
@@ -85,7 +91,7 @@ function assign(ctx){
     return put('run',{id:dest.id,stops:ids})
   }
   const rider=get('rider',input.rider)
-  if(rider.paused||rider.cash_held+amount(stops(ctx,record))>rider.cash_limit)invalid('Choose an available rider under the cash limit.')
+  if(rider.hub!==record.hub||rider.state==='Paused'||rider.paused||rider.cash_held+amount(stops(ctx,record))>rider.cash_limit)invalid('Choose an available rider under the cash limit.')
   for(const id of record.stops)put('parcel',{id,rider:rider.id,rider_name:rider.name})
   return put('run',{id:record.id,rider:rider.id,rider_name:rider.name})
 }
@@ -96,10 +102,14 @@ function send(ctx){
   for(const id of new Set(input.runs)){
     const run=get('run',id)
     if(!live.includes(run.state)||!run.stops.length)invalid('Only a planned run with stops can be sent.')
-    const rider=get('rider',run.rider),parcels=stops(ctx,run)
+    if(run.day>at.slice(0,10))invalid('Send this plan on the delivery day so the link stays valid.')
+    const rider=ctx.rows('rider').find(r=>r.id===run.rider)
+    if(!rider||rider.hub!==run.hub||rider.state==='Paused')invalid('Choose an active rider at this hub.')
+    const parcels=stops(ctx,run)
     if(rider.paused||amount(parcels)+rider.cash_held>rider.cash_limit)invalid('Check the rider’s cash limit before sending.')
     const link=put('links',{record:id,person_id:run.rider,kind:'rider',until:after(at,12*hour)},{internal:true})
     for(const p of parcels){
+      if(needsAnswer(ctx,p)||p.day&&p.day>run.day)invalid('Check the delivery day and resolve any open problem first.')
       if(!['at_hub','on_run'].includes(p.status)||p.run!==id)invalid('Check the status of '+p.id+' before sending.')
       custody(ctx,p,'on_run',rider.name,{rider:rider.id,run:id},'Sent on '+id)
     }
@@ -124,7 +134,7 @@ function attempt(ctx){
   const next=custody(ctx,p,input.result,delivered?'Customer':run.rider_name,
     {tries,marked,tried_run:run.id,result:input.result,paid_by:input.paid_by??'none',attempted_at:input.at},
     delivered?'Delivered':input.reason?.replaceAll('_',' ')??'Could not deliver')
-  if(!delivered)put('problem',{parcel:p.id,merchant:p.merchant,run:run.id,at:ctx.at,reason:input.reason,state:'open'},{internal:true})
+  if(!delivered)put('problem',{parcel:p.id,merchant:p.merchant,run:run.id,at:ctx.at,due:answerDeadline(ctx.at,ctx.state.firms?.find(f=>f.id===p.company)?.zone),reason:input.reason,state:'open'},{internal:true})
   const complete=stops(ctx,run).every(s=>s.tried_run===run.id)
   put('run',{id:run.id,state:complete?'back':'out'})
   ctx.says=(delivered?'Delivered ':'Could not deliver ')+p.id

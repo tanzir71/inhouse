@@ -27,11 +27,20 @@ function page(ctx,body){
     <footer>We never ask for a PIN or a card number in a message. ${jump(home,'Track another')}</footer></div>`
 }
 function search(ctx,initial=''){
-  function submit(e){
+  async function submit(e){
     e.preventDefault()
     const input=new FormData(e.currentTarget).get('numbers').trim()
     const numbers=input.split(/[\n,;]+/).map(v=>v.trim()).filter(Boolean)
     if(numbers.length>50||!numbers.length){notify('Enter between one and 50 numbers.');return}
+    const shopOrder=e.submitter?.value==='reference'||numbers.some(v=>typedNumber({typed:v}).problem==='shop_number')
+    if(shopOrder){
+      const shop=await dialog({title:'Which shop?',body:html`<p>Use the name on your order confirmation. For several references, enter orders from one shop.</p>
+        <label class="field">Shop name<input name="shop" .value=${ctx.shop?.name??''} required autofocus></label>`,yes:'Find orders',
+        submit:data=>data.get('shop').trim()||false})
+      if(shop)go('/t?n='+encodeURIComponent(numbers.join(','))+'&seller='+encodeURIComponent(shop)+shopQuery(ctx).replace('?','&'))
+      return
+    }
+    if(numbers.some(v=>typedNumber({typed:v}).problem)){notify('Use the five digits on your parcel label.');return}
     if(numbers.length>1){go('/t?n='+encodeURIComponent(numbers.join(','))+shopQuery(ctx).replace('?','&'));return}
     const {number,problem}=typedNumber({typed:input})
     if(problem){notify(problem==='shop_number'?'That looks like a shop order number. Check the shop’s message for your parcel number.':'Use the five digits on your parcel label.');return}
@@ -39,16 +48,17 @@ function search(ctx,initial=''){
   }
   return html`<form class="track-search" @submit=${submit}><label class="field">Type the number from your message or your label.
     <textarea name="numbers" aria-label="Parcel numbers" placeholder="TC-60481" rows="2" .value=${initial} required></textarea></label>
-    <button type="submit" class="bt p">Track</button><p>Paste up to 50 numbers, one per line.</p></form>`
+    <button type="submit" class="bt p">Track</button><button type="submit" value="reference" class="bt n s">Use a shop order number</button><p>Paste up to 50 numbers, one per line.</p></form>`
 }
-async function codeFor(ctx,parcel){
-  const sent=await ctx.act('parcels.send_track_code',{parcel})
+async function codeFor(ctx,parcel,shop){
+  const contact=shop?{shop,reference:parcel}:{parcel:typedNumber({typed:parcel}).number??parcel}
+  const sent=await ctx.act('parcels.send_track_code',contact)
   if(!sent.ok){notify(sent.say);return}
   const result=await dialog({title:'Is it yours?',body:html`<p>${sent.result.say}</p>
     ${ctx.demo?html`<p>Demo code · ${sent.result.example}. No real message was sent.</p>`:nothing}
     <label class="field">Code<input required name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autofocus></label>
     <small>Five wrong codes and this parcel waits an hour.</small>`,yes:'Show it all',submit:async data=>{
-      const answer=await ctx.act('parcels.open_with_code',{parcel,code:data.get('code')})
+      const answer=await ctx.act('parcels.open_with_code',{...contact,code:data.get('code')})
       if(!answer.ok)return answer
       if(!answer.result.opened)throw Error(answer.result.say)
       return answer.result.link
@@ -56,12 +66,13 @@ async function codeFor(ctx,parcel){
   if(result)go('/t/'+result)
 }
 async function lookupNumbers(ctx,numbers){
-  if(numbers.length===1&&ctx.route.key!=='track/error-not-found'){
+  const shop=ctx.route.query.get('seller')
+  if(!shop&&numbers.length===1&&ctx.route.key!=='track/error-not-found'){
     const typed=typedNumber({typed:numbers[0]})
     if(typed.problem)return page(ctx,html`<h1>Check the number</h1><p>${typed.problem==='shop_number'?'That looks like a shop order number. Look for a parcel number in the shop’s message.':'Use five digits, with or without TC.'}</p>${search(ctx,numbers[0])}`)
     numbers=[typed.number]
   }
-  const response=await ctx.act('parcels.track_number',{numbers})
+  const response=await ctx.act('parcels.track_number',{numbers,...shop?{shop}:{}})
   if(!response.ok)return page(ctx,html`<h1>${response.say}</h1>${search(ctx)}`)
   const matches=response.result
   if(numbers.length===1){
@@ -69,18 +80,18 @@ async function lookupNumbers(ctx,numbers){
     if(!row)return page(ctx,html`<h1>We can’t find ${number}</h1><p>Check the number on your message or label.</p>${search(ctx,number)}
       <h2>The shop hasn’t handed it over</h2><p>We only know a parcel once the shop adds it.</p>
       <h2>It was more than 90 days ago</h2><p>We keep old parcels out of this page. Contact the courier for help.</p>`)
-    try{localStorage.setItem('inhouse-track-recent',JSON.stringify([...new Set([number,...recent()])].slice(0,5)))}catch{}
+    if(!shop)try{localStorage.setItem('inhouse-track-recent',JSON.stringify([...new Set([number,...recent()])].slice(0,5)))}catch{}
     return page(ctx,html`<p>${number}</p><h1>${row.place} in ${row.area}</h1><p>${row.day}</p>
       ${['To pick up','Picked up','At last hub','On the road','Out for delivery','Delivered'].includes(row.place)?html`<ol class="progress-steps public-status">
         ${['Picked up','On the way','Out for delivery','Delivered'].map((label,i)=>html`<li class=${i<({'Picked up':1,'At last hub':2,'On the road':2,'Out for delivery':3,'Delivered':4}[row.place]??0)?'reached':''}>${label}</li>`)}
       </ol>`:nothing}
       <div class="track-grid"><section><h2>Is it yours?</h2><p>Use a code sent to the phone on the parcel to see the time, street and amount.</p>
-        ${button('Send me a code',()=>codeFor(ctx,number),'p')}</section>
+        ${button('Send me a code',()=>codeFor(ctx,number,shop),'p')}</section>
         <section><h2>Track another</h2>${search(ctx)}</section></div>`)
   }
   return page(ctx,html`<h1>${matches.filter(Boolean).length} of ${numbers.length} parcels found</h1>
     <div class="track-list">${numbers.map((n,i)=>html`<div><b>${n}</b><span>${matches[i]?.area}</span><span>${matches[i]?.place??'Not found'}</span>
-    <span>${matches[i]?.day}</span>${matches[i]?button('It’s mine',()=>codeFor(ctx,n)):nothing}</div>`)}</div>${search(ctx)}`)
+    <span>${matches[i]?.day}</span>${matches[i]?button('It’s mine',()=>codeFor(ctx,n,shop)):nothing}</div>`)}</div>${search(ctx)}`)
 }
 function schedule(ctx,row,base){
   const dates=[]

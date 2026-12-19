@@ -50,7 +50,7 @@ export function merchantStatement({collected,delivery_and_weight,cash_fee,return
 // One source per delivery or return receipt. Count the third visit once, after it happened.
 export function merchantCharge(p){
   const back=p.status==='returned',third=p.tries>=3?10000:0
-  const collected=!back&&!(p.paid_first??p.paid)?p.cash:0
+  const collected=!back&&(!(p.paid_first??p.paid)||p.paid_reference)?p.cash:0
   const fee=(back?14000:p.charge??p.price??p.service_fee??0)+third
   let cashFee=pct(collected,1)
   if(p.plan==='small_shop')cashFee-=pct(cashFee,10)

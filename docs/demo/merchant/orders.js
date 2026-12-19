@@ -165,11 +165,16 @@ export async function merchantOrder(ctx){
       <div class="shop-actions">${canEdit?button('Change cash',()=>edit(ctx,p,true)):nothing}${jump('/m/money','Statement','bt')}</div></section>
     </div></div></div>`})
 }
+function dueAt(ctx,value){
+  if(!value)return 'Awaiting an answer'
+  if(!/^\d{4}-\d\d-\d\dT/.test(value))return value
+  return new Date(value).toLocaleString('en-GB',{timeZone:ctx.firm.zone??'Africa/Nairobi',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})
+}
 function issueRow(ctx,r){
   const order=r.order
   const initial=r.reason?.includes('phone')?'fix_phone':r.reason?.includes('Address')?'fix_address':r.suggestion==='Bring it back'?'bring_back':r.suggestion==='Yes, let her'?'let_open':'try_again'
   return html`<div class="shop-lane"><div>${view(jump(details(order),html`<b>${order.recipient}</b>`),order.their_number+', '+order.area)}</div>
-    <p>${r.reason}<small>${r.due??'Today, 8 pm'}</small></p><span>${money(order.cash)}</span>
+    <p>${r.reason}<small>${dueAt(ctx,r.due)}</small></p><span>${money(order.cash)}</span>
     ${button(r.suggestion??'Answer',()=>respond(ctx,[order],initial),'s')}</div>`
 }
 export async function today(ctx){
@@ -210,7 +215,7 @@ export async function needsYou(ctx){
   const columns=[{key:'recipient',label:'Customer',render:r=>view(r.order.recipient,r.order.their_number),value:r=>r.order.recipient},
     {key:'area',label:'Area',priority:3,value:r=>r.order.area},{key:'reason',label:'What the rider found'},
     {key:'tries',label:'Tries',priority:2,value:r=>r.order.tries},{key:'cash',label:'To collect',numeric:true,value:r=>r.order.cash,render:r=>money(r.order.cash)},
-    {key:'due',label:'Answer by',priority:2},{key:'answer',label:'Answer',render:r=>r.answer?html`${choices[r.answer]??r.answer}<small>${r.cost?money(r.cost):'Free'}</small>`:button('Answer',()=>respond(ctx,[r.order]),'s')}]
+    {key:'due',label:'Answer by',priority:2,render:r=>dueAt(ctx,r.due)},{key:'answer',label:'Answer',render:r=>r.answer?html`${choices[r.answer]??r.answer}<small>${r.cost?money(r.cost):'Free'}</small>`:button('Answer',()=>respond(ctx,[r.order]),'s')}]
   return shell(ctx,{title:'Needs you',selected:'/m/needs-you',hint:rows.length+' parcels, KES '+money(sum(rows,r=>r.order.cash))+' to collect',
     actions:[button('Export',()=>download('answers.csv',csv([['Order','Reason','Answer'],...rows.map(r=>[r.order.their_number,r.reason,r.answer])]))),
       picked.length?button('Answer for '+picked.length,()=>respond(ctx,picked.map(r=>r.order)),'p'):nothing],

@@ -131,7 +131,7 @@ export async function getShopPage(c: Context): Promise<any> {
   }
   if (c.may('parcels.stop_shop_key')) {
     out.keys = await db.all(
-      'SELECT id,name,kind,can,a_day,assistant_until AS until,last_used_at AS last_at,last_used_at AS last,used AS orders FROM shop_key WHERE merchant_id=? AND stopped_at IS NULL',
+      'SELECT id,name,kind,can,a_day,assistant_until AS until,made_at,last_used_at AS last_at,last_used_at AS last,used AS orders FROM shop_key WHERE merchant_id=? AND stopped_at IS NULL',
       [id],
     )
     for (let key of values(out.keys)) {

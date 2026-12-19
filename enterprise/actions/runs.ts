@@ -1,3 +1,4 @@
+import { answerDeadline } from '../../app/rules/shop.js'
 import { type Row, decode, now, uid, bad, missing, fail, fields } from '../core.js'
 import { type Database, company } from '../database.js'
 import { phone } from '../access.js'
@@ -67,7 +68,7 @@ export async function runStops(c: Context, run: Row): Promise<any> {
 export async function runView(c: Context, run: Row): Promise<any> {
   let stop
   const stops = await runStops(c, run)
-  const rider = (await c.db.row('rider', run.rider_id, 'person_id')) ?? missing()
+  const rider = (await c.db.row('rider', run.rider_id, 'person_id')) ?? {vehicle:'Needs rider',cash_limit:0}
   let cashValue = 0
   let done = 0
   const view: any[] = []
@@ -152,10 +153,11 @@ export async function listRuns(c: Context): Promise<Row> {
   if (!(c.who.link != null)) {
     ;[where, attributes] = parcelScope(c)
     left = await c.db.all(
-      "SELECT p.code AS id,p.area,p.cash,'Waiting for a run' AS no_run " +
+      "SELECT p.code AS id,p.area,CASE WHEN p.paid_first=1 THEN 0 ELSE p.cash END AS cash,CASE WHEN EXISTS(SELECT 1 FROM problem b WHERE b.parcel_id=p.id AND b.answered_at IS NULL) THEN 'Waiting for an answer' ELSE 'Waiting for a run' END AS no_run " +
         PARCEL_FROM +
-        ` WHERE (${where}) AND p.status='at_hub' AND r.id IS NULL AND p.closed_at IS NULL`,
-      attributes,
+        ` WHERE (${where}) AND p.status='at_hub' AND r.id IS NULL AND p.closed_at IS NULL
+          AND (?::text IS NULL OR p.hub_id=?) AND (?::text IS NULL OR p.want_day IS NULL OR p.want_day<=?)`,
+      [...attributes,c.input.hub??null,c.input.hub??null,c.input.day??null,c.input.day??null],
     )
   }
   return { runs, left }
@@ -169,7 +171,9 @@ export async function planRun(c: Context): Promise<any> {
   const hubValue = await hub(c, i.hub)
   const id = hubValue.id
   const zone = (await company(db)).zone
-  const today = localDate('now', zone).toFormat('yyyy-MM-dd')
+  const current = localDate('now', zone).toFormat('yyyy-MM-dd')
+  const today=i.day??current
+  if(today<current)bad('Choose today or a later day.')
   const start = localDate(today + ' ' + i.leaves_at, zone)
   const end = localDate(today + ' ' + (i?.back_by ?? '21:00'), zone)
   const minutes = Math.trunc((end.toUnixInteger() - start.toUnixInteger()) / 60)
@@ -185,8 +189,8 @@ export async function planRun(c: Context): Promise<any> {
   }
 
   const rows = await db.all(
-    "SELECT p.* FROM parcel p WHERE p.status='at_hub' AND p.hub_id=? AND p.closed_at IS NULL AND (p.want_day IS NULL OR p.want_day<=?)\n        AND NOT EXISTS(SELECT 1 FROM stop s JOIN run r ON r.id=s.run_id WHERE s.parcel_id=p.id AND r.state IN ('sent','out','back'))\n        ORDER BY CASE WHEN p.want_slot IS NOT NULL THEN 0 WHEN p.tries>0 THEN 1 ELSE 2 END,p.made_at,p.code",
-    [id, today],
+    "SELECT p.* FROM parcel p WHERE p.status='at_hub' AND p.hub_id=? AND p.closed_at IS NULL AND (p.want_day IS NULL OR p.want_day<=?)\n        AND NOT EXISTS(SELECT 1 FROM problem b WHERE b.parcel_id=p.id AND b.answered_at IS NULL)\n        AND NOT EXISTS(SELECT 1 FROM stop s JOIN run r ON r.id=s.run_id WHERE s.parcel_id=p.id AND (r.state IN ('sent','out','back') OR (r.state IN ('planned','draft') AND r.day<>?)))\n        ORDER BY CASE WHEN p.want_slot IS NOT NULL THEN 0 WHEN p.tries>0 THEN 1 ELSE 2 END,p.made_at,p.code",
+    [id, today, today],
   )
   const summary = Rules.plan_runs(hubValue, rows, riders, i.max_parcels, minutes)
   const planValue = uid()
@@ -195,7 +199,7 @@ export async function planRun(c: Context): Promise<any> {
       bad('No parcel fits. Add an available rider or change the times.')
     }
     for (let old of values(
-      await db.all("SELECT * FROM run WHERE hub_id=? AND state IN ('planned','draft')", [id]),
+      await db.all("SELECT * FROM run WHERE hub_id=? AND day=? AND state IN ('planned','draft')", [id,today]),
     )) {
       await c.update('run', old.id, { state: 'closed', closed_at: now() })
     }
@@ -303,6 +307,7 @@ export async function assignRider(c: Context): Promise<Row> {
     if (dest.state !== 'planned' || p.hub_id !== dest.hub_id || p.status !== 'at_hub') {
       bad('Choose a planned run at the same hub.')
     }
+    await readyForDay(db,p,dest.day)
     if (p.run_id === dest.id) {
       return { id: dest.code }
     }
@@ -331,6 +336,12 @@ export async function assignRider(c: Context): Promise<Row> {
   return { id: run.code, rider: next }
 }
 
+async function readyForDay(db:Database, p:Row, day:string) {
+  if (p.want_day && p.want_day>day) bad('This parcel is due on '+p.want_day+'. Choose a later run.')
+  if (await db.value('SELECT 1 FROM problem WHERE parcel_id=? AND answered_at IS NULL',[p.id]))
+    bad('Resolve the open problem for '+p.code+' first.')
+}
+
 export async function sendRuns(c: Context): Promise<any> {
   let r
   let stops
@@ -345,6 +356,8 @@ export async function sendRuns(c: Context): Promise<any> {
     if (!nonempty(stops) || r.state !== 'planned') {
       bad('Choose a planned run with at least one stop.')
     }
+    if (r.day>localDate('now',(await company(db)).zone).toISODate()!) bad('Send this plan on the delivery day so the link stays valid.')
+    if (!await db.row('rider',r.rider_id,'person_id')) bad('Assign an active rider at this hub before sending.')
     d = await checkRider(
       db,
       r,
@@ -355,6 +368,7 @@ export async function sendRuns(c: Context): Promise<any> {
     )
     tokenValue = await makeLink(db, 'rider', r.id, r.rider_id, 43200)
     for (let p of values(stops)) {
+      await readyForDay(db,p,r.day)
       if (p.status !== 'at_hub') {
         bad(p.code + ' is no longer at this hub.')
       }
@@ -456,7 +470,7 @@ export async function recordTry(c: Context): Promise<Row> {
             : 'asked',
       found: String(i?.reason ?? 'Could not deliver').replaceAll('_', ' '),
       opened_at: now(),
-      answer_by: now(86400),
+      answer_by: answerDeadline(now(),await db.value('SELECT time_zone FROM company LIMIT 1')),
     })
   }
   const back = !(await db.value('SELECT 1 FROM stop WHERE run_id=? AND done_at IS NULL', [r.id]))

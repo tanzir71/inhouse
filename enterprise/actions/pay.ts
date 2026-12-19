@@ -101,7 +101,7 @@ export async function merchantWork(
 ): Promise<any> {
   return await db.all(
     `SELECT work.id,p.merchant_id,work.code,p.their_number,p.recipient,work.status,p.charge,
-            p.rate_version,p.cash,p.paid_first,work.tries,substr(work.at,1,10) AS day,
+            p.rate_version,p.cash,p.paid_first,p.paid_reference,work.tries,substr(work.at,1,10) AS day,
             m.name,m.owner,m.pays_out,m.plan,
             EXISTS(SELECT 1 FROM shop_request q WHERE q.merchant_id=m.id AND q.source_id=work.id AND q.state='open') AS questioned
        FROM parcel p JOIN merchant m ON p.merchant_id=m.id
@@ -248,7 +248,7 @@ export async function riderWork(db: Database, from: string, to: string): Promise
   const peopleValue: Row = Object.create(null)
   for (let r of values(
     await db.all(
-      "SELECT r.id,r.rider_id,r.km,r.state,p.name,d.per_km,d.per_parcel,h.name AS hub_name,\n        (SELECT count(*) FROM try a JOIN stop s ON a.stop_id=s.id WHERE s.run_id=r.id AND a.result='delivered') AS parcels,\n        (SELECT sum(greatest(0,-g.amount)) FROM cash_gap g WHERE g.run_id=r.id AND g.person_id=r.rider_id AND g.settled_at IS NULL) AS gap\n        FROM run r JOIN rider d ON r.rider_id=d.person_id JOIN person p ON r.rider_id=p.id JOIN place h ON r.hub_id=h.id\n        WHERE r.day BETWEEN ? AND ? AND r.state IN ('back','closed') AND NOT EXISTS(SELECT 1 FROM paid_work w WHERE w.kind='rider' AND w.source=r.id)",
+      "SELECT r.id,r.rider_id,r.km,r.state,p.name,d.per_km,d.per_parcel,h.name AS hub_name,\n        (SELECT count(*) FROM try a JOIN stop s ON a.stop_id=s.id WHERE s.run_id=r.id AND a.result='delivered') AS parcels,\n        (SELECT sum(greatest(0,-g.amount)) FROM cash_gap g WHERE g.run_id=r.id AND g.person_id=r.rider_id AND g.settled_at IS NULL) AS gap\n        FROM run r JOIN rider d ON r.rider_id=d.person_id JOIN person p ON r.rider_id=p.id JOIN place h ON r.hub_id=h.id\n        WHERE r.day BETWEEN ? AND ? AND r.state IN ('back','closed') AND r.sent_at IS NOT NULL AND NOT EXISTS(SELECT 1 FROM paid_work w WHERE w.kind='rider' AND w.source=r.id)",
       [from, to],
     ),
   )) {
@@ -468,8 +468,8 @@ async function finalPay(c: Context) {
   const {db,input:i}=c
   const people=await db.all(`SELECT p.id,p.name,s.value,
     (SELECT count(*) FROM cash_gap WHERE person_id=p.id AND settled_at IS NULL) AS gaps,
-    (SELECT count(*) FROM run r WHERE rider_id=p.id AND (r.state<>'closed' OR NOT EXISTS
-       (SELECT 1 FROM paid_work w WHERE w.kind='rider' AND w.source=r.id))) AS runs,
+    (SELECT count(*) FROM run r WHERE rider_id=p.id AND (r.state<>'closed' OR (r.sent_at IS NOT NULL AND NOT EXISTS
+       (SELECT 1 FROM paid_work w WHERE w.kind='rider' AND w.source=r.id)))) AS runs,
     (SELECT coalesce(sum(unclear),0) FROM hold WHERE owner_id=p.id AND released_at IS NULL) AS held
     FROM person p JOIN setting s ON s.name='last_pay_'||p.id
     WHERE p.company_id=? AND p.state='left' AND (?::text IS NULL OR p.id=?) ORDER BY p.left_on DESC`,

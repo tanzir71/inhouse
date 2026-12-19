@@ -536,7 +536,7 @@
 }</pre></details></article><article id="parcels.plan_run" data-action>
     <h3><a href="#parcels.plan_run">Group parcels into runs and order the stops</a></h3><code>parcels.plan_run</code><p>Group parcels at one hub into runs and order the stops. Sends nothing.</p>
     <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>parcels.runs.change</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>parcels.undo_plan</dd></dl>
-    <details><summary>Inputs (5)</summary><pre>{
+    <details><summary>Inputs (6)</summary><pre>{
   &quot;type&quot;: &quot;object&quot;,
   &quot;properties&quot;: {
     &quot;hub&quot;: {
@@ -560,6 +560,10 @@
     &quot;dry_run&quot;: {
       &quot;type&quot;: &quot;boolean&quot;,
       &quot;default&quot;: true
+    },
+    &quot;day&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;date&quot;
     }
   },
   &quot;required&quot;: [
@@ -1480,13 +1484,16 @@
   ],
   &quot;additionalProperties&quot;: false
 }</pre></details></article><article id="parcels.track_number" data-action>
-    <h3><a href="#parcels.track_number">Track by number, without an account</a></h3><code>parcels.track_number</code><p>50 at most. Place, area and day. Never a name, a street, an hour or an amount.</p>
+    <h3><a href="#parcels.track_number">Track by number, without an account</a></h3><code>parcels.track_number</code><p>Look up up to 50 parcel numbers or order references from one named shop. Show place, area and day only.</p>
     <dl><dt>Action</dt><dd>Reads</dd><dt>Permission</dt><dd>parcels.link.anyone</dd><dt>Scope</dt><dd>anyone</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
-    <details><summary>Inputs (1)</summary><pre>{
+    <details><summary>Inputs (2)</summary><pre>{
   &quot;type&quot;: &quot;object&quot;,
   &quot;properties&quot;: {
     &quot;numbers&quot;: {
       &quot;type&quot;: &quot;array&quot;
+    },
+    &quot;shop&quot;: {
+      &quot;type&quot;: &quot;string&quot;
     }
   },
   &quot;required&quot;: [
@@ -1496,7 +1503,7 @@
 }</pre></details></article><article id="parcels.send_track_code" data-action>
     <h3><a href="#parcels.send_track_code">Send a code to the phone on a parcel</a></h3><code>parcels.send_track_code</code><p>Says the same thing whether the number is known or not.</p>
     <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>parcels.link.anyone</dd><dt>Scope</dt><dd>anyone</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
-    <details><summary>Inputs (2)</summary><pre>{
+    <details><summary>Inputs (4)</summary><pre>{
   &quot;type&quot;: &quot;object&quot;,
   &quot;properties&quot;: {
     &quot;parcel&quot;: {
@@ -1506,6 +1513,12 @@
     &quot;phone&quot;: {
       &quot;type&quot;: &quot;string&quot;,
       &quot;format&quot;: &quot;phone&quot;
+    },
+    &quot;shop&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;reference&quot;: {
+      &quot;type&quot;: &quot;string&quot;
     }
   },
   &quot;required&quot;: [],
@@ -1513,7 +1526,7 @@
 }</pre></details></article><article id="parcels.open_with_code" data-action>
     <h3><a href="#parcels.open_with_code">Open a parcel with a code</a></h3><code>parcels.open_with_code</code><p>Gives this browser the same view as the link. Five wrong codes and it waits an hour.</p>
     <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>parcels.link.anyone</dd><dt>Scope</dt><dd>anyone</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
-    <details><summary>Inputs (3)</summary><pre>{
+    <details><summary>Inputs (5)</summary><pre>{
   &quot;type&quot;: &quot;object&quot;,
   &quot;properties&quot;: {
     &quot;parcel&quot;: {
@@ -1525,6 +1538,12 @@
       &quot;format&quot;: &quot;phone&quot;
     },
     &quot;code&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;shop&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;reference&quot;: {
       &quot;type&quot;: &quot;string&quot;
     }
   },

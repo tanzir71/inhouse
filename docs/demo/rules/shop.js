@@ -19,3 +19,17 @@ export function returnWindow(delivered,days,now,request){
     request?.state??(request?'open':Date.parse(now)>end?'expired':'available')
   return {until:new Date(end).toISOString(),state}
 }
+
+// Noon is the cut-off for an afternoon attempt. Evening decisions feed tomorrow's plan.
+export function answerDeadline(at,zone='Africa/Nairobi'){
+  const formatter=new Intl.DateTimeFormat('en-GB',{timeZone:zone,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'})
+  function local(value){
+    const p=Object.fromEntries(formatter.formatToParts(value).map(part=>[part.type,Number(part.value)]))
+    return Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute,p.second)
+  }
+  const current=local(new Date(at)),hour=new Date(current).getUTCHours()
+  const target=new Date(current).setUTCHours(hour<12?12:hour<20?20:36,0,0,0)
+  let utc=target
+  for(let i=0;i<2;i++)utc+=target-local(new Date(utc))
+  return new Date(utc).toISOString()
+}

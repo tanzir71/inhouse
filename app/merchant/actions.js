@@ -129,7 +129,7 @@ function shopPage(ctx){
   const merchant=shop(ctx)
   const data=ctx.rows('shop_page').find(s=>s.merchant===merchant.id)??{name:merchant.name,merchant:merchant.id,colour:'#216955',show:{},messages:{},languages:['English']}
   const people=allows(ctx,'parcels.set_shop_person')?ctx.rows('person').filter(p=>p.merchant===merchant.id).map(p=>select(p,['id','name','phone','last','grants','person_can'])):[]
-  const keys=allows(ctx,'parcels.stop_shop_key')?ctx.rows('shop_key').filter(r=>r.merchant===merchant.id).map(k=>select(k,['id','name','kind','note','last','orders','can','a_day','last_at','until'])):[]
+  const keys=allows(ctx,'parcels.stop_shop_key')?ctx.rows('shop_key').filter(r=>r.merchant===merchant.id).map(k=>select(k,['id','name','kind','note','last','orders','can','a_day','last_at','until','at'])):[]
   const news=allows(ctx,'parcels.set_shop_news')?ctx.rows('shop_news').filter(r=>r.merchant===merchant.id).map(r=>select(r,['url','events','on','state','last_ok_at','fails','deliveries'])):[]
   const activity=people.length?ctx.state.log.filter(e=>e.company===ctx.who.company&&e.merchant===merchant.id&&e.changes.length).slice(-15).reverse().map(e=>select(e,['id','author','says','at','result'])):[]
   const requests=Object.values(ctx.state.approvals).filter(r=>r.asked_by===ctx.who.id&&r.merchant===merchant.id&&r.quote&&r.state==='waiting'&&r.until>ctx.at).map(r=>({...select(r,['id','input','quote']),ends_at:r.until}))

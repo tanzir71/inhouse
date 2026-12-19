@@ -1,3 +1,4 @@
+import { answerDeadline } from '../../app/rules/shop.js'
 import { Context } from '../actions.js'
 import { type Row, bad, decode, encode, missing, now } from '../core.js'
 import { privateFile } from '../files.js'
@@ -153,7 +154,7 @@ export async function depot(c: Context): Promise<any> {
       why: 'asked',
       found: 'Weight gap above ' + limitValue + '%. Check both weights.',
       opened_at: now(),
-      answer_by: now(86400),
+      answer_by: answerDeadline(now(),await db.value('SELECT time_zone FROM company LIMIT 1')),
     })
   }
   if (p.status === 'new') {

@@ -23,7 +23,7 @@ export async function trackingDemo(){
   return {firm:{...firm,courier:(await page({}))?.courier},now,
     branding:async slug=>(await page({shop:slug}))?.shop,
     async act(name,input,actor,options){
-      if(contracts.actions.find(a=>a.name===name)?.kind==='read')return view(name,input,actor,options)
+      if(!input.shop&&contracts.actions.find(a=>a.name===name)?.kind==='read')return view(name,input,actor,options)
       return createActions({store:await full(),contracts,handlers})(name,input,actor,options)
     }}
 }
