@@ -1,6 +1,6 @@
 # Verification
 
-**[Block 2 passed locally](#block-2-results).** Use the [schedule](BUILD.md#remaining-work-in-24-hour-blocks) to continue with all 19 journeys on each store. Record results separately for each journey. Repeat the full plan against the release candidate in block 6.
+**[Block 3 passed locally](#block-3-results).** Continue with the screen and device review in the [schedule](BUILD.md#remaining-work-in-24-hour-blocks). Repeat the full plan against the release candidate in block 6.
 
 The public site runs the browser demo with made-up data. The private server is a separate development build. These checks cover a local installation. They do not certify a particular hosting account or device.
 
@@ -32,6 +32,49 @@ The enterprise tests use fresh databases with distinct runtime and migration rol
 | Pages | Selected orders, nine runs, 31 rider totals and rates, 28 merchant balances, coverage, purchase selection, case evidence and 64 access reviews. |
 | Print and keyboard | Fourteen labels in two thermal formats and on A4, receipt visibility, keyboard controls, a 320 px phone with CPU throttling and a browser accessibility tree. |
 
+## Block 3 results
+
+On 19 December 2026, [d7a08b5](https://github.com/tanzir71/inhouse/commit/d7a08b5334b07ba5db8069a8c3bedd6bc95e9d5d) passed **19 journeys on each store**. The full local suite reported **107 passing tests**, with no failures or skips. This includes the two journey groups and their 38 individual results. The suite took 11 minutes 45 seconds, including 52 seconds for the demo journeys and 6 minutes 11 seconds for the PostgreSQL journeys. The run used Windows, Chrome, Node.js 24.23.0, PostgreSQL 17.6 and both optional clients. PHP was absent from the test path.
+
+Run `npm run test:journeys` to rebuild both applications and repeat the [journeys](tests/pages/journeys.mjs). To investigate a failure, set `INHOUSE_STORE` to `demo` or `postgres` and `INHOUSE_JOURNEYS` to a comma-separated list of row numbers. Clear both variables for the full run.
+
+| # | Journey | Browser demo | PostgreSQL | What the test verified |
+|---|---|---|---|---|
+| 1 | File to door | Pass | Pass | Read a quoted address, imported 58 of 64 rows, added none on replay and opened a sent run from the rider link. |
+| 2 | A shop’s morning | Pass | Pass | Of 24 rows, 21 were placed, two needed correction and one was a duplicate. Generated 21 labels, booked collection and repeated the import without new orders. |
+| 3 | A dropped line | Pass | Pass | Two tabs resumed after 14 orders. One added seven and the other added none. All 21 references were unique. |
+| 4 | Follow many | Pass | Pass | Preserved input order for 13 matches, named the missing number and copied five distinct links. |
+| 5 | Eight problems | Pass | Pass | Previewed costs for three answers, then accepted a fourth from the customer link. Four stayed open. |
+| 6 | A handover | Pass | Pass | Eight scans left one of nine parcels unresolved. Naming the parcel closed the handover and left that order with the shop. |
+| 7 | A customer | Pass | Pass | Compared public number and shop reference, opened with a code, changed the day and reassigned the run. Checked both logos, visible fields, notices, the return period and callback history. PostgreSQL blocked access after shop closure. |
+| 8 | Rider evening | Pass | Pass | Delivered one, failed one and saved two offline. Each version advanced once after reconnection. |
+| 9 | Cash | Pass | Pass | Excluded prepaid cash, reconciled a missing note, checked the log, restricted delivery proof to code access, received a return and paid the undisputed balance. |
+| 10 | Two at one desk | Pass | Pass | Detected a stale edit on TC-60481 and retained the first address and second note. |
+| 11 | A statement | Pass | Pass | Mapped both files, found 42 gaps worth 17,827 minor units and replayed one claim without duplication. |
+| 12 | Pay the riders | Pass | Pass | Refused Farah’s self-approval, accepted Peter’s approval and exported payments. A departing rider’s final pay stayed open until the transfer arrived. |
+| 13 | A missed area | Pass | Pass | Sent two routes for Minglanilla and compared both stop lists with the selected missed shops. |
+| 14 | A visit | Pass | Pass | Published new steps during offline capture. Retried an interrupted upload and a lost acknowledgement on PostgreSQL. Synced one photo with a count of 15, rejected a conflicting submission and reviewed the saved count. |
+| 15 | Low stock to delivered | Pass | Pass | Sent a reorder, photographed a short delivery, excluded damage and a rejected line, replayed receipt and reconciled a blind recount. PostgreSQL denied a modified receipt file. |
+| 16 | A shop says yes | Pass | Pass | Changed 11 units to 10 on each of three links. Delivery, cancellation and return cleared the balances and left nine of ten cases in stock. |
+| 17 | A case | Pass | Pass | Located the case, sent a private question, accepted one response and held part of the correct rider payment once before deciding. |
+| 18 | Someone leaves | Pass | Pass | Removed a shop accounts clerk. Revoked the staff session, route link and assistant grant, transferred the ticket and route, then recorded final pay once. |
+| 19 | First day | Pass | Pass | Opened each of the six tools empty, loaded examples, returned and verified the empty view. |
+
+### Scope of the evidence
+
+Playwright uses real browser contexts. The tests drive screens for actions such as copying links, offline work and clearing examples. They also call the initialized browser client’s `act` function to submit actions and inspect results. Only the test browser exposes that reference. The private run uses the compiled API, worker and disposable PostgreSQL databases. The first-day trial has a separate empty installation. PostgreSQL audit integrity is checked at the end.
+
+Fixtures supply synthetic people, prior work, accounts, elapsed review windows, a camera stream and locations. The demo shows sample callback history. The private worker sends signed events to a local test receiver, with simulated DNS, success, retry, expiry and cancellation. Payout files and transfer states are local. No payments, customer messages or callbacks went to outside recipients.
+
+Some local requests took several seconds during concurrent test runs with high host CPU use. One successful request took 15.9 seconds during targeted reruns. The combined suite logged 11 slow requests, with the longest taking 10.7 seconds. These timings do not establish capacity. Repeat with measured load, latency and resource use in block 5. Missing coordinate pairs contribute no mileage. Check depot and delivery pins before relying on distance-based pay.
+
+### Fixes made during the journeys
+
+- Fixed courier-number lookup when no shop reference matched, and counted named exceptions when closing a handover.
+- Kept staff sessions intact when opening links. Preserved delivery photos for code holders and excluded advance payments from rider cash.
+- Initialized purchase history and allocation groups before adding products. Stopped allocation once every request was filled. Excluded legs with missing coordinates from calculated distance.
+- Kept the demo’s route and visit assignments together when someone leaves. Refused a second reply through the same case link.
+
 ## Block 2 results
 
 On 19 December 2026, [d8e9a2c](https://github.com/tanzir71/inhouse/commit/d8e9a2c2af85a528f20179b6853c91e06287e022) passed **67 tests with no failures or skips**. The run used synthetic records on Windows, Node.js 24.23.0, npm 11.6.2, Chrome 159.0.8154.108, Python 3.13.17, OpenSSL 3.5.8 and disposable PostgreSQL 17.6 Alpine containers on loopback. The suite took 271.8 seconds and ran with `CHECK_CLIENTS=1` and PHP absent from the process path.
@@ -60,7 +103,7 @@ The isolated system check evaluated 41 items. Three require deployment evidence 
 
 | Follow-up | Remaining evidence |
 |---|---|
-| Journeys | Check limited grants, departures from shops, handover of work and approval logs across interfaces. Check code-only proof, closed shops, reviewer versus uploader access, changed files and CSV quoting. Interrupt upload and acknowledgement separately. Repeat from two tabs and independent pools, then compare cash, stock and audit history. |
+| Journeys | See the [Block 3 results](#block-3-results) for the local checks. Repeat approval, cross-account access and retry checks through deployed clients on the release candidate. |
 | Screens and devices | Compare the supplied designs, actual device sign-in and passkeys, camera capture, printing and accessibility. |
 | Scale and recovery | Measure large Checks imports and the ten-second query limit. Exercise pool pressure, expired worker claims, sender failures, delayed retries, callback shutdown during retry, and scheduled backups. Recover without the original service and confirm the copy cannot send queued work. |
 | Release review | Repeat the complete plan on the candidate. Check real sender delivery, HTTPS, private storage, package integrity and the independent Access review. |
@@ -69,7 +112,7 @@ External delivery can remain uncertain after a lost acknowledgement. Verify rece
 
 ## Additional acceptance work for the feature pass
 
-These scenarios still need coverage and execution. Use synthetic records and separate databases.
+The first four groups passed locally in [Block 3](#block-3-results). Repeat them on the release candidate using synthetic records and separate databases. Guide checks are scheduled for block 4. Two-worker backup and disaster recovery are scheduled for block 5.
 
 - Change courier and merchant marks, displayed fields, notices and return periods. Check order references, code-only proof, callback history and all retry states.
 - Collect an advance payment, reschedule to another day, reassign the run, count cash independently and reconcile a difference. Follow a return through receipt, a disputed statement line, a reply and payout of the remainder.
@@ -90,6 +133,6 @@ The website test checks the navigation, tool previews, catalogue and narrow layo
 ## Before a production release
 
 - Review the remaining differences in the screen comparisons. Check wrapping, row positions and keyboard focus against each design. Check real screen reader output, phone camera use, weak connections and physical label printers.
-- Repeat the critical journeys and cross-account permission tests on an isolated deployment. The local suite combines browser, action and server checks. It does not repeat every journey through both browser backends or test every field on every screen.
+- Repeat the critical journeys and cross-account permission tests on an isolated deployment. The local suite combines browser, action and server checks. It covers both stores using selected screen interactions and direct browser actions. Review fields, layout and physical devices separately.
 - Configure the intended HTTPS address and sender. Run [System check](SYSTEM-CHECK.md), confirm private files stay private, change the starter password, configure a second approver and verify a restore from separate storage.
 - Check supported security keys on real devices. Have Access reviewed independently before changing its status. See [decisions](DECISIONS.md) for implementation choices and open issues.
