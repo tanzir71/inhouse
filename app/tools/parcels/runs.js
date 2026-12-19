@@ -40,7 +40,7 @@ async function send(ctx,runs){
   const answer=await dialog({title:label+'?',body:html`
     <p>${runs.length} riders will get their stops. ${stopCount} parcels are on the list. Once sent, the message can’t be taken back.</p>
     ${ctx.demo?html`<p class="mu">Made-up data. You can open a future run now to try the rider’s page. No real messages will be sent.</p>`:nothing}
-    ${runs.map(r=>line(r.id+' · '+r.rider_name,r.stops.length+' stops · ${ctx.firm.currency} '+money(r.cash)))}
+    ${runs.map(r=>line(r.id+' · '+r.rider_name,r.stops.length+' stops · '+ctx.firm.currency+' '+money(r.cash)))}
     ${line('Total to collect',ctx.firm.currency+' '+money(sum(runs,'cash')))}`,
     yes:label,back:'Not yet',submit:()=>ctx.act('parcels.send_runs',{runs:runs.map(r=>r.id)},{confirm:true,once:crypto.randomUUID()})})
   if(ctx.route.key==='parcels/confirm-send-runs'){go('/parcels/runs');return}

@@ -46,10 +46,16 @@ test('Every role and action pair in both stores', () => {
       assert.equal(can(roles, person, action, { place: 'here' }).ok, allowed, label)
       const grants = [{ role: role.id, scope: role.where, place: 'here', can: role.can, limits: role.limits }]
       assert.equal(permitted({ ...person, grants }, action, null, 'here').ok, allowed, 'TypeScript ' + label)
-      if (role.where === 'own' && action.places !== 'anyone')
-        assert.equal(can(roles, person, action, { place: 'elsewhere' }).ok, false, label)
-      if (action.places !== 'anyone')
-        assert.equal(can(roles, { ...person, active: false }, action).ok, false, label)
+      if (action.places === 'anyone') continue
+      assert.equal(can(roles, { ...person, active: false }, action).ok, false, label)
+      const foreign = { company: 'other', company_id: 'other' }
+      assert.equal(can(roles, person, action, { record: foreign }).ok, false, label)
+      assert.equal(permitted({ ...person, grants }, action, foreign).ok, false, label)
+      if (role.where !== 'all') {
+        const record = { rider_id: 'b', person_id: 'b', hub: 'elsewhere', hub_id: 'elsewhere' }
+        assert.equal(can(roles, person, action, { record }).ok, false, label)
+        assert.equal(permitted({ ...person, grants }, action, record).ok, false, 'TypeScript ' + label)
+      }
     }
   }
 })

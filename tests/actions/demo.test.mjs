@@ -192,3 +192,40 @@ test('Leaving blocks future actions',async()=>{
   await doIt('joel','access.remove_person',{person:'imran-0',last_day:'2026-12-18',work_goes_to:'farah'},yes)
   assert.equal((await act('imran-0','parcels.list_orders')).ok,false)
 })
+
+test('Dispatch approval covers the last stop of the last run',async()=>{
+  const {act,doIt,state}=trial()
+  const input={runs:['R-118','R-119','R-120']}
+  const ask=()=>act('farah','parcels.send_runs',input,{via:'browser_tool'})
+  const review=await ask()
+  assert.equal(review.code,'waiting',review.say)
+  const requests=await doIt('joel','access.list_approvals',{state:'waiting'})
+  const listed=requests.find(r=>r.id===review.request)
+  assert.ok(listed.reviewable&&!('scope' in listed))
+  const parcel=state.tables.run.find(r=>r.id==='R-120').stops.at(-1)
+  await doIt('farah','parcels.change_order',{parcel,changes:{landmark:'New entrance'},seen_version:1})
+  const decision={request:review.request,yes:true}
+  assert.equal((await act('joel','access.answer',decision,yes)).code,'conflict')
+  assert.ok(state.tables.run.filter(r=>input.runs.includes(r.id)).every(r=>r.state==='planned'))
+  const replacement=await ask()
+  const sent=await doIt('joel','access.answer',{...decision,request:replacement.request},yes)
+  assert.equal(sent.result.length,3)
+})
+
+test('A contact change retires tracking links, proof links and unused codes',async()=>{
+  const {act,doIt}=trial()
+  const id='visitor-tandem', parcel='TC-60481'
+  const issue=()=>doIt(id,'parcels.send_track_code',{parcel})
+  const open=code=>doIt(id,'parcels.open_with_code',{parcel,code})
+  const proof=await open((await issue()).example)
+  assert.equal(proof.opened,true)
+  const {example}=await issue()
+  const links=['sample-tracking-link-for-demo',proof.link]
+  for(const link of links)await doIt({id,link},'parcels.open_tracking_link')
+  await doIt('farah','parcels.change_order',{parcel,changes:{phone:'0712555432'},seen_version:1})
+  for(const link of links)assert.equal((await act({id,link},'parcels.open_tracking_link')).ok,false)
+  assert.equal((await open(example)).opened,false)
+  await issue()
+  for(let i=0;i<5;i++)assert.equal((await open('000000')).opened,false)
+  assert.equal((await open((await issue()).example)).opened,false)
+})

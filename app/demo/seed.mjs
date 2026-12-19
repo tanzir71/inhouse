@@ -75,5 +75,5 @@ export function seed(extensions=[]){
     tables.rider.push({...agent,hub:'cebu',vehicle:'Motorbike',state:'Ready',cash_limit:6000000,cash_held:0,per_parcel:12000,per_km:800})
   }
   const directory=people.filter(p=>!p.rider&&!p.guest&&!p.supplement).map(({id,name,company,merchant,grants})=>({id,name,company,merchant,role:grants[0].role}))
-  return {revision:2,contentVersion:10,example:true,firms,directory,tables,approvals,now:demoTime,log:history(),sequence:4012,sample:sampleSheet(read),merchantSample:read('mwezi').orders,paySample}
+  return {revision:2,contentVersion:11,example:true,firms,directory,tables,approvals,now:demoTime,log:history(),sequence:4012,sample:sampleSheet(read),merchantSample:read('mwezi').orders,paySample}
 }

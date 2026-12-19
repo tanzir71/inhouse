@@ -60,3 +60,11 @@ export function planRuns(hub,parcels,riders,settings={}){
   }
   return {runs,left}
 }
+
+// A dispatch review covers each run and the stops in delivery order.
+export function dispatchReview({input,get}){
+  return [...new Set(input.runs)].map(id=>{
+    const run=get('run',id)
+    return {id,place:run.hub,version:run.version,stops:run.stops.map(stop=>[stop,get('parcel',stop).version])}
+  })
+}

@@ -1,3 +1,4 @@
+import {dispatchReview} from '../rules/routes.js'
 import {after,day} from '../core/clock.js'
 const rec=(id,data)=>({id,company:'tandem',version:1,...data})
 export function accessData({tables:t,read,now}){
@@ -31,9 +32,11 @@ export function accessData({tables:t,read,now}){
     return rec('review-'+p.id,{name:p.name,review_id:'q4',person:p.id,role:p.grants[0].role,place:p.grants[0].places[0],grant_id:p.grants[0].id,
       suggest_keep:j>=9,last_used_at:last,...j>=23?{keep:true,decided_at:after(now,-day),decided_by:'farah'}:{}})
   })
+  const dispatch={runs:['R-118']}
+  const scope=dispatchReview({input:dispatch,get:(table,id)=>t[table].find(r=>r.id===id)})
   return {
     'rider-pay':rec('rider-pay',{asked_by:'farah',amount:t.pay_run.find(r=>r.id==='week-50').total,action:'pay.approve_run',input:{run:'week-50'},note:'Rider pay, 11 to 17 December',at:after(now,-7800000),until:after(now,day),state:'waiting',different:true}),
     'cover':rec('cover',{kind:'grant',asked_by:'mercy',action:'parcels.list_runs',note:'Covering the Westlands desk this weekend.',place:'westlands',at:after(now,-1800000),grant_until:after(now,3*day),until:after(now,2*day),state:'waiting'}),
-    'send-runs':rec('send-runs',{asked_by:'farah',assistant:'assistant-0',action:'parcels.send_runs',input:{runs:['R-118']},note:'Send the morning run to Brian.',at:after(now,-120000),until:after(now,780000),state:'waiting'})
+    'send-runs':rec('send-runs',{asked_by:'farah',assistant:'assistant-0',action:'parcels.send_runs',input:dispatch,scope,note:'Send the morning run to Brian.',at:after(now,-120000),until:after(now,780000),state:'waiting'})
   }
 }

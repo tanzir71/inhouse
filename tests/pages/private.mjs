@@ -2,6 +2,29 @@ import assert from 'node:assert/strict'
 import {randomBytes} from 'node:crypto'
 import {launch} from './screens.mjs'
 
+export async function restrictedBrowser(browser,base,session){
+  const context=await browser.newContext()
+  try{
+    await context.addCookies([{name:'inhouse',value:session,url:base,httpOnly:true,sameSite:'Lax'}])
+    const page=await context.newPage()
+    page.setDefaultTimeout(15000)
+    const errors=[]
+    page.on('pageerror',e=>errors.push(e.message))
+    for(const route of ['parcels/orders','pay/runs','plan/stock','checks/files','access/people']){
+      const response=page.waitForResponse(r=>r.url()===base+'api/act'&&r.request().method()==='POST')
+      await page.goto(base+'#/'+route)
+      const reply=await (await response).json()
+      assert.equal(reply.ok,false,route)
+      assert.equal(reply.code,'not_allowed',route)
+      assert.ok(!reply.result,route)
+      await page.getByRole('heading',{name:'You can’t open this page'}).waitFor()
+      await page.getByText(/signed in as Field Worker/).waitFor()
+      assert.doesNotMatch(JSON.stringify(reply)+await page.locator('body').innerText(),/Test Owner|712555000|TC-60481/,route)
+      assert.deepEqual(errors,[])
+    }
+  }finally{await context.close()}
+}
+
 export async function privateBrowser(t,base,starter_password,visit){
   const browser=await launch()
   t.after(()=>browser.close())

@@ -7,13 +7,13 @@ import { once } from 'node:events'
 import { createHash } from 'node:crypto'
 import assert from 'node:assert/strict'
 import { fixture, config } from './fixture.mjs'
-import { privateBrowser } from '../pages/private.mjs'
+import { privateBrowser, restrictedBrowser } from '../pages/private.mjs'
 import { verifyClients } from '../pages/permission-clients.mjs'
 import { capture } from '../pages/capture.mjs'
 
 const sha = (file) => createHash('sha256').update(readFileSync(file)).digest('hex')
 test(
-  'Enterprise archive, HTTP server, six private tools, isolated trial and mobile capture',
+  'Enterprise archive, HTTP server, six private tools, restricted pages, trial and mobile capture',
   { timeout: 240000 },
   async (t) => {
     const folder = resolve('release/enterprise')
@@ -144,6 +144,9 @@ test(
           given_at: now(),
         })
       })
+      const { sessionFor } = await import('../../out/enterprise/sessions.js')
+      const login = await store.transaction((db) => sessionFor(db, id, false))
+      await restrictedBrowser(browser, url, login.session)
       const { id: shop } = await invoke('visits.add_shop', {
         name: 'Example shop',
         address: 'Example Street',

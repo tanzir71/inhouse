@@ -93,6 +93,7 @@ export function createActions({store,contracts,handlers}){
       const request={id,company:who.company,merchant:who.merchant,asked_by:who.id,assistant:who.assistant?.id,
         action:action.name,input,place:ctx.record?.place??ctx.record?.hub??input.hub??input.place,amount:ctx.amount,note:options.why??'',at:state.now,until:after(state.now,assistant?hour/4:3*day),
         state:'waiting',different:ctx.mustBeDifferent,reason:ctx.waiting,version:ctx.record?.version}
+      if(impl.review)request.scope=impl.review(ctx)
       if(who.merchant&&action.name==='parcels.add_order'&&assistant){
         const copy=structuredClone(state)
         const test=prepare(copy,action,input,who,{...options,dry_run:true})
@@ -146,6 +147,11 @@ export function createActions({store,contracts,handlers}){
       if(req.assistant&&!active(requester.assistant,state.now))refuse('not_allowed','The assistant key is no longer valid.')
       if(ctx.waiting==='The amount is above your approval limit.')refuse('over_limit',ctx.waiting)
       if(original.ctx.record?.id!==ctx.record?.id)missing()
+      if(impl.review){
+        const reviewed=canonical(req.scope)
+        if(!req.scope||reviewed!==canonical(impl.review(original.ctx))||reviewed!==canonical(impl.review(ctx)))
+          refuse('conflict','The records in this request have changed. Ask for a fresh review.')
+      }
       ctx.approved_by=who.id
       ctx.requester=requester
       result=impl.run(ctx)

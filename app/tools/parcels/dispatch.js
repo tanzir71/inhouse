@@ -1,7 +1,7 @@
 import {answerDeadline} from '../../rules/shop.js'
 import {hour,after} from '../../core/clock.js'
 import {missing,refuse} from '../../core/schema.js'
-import {planRuns,distance} from '../../rules/routes.js'
+import {planRuns,distance,dispatchReview} from '../../rules/routes.js'
 import {cashCount,reconcile} from '../../rules/cash.js'
 import {sum} from '../../core/money.js'
 import {custody,lookup,safeParcel,invalid,select} from './actions.js'
@@ -178,7 +178,7 @@ export const dispatchActions={
   'parcels.plan_run':{run:plan},
   'parcels.undo_plan':{run:undoPlan},
   'parcels.assign_rider':{lookup:fetchRun,run:assign},
-  'parcels.send_runs':{run:send},
+  'parcels.send_runs':{run:send,review:dispatchReview},
   'parcels.record_try':{lookup,run:attempt},
   'parcels.list_cash':{run:ctx=>({bags:ctx.rows('cash_bag').filter(r=>(!ctx.input.hub||ctx.input.hub===r.hub)&&(!ctx.input.state||ctx.input.state===r.state)),
     runs:ctx.rows('run').filter(r=>r.state!=='closed').map(r=>({...runInfo(ctx,r),...totals(stops(ctx,r)),

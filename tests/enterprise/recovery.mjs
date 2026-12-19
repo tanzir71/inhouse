@@ -3,22 +3,30 @@ import { join } from 'node:path'
 import { readFile, writeFile } from 'node:fs/promises'
 import { generateKeyPairSync, randomBytes, sign, createHash } from 'node:crypto'
 import { now, digest, catalog, uid, ActionError } from '../../out/enterprise/core.js'
-import { sessionFor, makeLink } from '../../out/enterprise/sessions.js'
+import { sessionFor, makeLink, loginFinish } from '../../out/enterprise/sessions.js'
 import { passkey } from '../../out/enterprise/passkeys.js'
 import { backup, restore, readSnapshot } from '../../out/enterprise/backup.js'
 import { intact } from '../../out/enterprise/audit.js'
 import { saveUpload, privateFile } from '../../out/enterprise/files.js'
 import { identity } from '../../out/enterprise/access.js'
+import { config } from './fixture.mjs'
 import { act } from '../../out/enterprise/actions.js'
 import { runBoundedQuery } from '../../out/enterprise/query.js'
 
 export async function readActions(store, owner) {
   const failures = []
   for (const a of Object.values(catalog())) {
-    if (a.kind !== 'read' || a.input.required?.length || a.name === 'access.system_check' || a.places === 'anyone')
+    if (
+      a.kind !== 'read' ||
+      a.input.required?.length ||
+      a.name === 'access.system_check' ||
+      a.places === 'anyone'
+    )
       continue
     try {
-      const r = await store.transaction((db) => act(db, a.name, {}, { internal_person: owner }), { discard: true })
+      const r = await store.transaction((db) => act(db, a.name, {}, { internal_person: owner }), {
+        discard: true,
+      })
       if (r.code === 'failed') failures.push([a.name, r.say])
     } catch (e) {
       failures.push([a.name, e.message, e.position])
@@ -100,7 +108,7 @@ export async function credentials(store, owner) {
   await tx((db) => db.set('public_url', ''))
   delete process.env.INHOUSE_PASSKEYS
 }
-export async function recovery({ store, owner, dir, database }) {
+export async function recovery({ store, owner, dir, database, originalStarter }) {
   const tx = (f) => store.transaction(f)
   const session = digest((await tx((db) => sessionFor(db, owner, false))).session)
   const saved = await tx((db) =>
@@ -131,6 +139,15 @@ export async function recovery({ store, owner, dir, database }) {
       ActionError,
     )
   assert.ok(await tx((db) => identity(db, { session })))
+  const replacement = randomBytes(24).toString('hex')
+  const starter = (await readFile(join(target, 'recovery-starter.txt'), 'utf8')).trim()
+  const login = (input) =>
+    restored.transaction((db) => loginFinish(db, { phone: config.phone, ...input }, 'restored'))
+  assert.ok(originalStarter && starter && originalStarter !== starter)
+  assert.equal((await login({ starter: originalStarter, replacement })).ok, false)
+  assert.equal((await login({ starter, replacement })).ok, true)
+  assert.equal((await login({ starter, replacement })).ok, false)
+  assert.equal((await login({ password: replacement })).ok, true)
   const signed = join(from, 'manifest.json')
   const manifest = JSON.parse(await readFile(signed, 'utf8'))
   manifest.mac = 'invalid'
@@ -139,7 +156,9 @@ export async function recovery({ store, owner, dir, database }) {
     tx((db) => readSnapshot(db, from)),
     /keys/,
   )
-  const again = await restored.transaction((db) => act(db, 'access.list_people', {}, { internal_person: owner }))
+  const again = await restored.transaction((db) =>
+    act(db, 'access.list_people', {}, { internal_person: owner }),
+  )
   assert.ok(again.ok)
   assert.ok(await restored.transaction(intact))
 }

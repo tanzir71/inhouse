@@ -96,20 +96,22 @@ export async function fixture(t) {
     stores.push(s)
     return s
   }
-  async function database(db) {
+  async function database(db, prepare) {
     assert.match(db, /^[a-z]+$/)
     psql('postgres', 'CREATE DATABASE ' + db + ' OWNER inhouse_migrate;')
     const migration = url('migrate', env.INHOUSE_MIGRATION_PASSWORD, db)
     const runtime = url('runtime', env.INHOUSE_APP_PASSWORD, db)
     const admin = open(migration)
-    assert.deepEqual(await admin.migrate(), [
+    const migrations = [
       '001_operations.sql',
       '002_return_receipts.sql',
       '003_purchase_receipts.sql',
       '004_backup_notes.sql',
       '005_shop_delivery_states.sql',
       '006_worker_limits.sql',
-    ])
+    ]
+    const applied = prepare ? await prepare({ admin, migration, migrations }) : 0
+    assert.deepEqual(await admin.migrate(), migrations.slice(applied))
     assert.deepEqual(await admin.migrate(), [])
     await admin.pool.query(readFileSync('deploy/grants.sql', 'utf8'))
     const store = open(runtime)

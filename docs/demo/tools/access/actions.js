@@ -88,12 +88,16 @@ export const accessActions={
       const own=r.asked_by===who.id
       const reviewable=!own&&[actions.get(r.action),actions.get('access.answer')].every(task=>{
         if(!task)return false
-        const verdict=can(policy,who,task,{place:r.place,amount:r.amount,at})
-        return verdict.ok&&!verdict.waiting
+        const places=r.scope?.map(row=>row.place)??[r.place]
+        return places.every(place=>{
+          const verdict=can(policy,who,task,{place,amount:r.amount,at})
+          return verdict.ok&&!verdict.waiting
+        })
       })
       if(r.merchant&&!reviewable&&!own)return []
       const visible=(reviewable||own)&&!who.assistant&&!['browser_tool','mcp'].includes(options.via)
-      return [{...r,reviewable,input:visible?r.input:undefined,author:state.tables.person.find(p=>p.id===r.asked_by)?.name,state:r.state==='waiting'&&r.until<=at?'expired':r.state}]
+      const {scope,...request}=r
+      return [{...request,reviewable,input:visible?r.input:undefined,author:state.tables.person.find(p=>p.id===r.asked_by)?.name,state:r.state==='waiting'&&r.until<=at?'expired':r.state}]
     })
     .filter(r=>!input.state||(input.state==='waiting')===(r.state==='waiting'))},
   ...backups,

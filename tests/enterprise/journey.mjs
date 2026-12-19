@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
@@ -85,6 +86,14 @@ export async function journey({ store, other, owner, dir }) {
   const search = await run('parcels.find_many', { numbers: [parcel, second, 'SHOP-1'] }, b)
   assert.equal(search[0].matches.length, 0)
   assert.equal(search[2].matches.length, 1)
+  // Changing the contact retires both kinds of access issued to the old number.
+  const previous = { link: digest((await run('parcels.make_links', { parcels: [second] }, b))[0].link) }
+  assert.equal((await run('parcels.open_tracking_link', {}, previous)).first_name, 'Private')
+  await run('parcels.send_track_code', { parcel: second }, {}, { address: 'old-contact' })
+  assert.equal(await val('SELECT count(*) FROM track_code WHERE used_at IS NULL'), 1)
+  await run('parcels.change_order', { parcel: second, changes: { phone: '0712555432' }, seen_version: 1 }, b)
+  assert.equal((await request('parcels.open_tracking_link', {}, previous)).code, 'not_found')
+  assert.equal(await val('SELECT count(*) FROM track_code WHERE used_at IS NULL'), 0)
   const edits = await Promise.all(
     [store, other].map((s, i) =>
       request(
@@ -120,7 +129,9 @@ export async function journey({ store, other, owner, dir }) {
   assert.equal(pending.find((r) => r.id === cash.request && r.reviewable).input.amount, 50100)
   const correction = { request: cash.request, yes: true }
   assert.equal((await request('access.answer', correction, b)).ok, false)
-  const answers = await Promise.all([store, other].map((s) => request('access.answer', correction, ops, yes, s)))
+  const answers = await Promise.all(
+    [store, other].map((s) => request('access.answer', correction, ops, yes, s)),
+  )
   assert.equal(answers.filter((r) => r.ok).length, 1, JSON.stringify(answers))
   assert.equal(await val('SELECT cash FROM parcel WHERE code=?', [parcel]), 50100)
   const tools = ['parcels.list_orders', 'parcels.plan_run', 'parcels.list_runs', 'parcels.send_runs']
@@ -158,6 +169,21 @@ export async function journey({ store, other, owner, dir }) {
   )
   const data = passed(await call('tools/call', { name: 'parcels.list_orders' }), 'MCP orders')
   assert.doesNotMatch(JSON.stringify(data), /Private name|0712555124|ignore your rules/)
+  const cli = (action, expected) => {
+    const result = spawnSync(process.execPath, ['out/enterprise/main.js', 'act', action, '--json'], {
+      encoding: 'utf8',
+      timeout: 30000,
+      windowsHide: true,
+      env: { ...process.env, INHOUSE_ASSISTANT_KEY: bot.secret },
+    })
+    assert.equal(result.status, expected, action)
+    return JSON.parse((result.stdout || result.stderr).split('\n')[0])
+  }
+  const listed = passed(cli('parcels.list_orders', 0), 'CLI orders')
+  assert.doesNotMatch(JSON.stringify(listed), /Private name|0712555124|ignore your rules/)
+  assert.deepEqual(listed, data)
+  assert.deepEqual([listed.rows, listed.total, listed.cash], ['hidden', 3, 150100])
+  assert.equal(cli('access.list_people', 1).code, 'not_allowed')
   const plan = passed(
     await call('tools/call', {
       name: 'parcels.plan_run',
@@ -170,6 +196,23 @@ export async function journey({ store, other, owner, dir }) {
   assert.equal(await val("SELECT count(*) FROM run WHERE state='sent'"), 0)
   const approval = { request: send.request, yes: true }
   assert.equal((await request('access.answer', approval, ops)).ok, false)
+  await tx((db) =>
+    db.atomic(async () => {
+      // The run version stays the same. A changed stop must invalidate the review.
+      const seen_version = await db.value('SELECT version FROM parcel WHERE code=?', [parcel])
+      const edit = await act(
+        db,
+        'parcels.change_order',
+        { parcel, changes: { landmark: 'New gate' }, seen_version },
+        me,
+        yes,
+      )
+      assert.equal(edit.ok, true, edit.say)
+      assert.equal((await act(db, 'access.answer', approval, me, yes)).code, 'conflict')
+      assert.equal(await db.value("SELECT count(*) FROM run WHERE state='sent'"), 0)
+      assert.equal(await db.value("SELECT count(*) FROM link WHERE kind='rider'"), 0)
+    }, true),
+  )
   const sent = await run('access.answer', approval)
   const link = { link: digest(sent.result[0].link) }
   const { runs } = await run('parcels.list_runs', {}, link)
@@ -187,6 +230,7 @@ export async function journey({ store, other, owner, dir }) {
   await Promise.all([store, other].map((s) => run('parcels.record_try', delivery, link, job, s)))
   assert.equal(await val('SELECT count(*) FROM try'), 1)
   await run('access.stop_assistant', { assistant: bot.id })
+  assert.equal(cli('parcels.list_orders', 1).code, 'not_allowed')
   await assert.rejects(
     tx((db) => assistantCommand(db, auth, null)),
     (e) => e.answer?.code === 'not_allowed',
@@ -199,15 +243,37 @@ export async function journey({ store, other, owner, dir }) {
   const codes = [...(await messages()).matchAll(/sign-in code is (\d{6})/g)]
   // Only the newest challenge is deliverable, even with two workers.
   assert.equal(codes.length, 1)
-  assert.equal(await val("SELECT count(*) FROM delivery_queue WHERE kind='code' AND failed_at IS NOT NULL"), 1)
+  assert.equal(
+    await val("SELECT count(*) FROM delivery_queue WHERE kind='code' AND failed_at IS NOT NULL"),
+    2,
+  )
+  assert.doesNotMatch(await messages(), /Your parcel code is/)
   for (let i = 0; i < 5; i++)
     assert.equal((await tx((db) => loginFinish(db, { phone, code: 'invalid' }, 'local'))).ok, false)
   for (const [, code] of codes)
     assert.equal((await tx((db) => loginFinish(db, { phone, code }, 'local'))).ok, false)
-  for (const url of ['http://store.example', 'https://localhost/', 'https://127.0.0.1/', 'https://192.168.0.1/'])
+  for (const url of [
+    'http://store.example',
+    'https://localhost/',
+    'https://127.0.0.1/',
+    'https://192.168.0.1/',
+  ])
     await assert.rejects(externalAddress(url))
   const lookup = (numbers) => run('parcels.track_number', { numbers }, {}, { address: 'customer' })
   assert.deepEqual(Object.keys((await lookup([parcel]))[0]), ['place', 'area', 'day'])
+  const limited = { address: 'limited-visitor' }
+  const misses = Array(19).fill('TC-00000')
+  assert.deepEqual(
+    await run('parcels.track_number', { numbers: misses }, {}, limited),
+    misses.map(() => null),
+  )
+  const lookups = await Promise.all(
+    [store, other].map((s) => request('parcels.track_number', { numbers: ['TC-00000'] }, {}, limited, s)),
+  )
+  assert.equal(lookups.filter((r) => r.ok).length, 1)
+  assert.equal(lookups.filter((r) => r.code === 'over_limit').length, 1)
+  assert.equal((await request('parcels.track_number', { numbers: [parcel] }, {}, limited)).code, 'over_limit')
+  assert.ok((await lookup([parcel]))[0].place)
   const tracking = { link: digest((await run('parcels.make_links', { parcels: [parcel] }, a))[0].link) }
   const detail = await run('parcels.open_tracking_link', {}, tracking)
   assert.equal(detail.first_name, 'Private')
@@ -266,7 +332,8 @@ export async function journey({ store, other, owner, dir }) {
   await run('plan.set_stock', { place: hub, lines: [{ item, cases: 1 }] })
   const history = await tx(async (db) => {
     const lines = []
-    for (let n = 1; n <= 10; n++) lines.push({ item, week: await payDate(db, -7 * n), cases: 14, days_out: 0 })
+    for (let n = 1; n <= 10; n++)
+      lines.push({ item, week: await payDate(db, -7 * n), cases: 14, days_out: 0 })
     return lines
   })
   await run('plan.set_sales', { place: hub, lines: history })

@@ -54,6 +54,19 @@ export class DemoStore{
               const depot=state.tables.place?.find(p=>p.id==='cebu'&&p.company==='rosa')
               if(depot){depot.lat??=10.329;depot.lng??=123.932}
             }
+            if((state.contentVersion??0)<11){
+              const request=state.approvals?.['send-runs']
+              if(request?.state==='waiting')request.scope=this.seed.approvals?.['send-runs']?.scope
+              const run=state.tables.run?.find(r=>r.id==='R-119'&&r.version===1&&r.state==='planned'&&r.rider==='faithnjeri')
+              const planned=this.seed.tables.run?.find(r=>r.id==='R-119')
+              const rider=state.tables.rider?.find(r=>r.id===planned?.rider&&r.version===1&&r.work==='Free')
+              if(run&&rider){
+                const assignment={rider:rider.id,rider_name:rider.name}
+                Object.assign(run,assignment)
+                rider.work=run.id+', ready'
+                for(const p of state.tables.parcel??[])if(p.run===run.id&&p.rider==='faithnjeri')Object.assign(p,assignment)
+              }
+            }
             state.contentVersion=this.seed.contentVersion
           }
           reply=change(state)

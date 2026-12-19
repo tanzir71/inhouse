@@ -74,15 +74,17 @@ export function parcelData({tables,read,random,now,card}){
     Object.assign(stop,{run:'R-118',rider:'brian',rider_name:'Brian Otieno',street,stop:i+1})
   })
   tables.run=rows('runs').map(([id,name,n,total,,back],i)=>{
-    const rider=riders.find(r=>r.name===name)
+    // The example sheet double-books Faith, who is out on R-117 in Kasarani.
+    const rider=id==='R-119'?riders.find(r=>r.hub==='kilimani'&&r.state==='Ready'&&r.work==='Free'):riders.find(r=>r.name===name)
+    if(id==='R-119')rider.work=id+', ready'
     const chosen=i===0?firstRun.map(find):parcels.filter(p=>p.run===id)
     const extra=split((cents(total)-sum(chosen,'cash'))/100,Number(n)-chosen.length)
     for(const amount of extra){
       const stop=parcel('TC-'+(59000+parcels.length),{status:i<3?'at_hub':i===8?'delivered':'on_run',cash:amount*100,run:id})
       chosen.push(stop)
     }
-    chosen.forEach((stop,i)=>Object.assign(stop,{stop:i+1,rider:rider.id,rider_name:name}))
-    return record(id,{rider:rider.id,rider_name:name,hub:'kilimani',state:i<3?'planned':i===8?'back':'out',
+    chosen.forEach((stop,i)=>Object.assign(stop,{stop:i+1,rider:rider.id,rider_name:rider.name}))
+    return record(id,{rider:rider.id,rider_name:rider.name,hub:'kilimani',state:i<3?'planned':i===8?'back':'out',
       stops:chosen.map(s=>s.id),day:now.slice(0,10),back_by:back,km:11.2+i*.9,minutes:155+i*3})
   })
   for(const [id,area,reason,cash] of rows('runs',1)){
