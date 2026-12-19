@@ -155,23 +155,33 @@ export async function fieldShops(c: Context): Promise<any> {
     return { rows, total }
   }
   if (c.name === 'visits.add_shop') {
-    place = await fieldPlace(c)
+    const current = i.shop ? (await db.row('shop',i.shop) ?? missing()) : null
+    if (current) {
+      c.guard(current)
+      c.version(current)
+      if (current.closed_at) missing()
+    }
+    place = current?.place_id ?? await fieldPlace(c)
     if (!String(i.name ?? '').trim() || !String(i.address ?? '').trim()) {
       bad('Give the shop a name and an address.')
     }
     if (
       !nonempty(c.options.confirm) &&
       (await db.value(
-        'SELECT 1 FROM shop WHERE closed_at IS NULL AND place_id=? AND (lower(name)=lower(?) OR phone=?)',
-        [place, i.name, i?.phone ?? null],
+        'SELECT 1 FROM shop WHERE closed_at IS NULL AND place_id=? AND id<>? AND (lower(name)=lower(?) OR phone=?)',
+        [place, current?.id ?? '', i.name, i?.phone ?? null],
       ))
     ) {
       bad('A shop with this name or number already exists. Check the address and confirm.')
     }
     coords = i?.place ?? []
-    if (coords && !knownPlace(coords)) {
+    if (i.place && !knownPlace(coords)) {
       bad('Check the latitude and longitude.')
     }
+    if (current) return await c.update('shop', current.id, {
+      ...fields(i, ['name','owner','phone','address','area','kind']),
+      ...(i.place ? fields(coords,['lat','lng']) : {}),
+    })
     return await c.add(
       'shop',
       defaults(

@@ -37,6 +37,7 @@ const permissions: Record<string, string> = {
   courier: 'parcels.set_courier_page',
   scan: 'parcels.scan',
   count: 'plan.save_count',
+  receipt: 'plan.receive',
   slip: 'parcels.bank_cash',
 }
 export const fileName = /^[A-Za-z0-9_-]{40,50}$/
@@ -113,6 +114,10 @@ export async function privateFile(db: Database, who: Row, id: string, purpose?: 
   else if (link) owner = row.link_hash === link.token_hash
   if (!owner && !link && !who.merchant) {
     if (row.purpose === 'visit') owner = await canReadVisitFile(db, who, id)
+    if (row.purpose === 'receipt') {
+      const order = await db.one('SELECT id,place_id FROM buy_order WHERE photo_id=?', [id])
+      owner = !!order && can(who, catalog()['plan.list_orders'], order).ok
+    }
     if (row.purpose === 'answer') {
       const r = await db.one('SELECT id,place_id,owner_id FROM case_ WHERE photo_id=?', [id])
       owner = !!r && can(who, catalog()['checks.get_case'], r).ok

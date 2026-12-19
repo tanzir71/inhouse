@@ -115,10 +115,12 @@ function shops(ctx){
   return {total:matches.length,rows:matches.slice((i.page-1)*100,i.page*100).map(s=>({...s,last:s.last??visits.get(s.id)?.day,similar:count.get(normalized(s.name))>1}))}
 }
 function addShop(ctx){
-  const {place={},...s}=ctx.input
+  const {shop,place={},...s}=ctx.input
+  const current=shop?ctx.get('shop',shop):null
   if(!s.name.trim()||!s.address.trim())bad('Give the shop a name and street.')
-  const similar=ctx.rows('shop').filter(r=>normalized(r.name)===normalized(s.name)||s.phone&&s.phone===r.phone)
+  const similar=ctx.rows('shop').filter(r=>r.id!==shop&&(normalized(r.name)===normalized(s.name)||s.phone&&s.phone===r.phone))
   if(similar.length&&!ctx.options.confirm)bad('Possible duplicate of '+similar[0].name+' at '+similar[0].address+'. Confirm it is a different shop.')
+  if(current)return ctx.put('shop',{id:shop,...s,...place.lat!=null?{lat:place.lat,lng:place.lng}:{}})
   return ctx.put('shop',{...s,owes:0,lat:place.lat??null,lng:place.lng??null,place:'cebu'})
 }
 function join(ctx){

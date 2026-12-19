@@ -104,17 +104,23 @@ function receive(ctx){
     if(line.order!==order||!Number.isSafeInteger(l.received)||l.received<0||!Number.isSafeInteger(l.damaged)||l.damaged<0||l.damaged>l.received)bad('Check each quantity and damaged count.')
     ctx.put('buy_line',{id:l.id,received:l.received,damaged:l.damaged,best_before:l.best_before,notes:l.notes})
   }
-  return view(ctx,ctx.put('buy_order',{id:order,state:'part_received',counted_by:ctx.who.id}))
+  return view(ctx,ctx.put('buy_order',{id:order,state:'part_received',...ctx.input.photo?{photo:ctx.input.photo}:{},counted_by:ctx.who.id}))
 }
 function take(ctx){
   const r=ctx.get('buy_order',ctx.input.order)
   if(r.state!=='part_received')bad('Count the delivery before taking it in.')
+  let amount=0
   for(const line of view(ctx,r).lines){
     if(line.received==null)bad('Count each item before taking the delivery in.')
-    if(ctx.input.send_back?.includes(line.id))continue
+    if(ctx.input.send_back?.includes(line.id)){
+      ctx.put('buy_line',{id:line.id,sent_back:true})
+      continue
+    }
+    amount+=line.cost*(line.received-line.damaged)
     move(ctx,line.item,r.place,line.received-line.damaged,'bought',r.id)
   }
-  return ctx.put('buy_order',{id:r.id,state:'received'})
+  if(amount)ctx.put('journal',{date:date(ctx),time:ctx.at.slice(11,16),amount,from:'Suppliers owed',to:'Stock',entries:[-amount,amount],author:ctx.who.name,why:'Received '+r.id})
+  return ctx.put('buy_order',{id:r.id,state:'received',receipt:date(ctx)})
 }
 function changeItem(ctx){
   const i=ctx.input

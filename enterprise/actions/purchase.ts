@@ -1,3 +1,4 @@
+import { privateFile } from '../files.js'
 import { validate } from '../access.js'
 import { Context } from '../actions.js'
 import { type Row, bad, contract, denied, fields, missing, now } from '../core.js'
@@ -11,12 +12,14 @@ import { inventoryChange } from './plan.js'
 
 export async function orderView(db: Database, o: Row): Promise<any> {
   const lines = await db.all(
-    'SELECT l.id,l.cases,l.suggested,l.cost,l.received,l.damaged,l.best_before,l.why,l.notes,l.version,i.code AS item,i.name,i.per_case\n        FROM buy_line l JOIN item i ON i.id=l.item_id WHERE l.buy_order_id=? ORDER BY l.rowid',
+    'SELECT l.id,l.cases,l.suggested,l.cost,l.received,l.sent_back,l.damaged,l.best_before,l.why,l.notes,l.version,i.code AS item,i.name,i.per_case\n        FROM buy_line l JOIN item i ON i.id=l.item_id WHERE l.buy_order_id=? ORDER BY l.rowid',
     [o.id],
   )
   const supplier = (await db.row('supplier', o.supplier_id)) ?? missing()
   return defaults(fields(o, ['version', 'state', 'total', 'batch', 'budget', 'made_by', 'second_by', 'channel']), {
     id: o.code,
+    photo: o.photo_id,
+    receipt: o.receipt,
     day: String(o.made_at).slice(0, 0 + 10),
     supplier: supplier.id,
     supplier_name: supplier.name,
@@ -168,6 +171,7 @@ export async function purchaseOrders(c: Context): Promise<any> {
     if (!i.lines || count(i.lines) > 500) {
       bad('Count up to 500 lines at a time.')
     }
+    if (i.photo) await privateFile(db,c.who,i.photo,'receipt')
     seen = Object.create(null)
     for (let l of values(i.lines)) {
       r = (await db.row('buy_line', l?.id ?? '')) ?? missing()
@@ -189,7 +193,7 @@ export async function purchaseOrders(c: Context): Promise<any> {
       }
       await c.update('buy_line', r.id, fields(l, ['received', 'damaged', 'best_before', 'notes']))
     }
-    return await orderView(db, await c.update('buy_order', o.id, { state: 'part_received' }))
+    return await orderView(db, await c.update('buy_order', o.id, { state: 'part_received', ...(i.photo ? {photo_id:i.photo} : {}) }))
   }
   if (o.state !== 'part_received') {
     bad('Save the counted cases first.')
@@ -200,6 +204,7 @@ export async function purchaseOrders(c: Context): Promise<any> {
       bad('Enter each counted amount first.')
     }
     if (values(i?.send_back ?? []).includes(line.id)) {
+      await c.update('buy_line',line.id,{sent_back:1})
       continue
     }
     qty = line.received - (line?.damaged ?? 0)

@@ -1,0 +1,2 @@
+ALTER TABLE buy_order ADD COLUMN photo_id TEXT REFERENCES file(id);
+ALTER TABLE buy_line ADD COLUMN sent_back BIGINT NOT NULL DEFAULT 0;

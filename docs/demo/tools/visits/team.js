@@ -13,14 +13,16 @@ const view=(ctx,rows,columns,caption,detail,options={})=>{
   return html`<div class="workspace"><div class="column">${grid({rows,columns,caption,query:q,selected:picked?.id,open:r=>filters({pick:r.id}),...options})}</div>
     ${picked?panel(picked.name||picked.id,detail(picked),()=>filters({pick:'none'})):nothing}</div>`
 }
-async function addShop(ctx){
-  const result=await dialog({title:'Add a shop',yes:'Add shop',body:html`${input('name','Name')}${input('owner','Owner','','text',false)}${input('phone','Phone with country code','','tel',false)}${input('area','Area')}${input('address','Street address')}
-    ${select('kind','Shop kind',['corner_shop','mini_mart','wholesale','pharmacy','other'])}${input('lat','Latitude','','number',false)}${input('lng','Longitude','','number',false)}${check('confirm','This is a different shop from a similar one.') }`,
+async function addShop(ctx,r={}){
+  const result=await dialog({title:r.id?'Edit shop':'Add a shop',yes:r.id?'Save details':'Add shop',body:html`${input('name','Name',r.name)}${input('owner','Owner',r.owner,'text',false)}${input('phone','Phone with country code',r.phone,'tel',false)}${input('area','Area',r.area)}${input('address','Street address',r.address)}
+    ${select('kind','Shop kind',['corner_shop','mini_mart','wholesale','pharmacy','other',...r.kind&&!['corner_shop','mini_mart','wholesale','pharmacy','other'].includes(r.kind)?[r.kind]:[]],r.kind)}${input('lat','Latitude',r.lat,'number',false)}${input('lng','Longitude',r.lng,'number',false)}${check('confirm','This is a different shop from a similar one.') }`,
     submit:d=>{
       const {lat,lng,confirm,...data}=Object.fromEntries(d)
       for(const key of ['phone','owner'])if(!data[key])delete data[key]
-      if(lat&&lng)data.place={lat:Number(lat),lng:Number(lng)}
-      return ctx.act('visits.add_shop',data,{confirm:!!confirm,once:crypto.randomUUID()})
+      if(!!lat!==!!lng)throw Error('Enter both coordinates or leave both blank.')
+      if(lat&&lng)data.place={lat:Number(lat),lng:Number(lng),accuracy_m:0}
+      if(r.id)data.shop=r.id
+      return ctx.act('visits.add_shop',data,{seen_version:r.version,confirm:!!confirm,once:crypto.randomUUID()})
     }})
   if(result?.ok)ctx.refresh()
 }
@@ -49,7 +51,7 @@ export async function shops(ctx){
   const {rows,total}=res.result
   const join=r=>ask(ctx,'Keep '+r.name,html`<p>Visits and outstanding amounts will move here. The other entry will close.</p>${input('join','ID of the other shop',rows.find(s=>s.name===r.name&&r.id!==s.id)?.id)}`,'Join shops','visits.join_shops',d=>({keep:r.id,join:d.get('join')}))
   const detail=r=>html`${line('Shop ID',r.id)}${line('Address',r.address)}${line('Owner',r.owner)}${line('Phone',r.phone)}${line('Best time',r.best_time)}${line('Owes',money(r.owes))}
-    ${button('Copy shop ID',()=>navigator.clipboard.writeText(r.id).then(()=>notify('Copied shop ID.')))} ${button('Join a duplicate',()=>join(r))}
+    ${button('Edit details',()=>addShop(ctx,r))} ${jump('/plan/shops?shop='+encodeURIComponent(r.id),'Record purchases','bt')} ${button('Copy shop ID',()=>navigator.clipboard.writeText(r.id).then(()=>notify('Copied shop ID.')))} ${button('Join a duplicate',()=>join(r))}
     <div class="column">${stopMap(ctx,[r])}</div>`
   const columns=[col('name','Shop'),col('area','Area'),col('kind','Kind'),col('frequency','We go',null,2),col('last','Last visit'),num('order','Last order',n=>money(n),2),num('owes','Owes',n=>money(n)),col('status','State',r=>r.similar?badge('Similar name','ho'):r.status)]
   return shell(ctx,{title:'Shops',hint:number(total)+' shops',actions:[button('Bring in a list',()=>importShops(ctx)),button('Add a shop',()=>addShop(ctx),'p')],body:html`

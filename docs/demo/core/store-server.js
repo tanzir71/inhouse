@@ -89,7 +89,7 @@ export async function serverClient(config,contracts,tracking=false){
       const photo=await cachedPage('photo:'+photoId)
       if(photo){
         const key='upload:'+photoId
-        const purpose=name==='checks.answer'?'answer':name.startsWith('visits.')?'visit':name.startsWith('plan.')?'count':name==='parcels.scan'?'scan':'delivery'
+        const purpose=name==='checks.answer'?'answer':name.startsWith('visits.')?'visit':name==='plan.receive'?'receipt':name.startsWith('plan.')?'count':name==='parcels.scan'?'scan':'delivery'
         input.photo=await cachedPage(key)??await upload(photo,purpose,actor.link)
         await savePage(key,input.photo)
       }

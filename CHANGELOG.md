@@ -2,6 +2,8 @@
 
 ## In development
 
+- Edit a shop's delivery details in Visits and carry its ID into earlier purchases in Plan. Save a delivery photo, review short, extra, damaged and returned cases, and export what was taken in and owed.
+
 - Follow customer questions from the shop's decision to a rider's next step or a return receipt. Show third attempts and returns on statements, let accounts reply to line questions and exclude disputed work from new payouts until answered.
 
 - Connect shop and courier logos, public contact details, message choices and return windows to tracking. Show recent delivery attempts for signed updates on Connect your shop. The demo keeps its example events local.

@@ -2515,9 +2515,9 @@
   &quot;required&quot;: [],
   &quot;additionalProperties&quot;: false
 }</pre></details></article><article id="visits.add_shop" data-action>
-    <h3><a href="#visits.add_shop">Add or change a shop</a></h3><code>visits.add_shop</code><p>Add a shop. Likely doubles are shown before saving.</p>
+    <h3><a href="#visits.add_shop">Add or change a shop</a></h3><code>visits.add_shop</code><p>Add a shop or update its delivery details by ID. Check possible duplicates before saving.</p>
     <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>visits.shops.change</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>visits.add_shop</dd></dl>
-    <details><summary>Inputs (7)</summary><pre>{
+    <details><summary>Inputs (8)</summary><pre>{
   &quot;type&quot;: &quot;object&quot;,
   &quot;properties&quot;: {
     &quot;name&quot;: {
@@ -2559,6 +2559,10 @@
         &quot;lng&quot;,
         &quot;accuracy_m&quot;
       ]
+    },
+    &quot;shop&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
     }
   },
   &quot;required&quot;: [

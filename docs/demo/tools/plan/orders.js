@@ -1,3 +1,5 @@
+import {cachedPage,savePage} from '../../core/outbox.js'
+import {receivingLines} from '../../rules/receiving.js'
 import {firstDay} from '../shared/empty.js'
 import {html,button,badge,jump,notify,panel,metrics,line,download,csv,nothing} from '../../ui/view.js'
 import {shell,denied} from '../../ui/shell.js'
@@ -97,13 +99,31 @@ async function send(ctx,orders){
     await dialog({title:'Supplier orders',body:answer.map(a=>line(a.r.supplier_name,a.request?jump('/access/approvals?request='+a.request,'Waiting for approval','bt'):a.say)),yes:'Done'})
   }
 }
+async function showEvidence(ctx,id){
+  const photo=await (ctx.demo?cachedPage('photo:'+id):ctx.readFile(id)).catch(()=>null)
+  if(!photo)return notify('The delivery photo is unavailable.')
+  const url=URL.createObjectURL(photo)
+  try{await dialog({title:'Delivery photo',body:html`<img src=${url} alt="Goods at receiving" style="max-width:100%">`})}
+  finally{URL.revokeObjectURL(url)}
+}
+function receipt(ctx,r){
+  const rows=receivingLines(r.lines)
+  if(!rows.length)return nothing
+  const exportLines=()=>download(r.id+'-receipt.csv',csv([
+    ['Order','Item','Ordered','Counted','Short','Extra','Damaged','Sent back','Accepted','Amount, '+ctx.firm.currency,'Best before','Notes'],
+    ...rows.map(l=>[r.id,l.name,l.cases,l.received,l.short,l.extra,l.damaged,l.returned,l.accepted,l.owed/100,l.best_before,l.notes])]))
+  return html`<h2>${r.receipt?'Received '+r.receipt:'Delivery in progress'}</h2>
+    ${rows.map(l=>html`${line(l.name,l.accepted+' good · '+value(l.owed))}<p>${l.received} counted · ${l.short} short · ${l.extra} extra · ${l.damaged||0} damaged · ${l.returned} sent back${l.best_before?' · Best before '+l.best_before:''} ${l.notes}</p>`)}
+    ${line(r.state==='received'?'Supplier owed':'Value before sending back',units(ctx,sum(rows,'owed')))}
+    ${button('Download receipt',exportLines,'s')} ${r.photo?button('Delivery photo',()=>showEvidence(ctx,r.photo),'s'):nothing}`
+}
 export async function purchase(ctx){
   const res=await ctx.act('plan.list_orders')
   if(!res.ok)return denied(ctx,'plan.list_orders',res.say)
   const all=res.result,q=ctx.route.query
   const current=all.find(r=>r.id===ctx.route.params.id)
   if(!current)return shell(ctx,{title:'Purchase orders',selected:root,actions:[jump(root,'Reorder','bt p')],body:grid({rows:all,columns:[col('id','Order'),col('supplier_name','Supplier'),col('due','Due'),num('total','Amount',value),col('state','State',r=>flag(r.state))],query:q,caption:'Purchase orders',open:r=>go(path(r))})})
-  if(ctx.route.key==='plan/receive')return receiving(ctx,current)
+  if(ctx.route.key==='plan/receive'&&['sent','confirmed','part_received'].includes(current.state))return receiving(ctx,current)
   const group=all.filter(r=>r.batch===current.batch)
   const total=sum(group,'total'),budget=current.budget
   const ready=group.filter(r=>['draft','not_sent'].includes(r.state)),second=ready.filter(r=>over(ctx,r)).length
@@ -127,6 +147,7 @@ export async function purchase(ctx){
       <div class="field-grid"><div><b>${ctx.firm.name}</b><p>${ctx.firm.city}</p></div><div>To <b>${r.supplier_name}</b><p>Bring by ${r.due}</p></div></div>
       ${grid({columns,rows:r.lines,caption:r.id,page:false,sort:false})}
       <div class="pad">${line('Total',html`<b>${units(ctx,r.total)}</b>`)}${r.lines.filter(l=>l.why).map(l=>line(l.name,l.why))}
+      ${receipt(ctx,r)}
       ${['sent','confirmed','part_received'].includes(r.state)?jump(path(r)+'/receive','Receive order','bt p'):mayEdit?button('Send this order',()=>send(ctx,[r])):badge(flag(r.state))}</div>
     </article></section></div>`})
 }
@@ -136,14 +157,24 @@ function receiving(ctx,r){
     if(!form.reportValidity())return
     const data=new FormData(form)
     const lines=r.lines.map((l,i)=>({id:l.id,received:+data.get('qty'+i),damaged:+data.get('damage'+i),best_before:data.get('date'+i),notes:data.get('note'+i)}))
-    const res=await ctx.act('plan.receive',{order:r.id,lines},{once:crypto.randomUUID(),seen_version:r.version})
+    const image=data.get('photo')
+    let photo
+    if(image?.size){
+      photo=crypto.randomUUID()
+      await savePage('photo:'+photo,image)
+    }
+    const res=await ctx.act('plan.receive',{order:r.id,lines,...photo?{photo}:{}},{once:crypto.randomUUID(),seen_version:r.version})
     if(!res.ok)return notify(res.say)
     if(!take){notify('Counts saved. Stock is unchanged.');go(root);return}
-    await ask(ctx,'Take the delivery in?',html`<p>Damaged cases stay out of stock. Select any whole lines to send back.</p>${lines.map((l,i)=>html`<label class="option"><input type="checkbox" name="back" value=${l.id}> Send back ${r.lines[i].name} · ${l.received-l.damaged} good cases</label>`)}`,'Take it in','plan.take_in',d=>({order:r.id,send_back:d.getAll('back')}),'/plan/stock')
+    const goods=receivingLines(res.result.lines)
+    await ask(ctx,'Take the delivery in?',html`${line('Short',sum(goods,'short'))}${line('Extra',sum(goods,'extra'))}
+      ${line('Damaged',sum(goods,'damaged'))}${line('Good cases',sum(goods,'accepted'))}
+      ${line('Value before sending back',units(ctx,sum(goods,'owed')))}<p>Damaged cases stay out of stock. Select any whole lines to send back.</p>${lines.map((l,i)=>html`<label class="option"><input type="checkbox" name="back" value=${l.id}> Send back ${r.lines[i].name} · ${l.received-l.damaged} good cases</label>`)}`,'Take it in','plan.take_in',d=>({order:r.id,send_back:d.getAll('back')}),'/plan/stock')
     await ctx.refresh()
   }
   return shell(ctx,{title:'Receive '+r.id,hint:r.supplier_name+' · '+r.due,selected:root,actions:[jump(root,'Back','bt'),button('Finish later',()=>save(false)),button('Take it in',()=>save(true),'p')],body:html`
-    <form id="receive" class="scroll">${r.lines.map((l,i)=>html`<div class="bh"><b>${l.name}</b><span class="sp"></span>${l.cases} ordered</div><div class="field-grid">
+    <form id="receive" class="scroll"><label class="field">${r.photo?'Replace delivery photo':'Delivery photo (optional)'}<input name="photo" type="file" accept="image/jpeg,image/png,image/webp" capture="environment"></label>
+    ${r.photo?button('View saved photo',()=>showEvidence(ctx,r.photo),'s'):nothing}${r.lines.map((l,i)=>html`<div class="bh"><b>${l.name}</b><span class="sp"></span>${l.cases} ordered</div><div class="field-grid">
       ${input('qty'+i,'Counted',l.received??(r.preview&&i===0?228:l.cases),'number',true,{min:0,step:1})}${input('damage'+i,'Damaged',l.damaged??(r.preview&&i===1?8:0),'number',true,{min:0,step:1})}
       ${input('date'+i,'Best before',l.best_before,'date',false)}${input('note'+i,'What we saw',l.notes,'text',false)}</div>`)}</form>`})
 }
