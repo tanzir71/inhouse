@@ -124,7 +124,7 @@ export async function riderPage(ctx){
       ${button('Directions',()=>dialog({title:'Directions',body:html`<p>${p.address}, ${p.area}</p><p>${p.detail} ${p.landmark} ${p.note}</p>`,yes:'Close'}),'','route')}</div>
     <div class="collect"><span>Collect</span><strong>KES ${money(p.paid?0:p.cash)}</strong></div>
     ${line('Parcel',p.id)}${line('From',p.merchant_name)}${line('Inside',p.contents+', '+p.weight_g/1000+' kg')}
-    ${p.time?line('Asked for',p.time):nothing}${p.note?line('Note',p.note):nothing}
+    ${p.instructions?line('If out',p.instructions.replaceAll('_',' ')):nothing}${p.answer?line('Shop answer',p.answer.replaceAll('_',' ')):nothing}${p.time?line('Asked for',p.time):nothing}${p.note?line('Note',p.note):nothing}
     ${jump(base+'/install','Add to Home Screen','bt n')}`,html`
     <a class="cta secondary-action" href=${'#'+base+'/stops/'+p.id+'/failed'}>Couldn’t deliver</a>
     <button class="cta" @click=${deliver}>Delivered and paid</button>`)

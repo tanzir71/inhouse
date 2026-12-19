@@ -1,3 +1,4 @@
+import {merchantCharge} from '../../rules/statement.js'
 import {riderPay} from '../../rules/rider-pay.js'
 import {priceOfParcel} from '../../rules/price.js'
 import {after,day} from '../../core/clock.js'
@@ -17,22 +18,27 @@ const text=v=>typeof v==='string'&&v.trim()||bad('Add the reason before you cont
 const person=(ctx,id)=>ctx.rows('pay_person').find(r=>r.id===id)??(ctx.who.merchant===id?ctx.state.tables.merchant.find(r=>r.company===ctx.who.company&&r.id===id):ctx.get('merchant',id))??missing()
 export function payableRows(ctx){
   const result=ctx.rows('payable').filter(r=>!r.in_run).map(r=>({...r}))
-  for(const item of ctx.rows('parcel')){
-    if(!['delivered','returned'].includes(item.status)||item.pay_line||item.shop)continue
-    const collected=item.status==='delivered'&&!item.paid?item.cash:0
-    const fee=item.status==='returned'?item.return_fee??14000:item.price??item.service_fee??0
+  const disputed=new Set(ctx.rows('pay_question').filter(q=>q.state==='open').map(q=>q.line))
+  const parcels=ctx.rows('parcel')
+  const receipts=ctx.rows('return_ask').filter(r=>r.received_at&&!r.pay_line).map(r=>({...parcels.find(p=>p.id===r.parcel),id:'return-'+r.parcel,receipt:r.id,status:'returned',tries:0,pay_line:null}))
+  for(const item of [...parcels,...receipts]){
+    if(!['delivered','returned'].includes(item.status)||item.pay_line||item.shop||disputed.has(item.id))continue
+    const {collected,fee}=merchantCharge(item)
     let row=result.find(r=>r.merchant===item.merchant&&r.live)
     if(!row){
       row={id:'live-'+item.merchant,merchant:item.merchant,person:item.merchant,name:item.merchant_name,kind:'merchant',live:true,due:date(ctx),orders:[],parcels:0,cash:0,fee:0,held:0}
       result.push(row)
     }
-    row.orders.push(item.id);row.parcels++;row.cash+=collected;row.fee+=fee
+    if(item.receipt)(row.receipts??=[]).push(item.receipt)
+    else row.orders.push(item.id)
+    row.parcels++;row.cash+=collected;row.fee+=fee
     row.held=sum(ctx.rows('pay_hold').filter(h=>h.line===row.id),'remaining')
     row.gross=row.cash-row.fee;row.net=row.gross-row.held
   }
   return result
 }
 function payables(ctx){
+  if(ctx.input.questions_only)return ctx.rows('pay_question').filter(r=>r.merchant&&r.state==='open'&&(!ctx.input.merchant||ctx.input.merchant===r.merchant)).map(r=>({id:r.id,name:ctx.rows('merchant').find(m=>m.id===r.merchant)?.name??'Merchant',text:r.text??r.plan,line:r.line,at:r.at}))
   return payableRows(ctx).filter(r=>(!ctx.input.merchant||r.merchant===ctx.input.merchant)&&(!ctx.input.due_by||r.due<=ctx.input.due_by))
 }
 function riderLines(ctx,from,to){
@@ -57,6 +63,7 @@ function make(ctx){
   for(const row of rows){
     const item=ctx.put('pay_line',{...row,id:undefined,source:row.id,run:record.id,state:row.net?'ready':'held'})
     if(!ctx.rows('pay_person').some(p=>p.id===row.person))ctx.put('pay_person',{id:row.person,name:row.name,kind:row.kind,amount:row.net,due:to})
+    for(const id of row.receipts??[])ctx.put('return_ask',{id,pay_line:item.id})
     for(const id of row.orders??[])ctx.put('parcel',{id,pay_line:item.id})
     for(const id of row.sources??[])ctx.put('run',{id,pay_line:item.id})
     if(row.id&&!row.live)ctx.put(kind==='merchants'?'payable':'partner_due',{id:row.id,in_run:record.id})

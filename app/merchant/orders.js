@@ -83,16 +83,26 @@ export async function merchantOrders(ctx){
       ${button('Clear selection',()=>filters({picked:null}),'n')}</div>`:nothing}
       ${grid({columns,rows,select,caption:'Your orders',checked:picked,roomy:true,query:q,open:p=>go(details(p)),sort:!ids})}`})
 }
-const choices={try_again:'Try again',customer_picks:'Let the customer choose a time',counter:'Leave at the counter',fix_phone:'Correct the phone number',fix_address:'Correct the address',let_open:'Allow opening before payment',bring_back:'Bring it back'}
+const choices={decline_return:'Decline return',replied:'Replied to customer',try_again:'Try again',customer_picks:'Let the customer choose a time',counter:'Leave at the counter',fix_phone:'Correct the phone number',fix_address:'Correct the address',let_open:'Allow opening before payment',bring_back:'Bring it back'}
 async function respond(ctx,orders,initial='try_again'){
   const cost=answer=>sum(orders,p=>answerCost({answer,tries_used:p.tries}).cost??0)
   const one=orders.length===1
-  const options=Object.entries(choices).filter(([key])=>one||!key.startsWith('fix_'))
+  const returning=orders.some(p=>p.is_return)
+  if(returning&&!orders.every(p=>p.is_return)){notify('Choose returns separately from delivery problems.');return}
+  if(returning)initial='bring_back'
+  const options=Object.entries(choices).filter(([key])=>returning?['bring_back','decline_return'].includes(key):
+    !['decline_return','replied'].includes(key)&&(one||!key.startsWith('fix_')))
+  const issues=Object.fromEntries(orders.filter(p=>p.issue_id).map(p=>[p.id,p.issue_id]))
+  if(one&&orders[0].issue_kind==='asked'&&!returning)options.push(['replied','Write a reply'])
+  if(one&&orders[0].status==='delivered'&&!returning){
+    options.splice(0,options.length,['replied','Write a reply'])
+    initial='replied'
+  }
   const changed=e=>{
     const form=e.target.form
     for(const input of form.querySelectorAll('[data-answer]')){
       input.hidden=input.dataset.answer!==e.target.value
-      for(const field of input.querySelectorAll('input,select'))field.disabled=input.hidden
+      for(const field of input.querySelectorAll('input,select,textarea'))field.disabled=input.hidden
     }
   }
   const reply=await dialog({title:one?orders[0].recipient+' · '+orders[0].their_number:'Answer for '+orders.length+' orders',yes:'Save answer',
@@ -100,11 +110,14 @@ async function respond(ctx,orders,initial='try_again'){
       <label class="field">What should the courier do?<select name="answer" @change=${changed}>
         ${options.map(([key,v])=>html`<option value=${key} ?selected=${key===initial}>${v} · ${cost(key)?'KES '+money(cost(key)):'Free'}</option>`)}
       </select></label>
+      <label class="field" data-answer="replied" ?hidden=${initial!=='replied'}>Your reply<textarea name="text" required ?disabled=${initial!=='replied'}></textarea></label>
       <label class="field" data-answer="fix_phone" ?hidden=${initial!=='fix_phone'}>New phone<input name="phone" type="tel" ?disabled=${initial!=='fix_phone'} required></label>
       <label class="field" data-answer="fix_address" ?hidden=${initial!=='fix_address'}>New address<input name="address" ?disabled=${initial!=='fix_address'} required></label>
       <div data-answer="try_again" ?hidden=${initial!=='try_again'}><label class="field">Day<input name="day" type="date" .value=${arrival(ctx.now,1)} ?disabled=${initial!=='try_again'} required></label>
       <label class="field">Time<select name="slot" ?disabled=${initial!=='try_again'}><option value="am">9 am to noon</option><option value="noon">Noon to 3 pm</option><option value="pm">3 to 6 pm</option></select></label></div>`,
-    submit:data=>ctx.act('parcels.answer_problem',{parcels:orders.map(p=>p.id),...Object.fromEntries(data)},{once:crypto.randomUUID()})})
+    submit:data=>data.get('answer')==='replied'?
+      ctx.act('parcels.answer_customer',{parcel:orders[0].id,problem:orders[0].issue_id,text:data.get('text')},{once:crypto.randomUUID()}):
+      ctx.act('parcels.answer_problem',{parcels:orders.map(p=>p.id),issues,...Object.fromEntries(data)},{once:crypto.randomUUID()})})
   if(reply?.ok){notify('Answer saved.');ctx.refresh()}
 }
 async function edit(ctx,p,amount=false){
@@ -136,6 +149,8 @@ export async function merchantOrder(ctx){
     button('Copy tracking link',()=>links(ctx,[p.id]),'p')],body:html`<div class="merchant-scroll"><div class="shop-columns">
     <div class="shop-stack"><section class="shop-card">
       <h2>${state(p)} ${p.expected??p.time??p.day}</h2>${line('With',p.held_by)}${line('Tries',p.tries+' of 3')}
+      ${p.issue?line(choices[p.issue.answer]??'Last decision',money(p.issue.cost??0)):nothing}
+      ${p.receipt?line('Customer return',p.receipt.received_at?'Received by shop':p.receipt.answer==='yes'?'Approved, waiting for receipt':p.receipt.answer==='no'?'Declined':'Waiting for a decision'):nothing}
       <div class="shop-actions">${button('See her page',()=>links(ctx,[p.id],true))}${button('Message customer',()=>tell(ctx,[p.id]))}
       ${p.status==='failed'?button('Answer the rider',()=>respond(ctx,[p]),'p'):nothing}</div>
     </section><section class="shop-card"><h2>Everything that happened</h2>
@@ -195,7 +210,7 @@ export async function needsYou(ctx){
   const columns=[{key:'recipient',label:'Customer',render:r=>view(r.order.recipient,r.order.their_number),value:r=>r.order.recipient},
     {key:'area',label:'Area',priority:3,value:r=>r.order.area},{key:'reason',label:'What the rider found'},
     {key:'tries',label:'Tries',priority:2,value:r=>r.order.tries},{key:'cash',label:'To collect',numeric:true,value:r=>r.order.cash,render:r=>money(r.order.cash)},
-    {key:'due',label:'Answer by',priority:2},{key:'answer',label:'Answer',render:r=>r.answer?choices[r.answer]:button('Answer',()=>respond(ctx,[r.order]),'s')}]
+    {key:'due',label:'Answer by',priority:2},{key:'answer',label:'Answer',render:r=>r.answer?html`${choices[r.answer]??r.answer}<small>${r.cost?money(r.cost):'Free'}</small>`:button('Answer',()=>respond(ctx,[r.order]),'s')}]
   return shell(ctx,{title:'Needs you',selected:'/m/needs-you',hint:rows.length+' parcels, KES '+money(sum(rows,r=>r.order.cash))+' to collect',
     actions:[button('Export',()=>download('answers.csv',csv([['Order','Reason','Answer'],...rows.map(r=>[r.order.their_number,r.reason,r.answer])]))),
       picked.length?button('Answer for '+picked.length,()=>respond(ctx,picked.map(r=>r.order)),'p'):nothing],

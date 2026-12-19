@@ -8,7 +8,7 @@ import { dateString, localDate, timestamp, unix } from '../dates.js'
 import { count, defaults, nonempty, values } from '../records.js'
 import { Rules } from '../rules.js'
 import { code, limit, makeLink, queueNotice } from '../sessions.js'
-import { many, parcel, PARCEL_FROM, PARCEL_SELECT } from './parcels.js'
+import { moveParcel, many, parcel, PARCEL_FROM, PARCEL_SELECT } from './parcels.js'
 
 export const TRACK_STATUS: Row = {
   new: 'To pick up',
@@ -96,7 +96,7 @@ export async function trackingView(c: Context, p: Row, mode: string): Promise<an
   }
   if (page) result.brand = publicShop(page)
   if (p.status === 'delivered' && show.returns) {
-    const request = await db.one('SELECT answer FROM return_ask WHERE parcel_id=?',[p.id])
+    const request = await db.one('SELECT answer,received_at FROM return_ask WHERE parcel_id=?',[p.id])
     result.returns = returnWindow(p.done_at,page?.return_days,now(),request)
   }
   return result
@@ -307,7 +307,7 @@ export async function tracking(c: Context): Promise<any> {
       note: i?.note ?? null,
     }
     problem = await db.one(
-      'SELECT * FROM problem WHERE parcel_id=? AND answered_at IS NULL ORDER BY opened_at DESC LIMIT 1',
+      "SELECT * FROM problem WHERE parcel_id=? AND answered_at IS NULL AND NOT EXISTS (SELECT 1 FROM return_ask r WHERE r.problem_id=problem.id) ORDER BY opened_at DESC LIMIT 1 FOR UPDATE",
       [id],
     )
     if (problem) {
@@ -316,13 +316,15 @@ export async function tracking(c: Context): Promise<any> {
       }
       await c.update('problem', problem.id, {
         answer: 'customer_picks',
+        cost: p.tries === 2 ? 10000 : 0,
         answer_day: i.day,
         answer_slot: i.slot,
         answered_by_kind: 'customer',
         answered_at: now(),
       })
     }
-    await c.update('parcel', id, attributes)
+    if (p.status === 'failed') await moveParcel(c,p,'at_hub','hub',p.hub_id,attributes,'Customer chose a new time')
+    else await c.update('parcel', id, attributes)
     return fields(i, ['day', 'slot'])
   }
   const page = await db.row('merchant_page',p.merchant_id,'merchant_id')
@@ -346,15 +348,15 @@ export async function tracking(c: Context): Promise<any> {
           returnWindow(p.done_at,page?.return_days,now(),existing)?.state !== 'available') {
         bad('Ask the shop about this return.')
       }
-      await c.add('return_ask', { parcel_id: id, why: i.why, at: now() })
     }
-    await c.add('problem', {
+    const issue = await c.add('problem', {
       parcel_id: id,
       why: 'asked',
       found: returnValue ? 'Return requested · ' + i.why : i.text,
       opened_at: now(),
       answer_by: now(86400),
     })
+    if (returnValue) await c.add('return_ask', { parcel_id:id, why:i.why, at:now(), problem_id:issue.id })
   }
   return { saved: true }
 }

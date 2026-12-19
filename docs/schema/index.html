@@ -709,7 +709,7 @@
 }</pre></details></article><article id="parcels.return_parcel" data-action>
     <h3><a href="#parcels.return_parcel">Send a parcel back to its merchant</a></h3><code>parcels.return_parcel</code><p>Start a return. The return fee on the plan applies.</p>
     <dl><dt>Action</dt><dd>Needs a yes</dd><dt>Permission</dt><dd>parcels.orders.approve</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>Yes</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
-    <details><summary>Inputs (2)</summary><pre>{
+    <details><summary>Inputs (3)</summary><pre>{
   &quot;type&quot;: &quot;object&quot;,
   &quot;properties&quot;: {
     &quot;parcel&quot;: {
@@ -718,6 +718,9 @@
     },
     &quot;why&quot;: {
       &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;received&quot;: {
+      &quot;type&quot;: &quot;boolean&quot;
     }
   },
   &quot;required&quot;: [
@@ -983,7 +986,7 @@
 }</pre></details></article><article id="parcels.answer_customer" data-action>
     <h3><a href="#parcels.answer_customer">Answer a customer</a></h3><code>parcels.answer_customer</code><p>Send one reply on the channel the customer used.</p>
     <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>parcels.messages.add</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
-    <details><summary>Inputs (2)</summary><pre>{
+    <details><summary>Inputs (3)</summary><pre>{
   &quot;type&quot;: &quot;object&quot;,
   &quot;properties&quot;: {
     &quot;parcel&quot;: {
@@ -992,6 +995,10 @@
     },
     &quot;text&quot;: {
       &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;problem&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
     }
   },
   &quot;required&quot;: [
@@ -1072,7 +1079,7 @@
 }</pre></details></article><article id="parcels.answer_problem" data-action>
     <h3><a href="#parcels.answer_problem">Say what to do with parcels that wait</a></h3><code>parcels.answer_problem</code><p>One answer for one parcel or many. Shows what it costs first.</p>
     <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>parcels.problems.change</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>parcels.answer_problem</dd></dl>
-    <details><summary>Inputs (6)</summary><pre>{
+    <details><summary>Inputs (7)</summary><pre>{
   &quot;type&quot;: &quot;object&quot;,
   &quot;properties&quot;: {
     &quot;parcels&quot;: {
@@ -1086,7 +1093,8 @@
         &quot;bring_back&quot;,
         &quot;fix_phone&quot;,
         &quot;fix_address&quot;,
-        &quot;let_open&quot;
+        &quot;let_open&quot;,
+        &quot;decline_return&quot;
       ]
     },
     &quot;day&quot;: {
@@ -1107,6 +1115,9 @@
     },
     &quot;address&quot;: {
       &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;issues&quot;: {
+      &quot;type&quot;: &quot;object&quot;
     }
   },
   &quot;required&quot;: [
@@ -2036,7 +2047,7 @@
 }</pre></details></article><article id="pay.list_payables" data-action>
     <h3><a href="#pay.list_payables">See what each merchant is owed</a></h3><code>pay.list_payables</code><p>Collected, taken off and owed, by merchant.</p>
     <dl><dt>Action</dt><dd>Reads</dd><dt>Permission</dt><dd>pay.runs.see</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
-    <details><summary>Inputs (2)</summary><pre>{
+    <details><summary>Inputs (3)</summary><pre>{
   &quot;type&quot;: &quot;object&quot;,
   &quot;properties&quot;: {
     &quot;due_by&quot;: {
@@ -2046,6 +2057,9 @@
     &quot;merchant&quot;: {
       &quot;type&quot;: &quot;string&quot;,
       &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;questions_only&quot;: {
+      &quot;type&quot;: &quot;boolean&quot;
     }
   },
   &quot;required&quot;: [],

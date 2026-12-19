@@ -58,7 +58,7 @@ export function listOrders(ctx){
     (!input.status||row.status===input.status)&&(!input.hub||row.hub===input.hub)&&
     (!input.merchant||row.merchant===input.merchant)&&(!input.from||row.created_at.slice(0,10)>=input.from)&&
     (!input.to||row.created_at.slice(0,10)<=input.to)&&(!input.over_a_day||Date.parse(ctx.at)-Date.parse(row.created_at)>=24*hour)
-  ).map(row=>safeParcel(ctx,row)).filter(p=>!text||
+  ).map(row=>({...safeParcel(ctx,row),return_due:row.status==='delivered'&&row.return_requested&&ctx.rows('return_ask').some(r=>r.parcel===row.id&&r.answer==='yes'&&!r.received_at)})).filter(p=>!text||
     [p.id,p.their_number,p.recipient,p.area,p.phone,p.phone?.replace(/\s/g,''),p.address,p.merchant_name,p.run].some(v=>v?.toLowerCase().includes(text)))
   return {rows:result,total:result.length,cash:sum(result,'cash'),areas}
 }
@@ -205,10 +205,35 @@ function closeBag(ctx){
   return ctx.put('bag',{id:bag.id,state:'sealed',missing:absent,why:input.why})
 }
 const byFields=(table,keys)=>({run:({input,rows})=>rows(table).filter(row=>keys.every(k=>input[k]==null||row[k]===input[k]))})
+function returnParcel(ctx){
+  const {record:p,input}=ctx
+  if(!input.why.trim())invalid('Add the handover details.')
+  if(!input.received)return custody(ctx,p,'returning',p.held_by,{return_fee:14000,return_requested:true},input.why)
+  if(ctx.who.merchant)missing()
+  if(p.status==='returning')return custody(ctx,p,'returned',p.merchant_name,{return_fee:14000},input.why)
+  const req=ctx.rows('return_ask').find(r=>r.parcel===p.id&&r.state==='accepted'&&!r.received_at)
+  if(p.status!=='delivered'||!req)invalid('This order has no outstanding approved return.')
+  ctx.put('return_ask',{id:req.id,received_at:ctx.at,received_by:ctx.who.id,receipt_note:input.why})
+  ctx.put('custody',{parcel:p.id,merchant:p.merchant,status:'returned',holder:p.merchant_name,at:ctx.at,event:input.why},{internal:true})
+  parcelEvent(ctx,p,'returned')
+  return {received:true}
+}
+function answerCustomer(ctx){
+  const {problem,text}=ctx.input
+  if(!text.trim())invalid('Write the message before sending.')
+  if(problem){
+    const row=ctx.get('problem',problem)
+    if(row.state!=='open'||row.parcel!==ctx.record.id||row.return_id||row.why&&row.why!=='asked')invalid('Choose an open customer question.')
+    ctx.put('problem',{id:row.id,answer:'replied',state:'answered',answered_by:ctx.who.id,answered_at:ctx.at})
+  }
+  return ctx.put('message',{parcel:ctx.record.id,merchant:ctx.record.merchant,text,state:'queued',at:ctx.at})
+}
 export function parcelActions(files){
   return {
     'parcels.list_orders':{run:listOrders},
-    'parcels.track':{lookup,run:ctx=>ctx.who.link?customerTrack(ctx):({parcel:safeParcel(ctx,ctx.record),
+    'parcels.track':{lookup,run:ctx=>ctx.who.link?customerTrack(ctx):({parcel:{...safeParcel(ctx,ctx.record),
+      receipt:ctx.rows('return_ask').find(r=>r.parcel===ctx.record.id),
+      issue:ctx.rows('problem').findLast(r=>r.parcel===ctx.record.id&&r.answered_at)},
       history:ctx.rows('custody').filter(r=>r.parcel===ctx.record.id).sort((a,b)=>a.at.localeCompare(b.at))})},
     'parcels.read_names':{lookup,run:ctx=>select(safeParcel(ctx,ctx.record),['recipient','phone','address','landmark'])},
     'parcels.read_file':{run:ctx=>readFile(ctx,files)},
@@ -240,7 +265,7 @@ export function parcelActions(files){
     'parcels.close_bag':{lookup:ctx=>ctx.get('bag',ctx.input.bag),run:closeBag},
     'parcels.trace':{lookup,run:ctx=>ctx.rows('custody').filter(row=>row.parcel===ctx.record.id)},
     'parcels.list_hubs':{run:ctx=>({hubs:ctx.rows('hub'),bags:ctx.rows('bag'),events:ctx.rows('custody').slice(-20).reverse()})},
-    'parcels.return_parcel':{lookup,run:ctx=>custody(ctx,ctx.record,'returning',ctx.record.held_by,{return_fee:14000},ctx.input.why)},
+    'parcels.return_parcel':{lookup,run:returnParcel},
     'parcels.list_riders':byFields('rider',['hub','state']),
     'parcels.pause_rider':{lookup:ctx=>ctx.get('rider',ctx.input.rider),run:ctx=>ctx.put('rider',{id:ctx.record.id,state:ctx.input.paused?'Paused':'Ready',paused:ctx.input.paused})},
     'parcels.list_merchants':{run:ctx=>{
@@ -258,6 +283,6 @@ export function parcelActions(files){
     }},
     'parcels.list_messages':{run:ctx=>({rules:ctx.rows('message_rule'),messages:ctx.rows('message').filter(m=>(!ctx.input.parcel||m.parcel===ctx.input.parcel)&&(!ctx.input.needs_person||m.needs_person))})},
     'parcels.set_message':{run:ctx=>ctx.put('message_rule',{id:ctx.input.step,...ctx.input})},
-    'parcels.answer_customer':{lookup,run:ctx=>ctx.put('message',{parcel:ctx.record.id,merchant:ctx.record.merchant,text:ctx.input.text,state:'queued'})}
+    'parcels.answer_customer':{lookup,run:answerCustomer}
   }
 }

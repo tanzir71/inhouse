@@ -143,7 +143,7 @@ function one(ctx,row,base){
         <p>Your flat, full name and phone are hidden.</p>${line('Where it is',row.place)}${line('Area',row.area)}</section>
       ${delivered?html`<section class="track-rating" ?hidden=${row.brand?.show?.rating===false}><h2>How was it?</h2>${Object.entries({good:'All good',late:'It came late',damaged:'It was damaged',rude:'The rider wasn’t polite'}).map(([id,v])=>button(v,()=>rate(id)))}</section>
         ${row.returns?html`<section><h2>Returns</h2>
-          <p>${({accepted:'The shop accepted your return.',declined:'The shop declined your return.',open:'Waiting for the shop to answer.',expired:'The return period has ended.'})[row.returns.state]??'Ask the shop by '+new Date(row.returns.until).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:ctx.firm.zone??'Africa/Nairobi'})+' ('+(ctx.firm.zone??'Africa/Nairobi')+').'}</p>
+          <p>${({received:'The shop has received the return.',accepted:'The shop accepted your return.',declined:'The shop declined your return.',open:'Waiting for the shop to answer.',expired:'The return period has ended.'})[row.returns.state]??'Ask the shop by '+new Date(row.returns.until).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:ctx.firm.zone??'Africa/Nairobi'})+' ('+(ctx.firm.zone??'Africa/Nairobi')+').'}</p>
           ${row.returns.state==='available'?button('Send it back',()=>ask(true)):nothing}</section>`:nothing}`:
       html`<section><h2>Before yours</h2><p>This page counts stops. It doesn’t show where the rider is.</p><div class="stop-track">${Array.from({length:row.stops_left},(_,i)=>html`<span>${i+1}</span>`)}<b>You</b></div></section>
       <section><h2>Need help?</h2>${button('Ask the shop',()=>ask())}</section>`}

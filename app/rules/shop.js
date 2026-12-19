@@ -15,7 +15,7 @@ export function shopFields(settings){
 export function returnWindow(delivered,days,now,request){
   const end=Date.parse(delivered)+(days??7)*86400000
   if(!Number.isFinite(end))return null
-  const state=request?.answer==='yes'?'accepted':request?.answer==='no'?'declined':
+  const state=request?.received_at?'received':request?.answer==='yes'?'accepted':request?.answer==='no'?'declined':
     request?.state??(request?'open':Date.parse(now)>end?'expired':'available')
   return {until:new Date(end).toISOString(),state}
 }

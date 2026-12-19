@@ -93,23 +93,30 @@ export async function moneyPage(ctx){
   const s=response.result
   const columns=[
     {key:'their_number',label:'Order',render:r=>html`<b>${r.their_number}</b><small>${r.id}</small>`},
-    {key:'recipient',label:'Customer',priority:2},{key:'status',label:'Status',priority:2},
+    {key:'recipient',label:'Customer',priority:2},{key:'status',label:'Status',priority:2,render:r=>html`${r.status}${r.third?html`<small>Third attempt · ${money(r.third)}</small>`:nothing}`},
     ...[['collected','Collected'],['fee','Fees'],['net','You get']].map(([key,label])=>({key,label,numeric:true,render:r=>money(r[key],true)})),
-    {key:'ask',label:'',sort:false,render:r=>s.questions.some(q=>q.line===r.id)?badge('Asked','ho'):button('Ask',()=>request(ctx,'about_line',r),'s')}]
+    {key:'ask',label:'',sort:false,render:r=>s.questions.some(q=>q.line===r.id&&q.state==='open')?badge('With accounts','ho'):button('Ask',()=>request(ctx,'about_line',r),'s')}]
   function statement(){
     download('statement.csv',csv([['Period',s.week],['Collected',s.collected/100],['Delivery and weight',s.delivery_and_weight/100],['Cash fee',s.cash_fee/100],
-      ['Returns and extras',s.returns_and_extras/100],['You get',s.you_get/100],[],['Recent order','Parcel','Collected','Fees','You get'],...s.lines.map(r=>[r.their_number,r.id,r.collected/100,r.fee/100,r.net/100])]))
+      ['Returns and extras',s.returns_and_extras/100],['You get',s.you_get/100],[],['Recent order','Parcel','Collected','Fees','You get','Third attempt included','Question open'],...s.lines.map(r=>[r.their_number,r.id,r.collected/100,r.fee/100,r.net/100,(r.third??0)/100,r.questioned?'Yes':'No'])]))
   }
   return shell(ctx,{title:'Money',hint:s.week,actions:[button('Ask about a plan',()=>request(ctx,'plan')),button('Download statement',statement,'p')],
     body:html`<div class="merchant-scroll">${metrics([['Collected',money(s.collected)],['Taken off',money(s.taken_off)],['You get','KES '+money(s.you_get)]])}
     <div class="shop-columns"><div class="shop-stack"><h2 class="shop-title">Recent parcels</h2>${grid({columns,rows:s.lines,query:ctx.route.query,caption:'Recent statement lines',roomy:true})}</div>
-    <aside class="shop-stack shop-side"><section class="shop-card"><h2>How it adds up</h2>
+    <aside class="shop-stack shop-side">
+    ${s.questions.some(r=>r.text||r.plan)?html`<section class="shop-card"><h2>Questions for accounts</h2>
+      ${s.questions.filter(r=>r.text||r.plan).map(r=>html`<div class="shop-lane"><div><b>${r.line??'Plan'}</b><p>${r.text??r.plan}</p>
+        ${r.answer?html`<strong>Accounts</strong><p>${r.answer}</p>`:badge('Waiting for an answer','ho')}</div></div>`)}
+    </section>`:nothing}
+    <section class="shop-card"><h2>How it adds up</h2>
     <div class="shop-bars" aria-hidden="true">${[s.you_get,s.delivery_and_weight,s.cash_fee,s.returns_and_extras].map(n=>html`<span style=${'flex:'+Math.max(n,0)}></span>`)}</div>
     ${line('Collected',money(s.collected))}${line('Delivery and weight','−'+money(s.delivery_and_weight))}
     ${line('Cash fee','−'+money(s.cash_fee))}${line('Returns and extras','−'+money(s.returns_and_extras))}
     <details><summary>Show the extras</summary>${line(s.returns+' returns',money(s.returns*s.return_fee))}
       ${line(s.third_tries+' third tries',money(s.third_tries*s.third_try_fee))}${line(s.hand_carried+' hand carried',money(s.hand_carried*s.hand_carried_fee))}</details>
-    ${line('You get',html`<b>KES ${money(s.you_get)}</b>`)}</section>
+    ${s.held?line('On hold',money(s.held)):nothing}
+    ${line('You get',html`<b>${ctx.firm.currency} ${money(s.you_get)}</b>`)}
+    ${s.questioned?html`${line('Awaiting an answer',money(s.questioned))}${line('Available for payout',money(s.you_get-s.questioned))}`:nothing}</section>
     <section class="shop-card"><h2>Next payment</h2><p>${s.next}</p><p>${s.account??'Choose an account'}</p>
       ${s.questions.some(r=>r.state==='call_existing_number')?badge('Waiting for a call','ho'):button('Change account',()=>request(ctx,'new_account'))}</section></aside></div></div>`})
 }

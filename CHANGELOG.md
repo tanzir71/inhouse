@@ -2,6 +2,8 @@
 
 ## In development
 
+- Follow customer questions from the shop's decision to a rider's next step or a return receipt. Show third attempts and returns on statements, let accounts reply to line questions and exclude disputed work from new payouts until answered.
+
 - Connect shop and courier logos, public contact details, message choices and return windows to tracking. Show recent delivery attempts for signed updates on Connect your shop. The demo keeps its example events local.
 
 - Move the existing six tools to a TypeScript server and PostgreSQL. Separate the enterprise archive, deployment, worker, migrations and recovery from the optional startup prototype. Keep the browser demo on synthetic data.

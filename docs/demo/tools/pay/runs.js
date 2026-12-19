@@ -104,16 +104,23 @@ export async function runs(ctx){
   ${tools(search(q,'Find a run'),...open.slice(0,3).map(r=>jump(link(r.id),r.title+' · '+show(r.total),'bt s')))}
   ${grid({columns,rows:rows.filter(r=>includes(r,q.get('q'))),open:inspect,query:q,caption:'Pay runs',roomy:true})}`})
 }
+async function merchantQuestions(ctx,questions){
+  const chosen=await dialog({title:'Questions from shops',body:close=>html`
+    <p>Only disputed lines wait. The rest can go into a pay run.</p>
+    ${questions.map(q=>html`<div class="kv"><div><b>${q.name} · ${q.line??'Plan request'}</b><p>${q.text}</p></div>${button('Answer',()=>close(q),'s')}</div>`)}`})
+  if(chosen?.id)await ask(ctx,'Answer '+chosen.name,html`<p>${chosen.line??'Plan'} · ${chosen.text}</p>${note('Your answer','text')}`,'Send answer','pay.answer_question',d=>({question:chosen.id,text:d.get('text')}))
+}
 export async function merchants(ctx){
   const q=ctx.route.query
   const req=await ctx.act('pay.list_payables',q.get('date')?{due_by:q.get('date')}:{})
   if(!req.ok)return denied(ctx,'pay.list_payables',req.say)
+  const questions=(await ctx.act('pay.list_payables',{questions_only:true})).result??[]
   const data=req.result.filter(r=>includes(r,q.get('q')))
   const selected=q.has('person')?data.find(r=>r.id===q.get('person')):data[0]
   const columns=[col('name','Merchant'),col('owner','Owner',null,2),col('frequency','Pays out',null,2),col('due','Due'),num('parcels','Parcels',number),num('cash','COD collected',show),num('fee','What you keep',show),num('held','Held',show),num('net','Net, '+ctx.firm.currency,show),col('account','Goes to',null,2)]
   const days=Array.from({length:14},(_,i)=>datePlus(ctx,i))
   const next=n=>show(sum(data.filter(r=>r.due<=datePlus(ctx,n)&&r.net>0),'net'))
-  return shell(ctx,{title:'Merchant payables',hint:data.length+' payments',actions:[jump('/pay/rates','Rates and plans','bt'),button('Make a pay run',()=>make(ctx,'merchants'),'p')],body:html`
+  return shell(ctx,{title:'Merchant payables',hint:data.length+' payments',actions:[questions.length?button('Shop questions · '+questions.length,()=>merchantQuestions(ctx,questions)):nothing,jump('/pay/rates','Rates and plans','bt'),button('Make a pay run',()=>make(ctx,'merchants'),'p')],body:html`
     ${metrics([['Due now',next(0)],['By '+datePlus(ctx,7),next(7)],['By '+datePlus(ctx,14),next(14)],['Owed to you',show(-sum(data.filter(r=>r.net<0),'net'))]])}
     ${data.length?bars('Net due each day, '+ctx.firm.currency,days.map(day=>({label:day.slice(8)+'/'+day.slice(5,7),value:sum(data.filter(r=>r.due===day),'net')})),show):nothing}
     ${tools(search(q,'Find a merchant'),html`<label>Due by <input type="date" .value=${q.get('date')||''} @change=${e=>filters({date:e.target.value})}></label>`)}

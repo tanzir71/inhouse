@@ -16,6 +16,10 @@ Keep required permissions, privacy rules, approvals, logging and retry behavior 
 
 Use the existing shop page permission for shop identity and the courier's merchant management permission for the new `parcels.set_courier_page` action. Display only marks attached to a currently published page. The shop contact is a separate public number. Preserve an independent courier notice when a run leaves. The shop's return period defaults to seven days, measured from delivery. Example callback outcomes stay in the browser.
 
+## Delivery and settlement
+
+A failed delivery can return to the hub for another attempt. Once a delivery has completed, a later buyer return needs the shop's decision. Staff record receipt against that request, preserving the original delivery and cash. Use the request as a separate fee source. Charge the third attempt once when actually counted. Exclude a questioned source from new pay runs while accounts prepares an answer. Existing payment records retain their original sources.
+
 ## Initial build
 
 - Publish work directly on main in visitor-first increments. At the owner's request, testing and verification gates run after the full implementation, before release. Existing contracts remain in effect.

@@ -158,7 +158,7 @@ export const PARCEL_FROM =
   " FROM parcel p JOIN merchant m ON m.id=p.merchant_id LEFT JOIN place h ON p.hub_id=h.id\n    LEFT JOIN stop s ON s.rowid=(SELECT max(s1.rowid) FROM stop s1 INNER JOIN run r1 ON s1.run_id=r1.id WHERE s1.parcel_id=p.id AND r1.state<>'closed')\n    LEFT JOIN run r ON r.id=s.run_id LEFT JOIN person d ON d.id=r.rider_id\n    LEFT JOIN try a ON a.rowid=(SELECT max(a1.rowid) FROM try a1 WHERE a1.parcel_id=p.id) "
 
 export const PARCEL_SELECT =
-  'SELECT p.*,m.name AS merchant_name,m.plan,h.name AS hub_name,r.id AS run_id,r.code AS run_code,r.rider_id,d.name AS rider_name,\n    s.id AS stop_id,s.n AS stop,s.eta,s.done_at AS tried_at,a.result,a.paid_by,a.reason,a.photo_id,a.signature,a.at AS attempted_at '
+  'SELECT p.*,m.name AS merchant_name,m.plan,h.name AS hub_name,r.id AS run_id,r.code AS run_code,r.rider_id,d.name AS rider_name,\n    s.id AS stop_id,s.n AS stop,s.eta,s.done_at AS tried_at,EXISTS(SELECT 1 FROM return_ask ra WHERE ra.parcel_id=p.id AND ra.answer=\'yes\' AND ra.received_at IS NULL) AS return_due,(SELECT b.answer FROM problem b WHERE b.parcel_id=p.id AND b.answered_at IS NOT NULL ORDER BY b.answered_at DESC LIMIT 1) AS answer,a.result,a.paid_by,a.reason,a.photo_id,a.signature,a.at AS attempted_at '
 
 export function parcelScope(c: Context): any {
   const link = c.who.link ?? null
@@ -211,6 +211,9 @@ export function parcelView(c: Context, row: Row, rider: boolean = false): any {
     'changed_at',
     'attempted_at',
     'return_requested',
+    'return_due',
+    'instructions',
+    'answer',
   ])
   out = defaults(out, {
     id: row.code,
@@ -361,7 +364,9 @@ export async function trackOrder(c: Context): Promise<Row> {
   if (c.who.link != null) {
     return await trackingView(c, p, c.who.link.proof ? 'code' : 'link')
   }
-  return { parcel: parcelView(c, p), history: await history(c, p) }
+  const receipt = await c.db.one('SELECT answer,answered_at,received_at FROM return_ask WHERE parcel_id=?',[p.id])
+  const issue = await c.db.one('SELECT answer,cost,answered_at FROM problem WHERE parcel_id=? AND answered_at IS NOT NULL ORDER BY answered_at DESC LIMIT 1',[p.id])
+  return { parcel: {...parcelView(c,p),receipt,issue}, history: await history(c, p) }
 }
 
 export async function moveParcel(
@@ -752,7 +757,20 @@ export async function editOrder(c: Context): Promise<any> {
     'status',
   ]
   if (c.name === 'parcels.return_parcel') {
-    await moveParcel(c, p, 'returning', p.held_by_kind, p.held_by_id, { return_requested: 1 }, i.why)
+    if (!i.why.trim()) bad('Add the handover details.')
+    if (i.received) {
+      if (merchant || !c.who.id) denied()
+      if (p.status === 'delivered') {
+        const request = await c.db.one("SELECT id FROM return_ask WHERE parcel_id=? AND answer='yes' AND received_at IS NULL FOR UPDATE",[p.id])
+        if (!request) bad('This order has no outstanding approved return.')
+        await c.update('return_ask',request.id,{received_at:now(),received_by:c.who.id,receipt_note:i.why})
+        await c.add('custody',{parcel_id:p.id,at:now(),kind:'returned',from_kind:'customer',to_kind:'merchant',to_id:p.merchant_id,note:i.why,by:c.who.id})
+        await parcelNews(c,p,'returned')
+      } else {
+        if (p.status !== 'returning') bad('Start the return before recording receipt.')
+        await moveParcel(c,p,'returned','merchant',p.merchant_id,{done_at:now()},i.why)
+      }
+    } else await moveParcel(c, p, 'returning', p.held_by_kind, p.held_by_id, { return_requested: 1 }, i.why)
   } else if (c.name === 'parcels.mark_paid') {
     if (
       merchant ||

@@ -1,3 +1,4 @@
+import { merchantCharge } from '../../app/rules/statement.js'
 import { Context } from '../actions.js'
 import { type Row, bad, decode, denied, encode, fields, missing, now } from '../core.js'
 import { type Database } from '../database.js'
@@ -54,6 +55,13 @@ export async function pay(c: Context): Promise<any> {
     case 'pay.answer_question':
       return await askPay(c)
     case 'pay.list_payables':
+      if (i.questions_only) return db.all(
+        `SELECT q.id,q.message AS text,q.kind,q.asked_at AS at,m.name,
+                CASE WHEN q.source_id<>p.id THEN 'return-'||p.code ELSE p.code END AS line
+           FROM shop_request q JOIN merchant m ON m.id=q.merchant_id
+           LEFT JOIN parcel p ON p.id=q.parcel_id
+          WHERE q.kind<>'account' AND q.state='open' AND (?::text IS NULL OR q.merchant_id=?)
+          ORDER BY q.asked_at LIMIT 100`,[i.merchant??null,i.merchant??null])
       return await owedToMerchants(c, null, i?.due_by ?? null, i?.merchant ?? null)
     case 'pay.explain':
       return await explainPay(c)
@@ -89,24 +97,28 @@ export async function merchantWork(
   merchant: string | null,
 ): Promise<any> {
   return await db.all(
-    "SELECT p.id,p.merchant_id,p.code,p.their_number,p.recipient,p.status,p.charge,p.rate_version,p.cash,p.paid_first,p.tries,\n        substr(coalesce(p.done_at,p.changed_at,p.made_at),1,10) AS day,m.name,m.owner,m.pays_out,m.plan FROM parcel p JOIN merchant m ON p.merchant_id=m.id\n        WHERE p.status IN ('delivered','returned') AND p.hidden=0 AND (?::text IS NULL OR m.id=?)\n        AND NOT EXISTS(SELECT 1 FROM shop_order so WHERE so.parcel_id=p.id)\n        AND substr(coalesce(p.done_at,p.changed_at,p.made_at),1,10) BETWEEN ? AND ?\n        AND NOT EXISTS(SELECT 1 FROM paid_work w WHERE w.kind='merchant' AND w.source=p.id) ORDER BY day DESC",
+    `SELECT work.id,p.merchant_id,work.code,p.their_number,p.recipient,work.status,p.charge,
+            p.rate_version,p.cash,p.paid_first,work.tries,substr(work.at,1,10) AS day,
+            m.name,m.owner,m.pays_out,m.plan,
+            EXISTS(SELECT 1 FROM shop_request q WHERE q.merchant_id=m.id AND q.source_id=work.id AND q.state='open') AS questioned
+       FROM parcel p JOIN merchant m ON p.merchant_id=m.id
+       CROSS JOIN LATERAL (
+         SELECT p.id,p.code,p.status,p.tries,coalesce(p.done_at,p.changed_at,p.made_at) AS at
+         UNION ALL
+         SELECT a.id,'return-'||p.code,'returned',0,a.received_at
+           FROM return_ask a WHERE a.parcel_id=p.id AND a.received_at IS NOT NULL
+       ) work
+      WHERE p.status IN ('delivered','returned') AND p.hidden=0 AND (?::text IS NULL OR m.id=?)
+        AND NOT EXISTS(SELECT 1 FROM shop_order so WHERE so.parcel_id=p.id)
+        AND substr(work.at,1,10) BETWEEN ? AND ?
+        AND NOT EXISTS(SELECT 1 FROM paid_work w WHERE w.kind='merchant' AND w.source=work.id)
+      ORDER BY day DESC,work.code`,
     [merchant, merchant, from ?? '0000-01-01', to ?? '9999-12-31'],
   )
 }
 
 export function merchantPart(p: Row): Row {
-  const collected = p.status === 'delivered' && !p.paid_first ? p.cash : 0
-  const back = p.status === 'returned'
-  const fee = back ? 14000 : p.charge
-  const net = collected - fee
-  let cashFee: any = back ? 0 : Rules.pct(collected, 1)
-  if (p.plan === 'small_shop') {
-    cashFee -= Rules.pct(cashFee, 10)
-  }
-  if (p.plan === 'large_shop') {
-    cashFee -= Rules.pct(cashFee, 20)
-  }
-  return { collected, fee, net, cashFee, back }
+  return merchantCharge(p)
 }
 
 export async function owedToMerchants(
@@ -121,6 +133,7 @@ export async function owedToMerchants(
   const db = c.db
   const peopleValue: Row = Object.create(null)
   for (let p of values(await merchantWork(db, from, to, merchant))) {
+    if (p.questioned) continue
     m = p.merchant_id
     if (!(peopleValue?.[m] != null)) {
       a = await accountFor(db, m)
@@ -170,6 +183,7 @@ export async function merchantMoney(c: Context): Promise<any> {
   const lines: any[] = []
   const a = await accountFor(db, id)
   const s: Row = {
+    questioned: 0,
     collected: 0,
     delivery_and_weight: 0,
     cash_fee: 0,
@@ -190,19 +204,21 @@ export async function merchantMoney(c: Context): Promise<any> {
   )
   for (let p of values(await merchantWork(db, null, null, id))) {
     part = merchantPart(p)
+    if (part.third) s.third_tries++
+    if (p.questioned) s.questioned += part.net
     s.collected += part.collected
     s.cash_fee += part.cashFee
     if (part.back) {
       s.returns++
     } else {
-      s.delivery_and_weight += part.fee - part.cashFee
+      s.delivery_and_weight += part.fee - part.cashFee - part.third
     }
     item = defaults(
       defaults(
         { id: p.code, recipient: c.may('parcels.read_names', p) ? p.recipient : 'Customer' },
-        fields(p, ['their_number', 'status', 'rate_version']),
+        fields(p, ['their_number', 'status', 'rate_version','questioned']),
       ),
-      fields(part, ['collected', 'fee', 'net']),
+      fields(part, ['collected', 'fee', 'net','third','cashFee']),
     )
     if (c.input.order != null && values([p.code, p.their_number]).includes(c.input.order)) {
       return item
@@ -213,7 +229,7 @@ export async function merchantMoney(c: Context): Promise<any> {
     missing()
   }
   const questions = await db.all(
-    'SELECT q.id,p.code AS line,q.message AS text,q.state,q.answer FROM shop_request q LEFT JOIN parcel p ON q.parcel_id=p.id WHERE q.merchant_id=? ORDER BY q.asked_at DESC',
+    `SELECT q.id,CASE WHEN q.source_id<>p.id THEN 'return-'||p.code ELSE p.code END AS line,q.message AS text,q.state,q.answer,q.kind FROM shop_request q LEFT JOIN parcel p ON q.parcel_id=p.id WHERE q.merchant_id=? ORDER BY q.asked_at DESC`,
     [id],
   )
   return defaults(defaults(defaults(s, Rules.merchant_statement(s)), { lines, questions }), {

@@ -16,7 +16,7 @@ function runInfo(ctx,run){
   const done=rows.filter(p=>p.tried_run===run.id||['delivered','failed'].includes(p.status))
   const link=ctx.state.tables.links.findLast(l=>l.record===run.id&&l.kind==='rider'&&!l.revoked)
   const rider=ctx.state.tables.rider.find(r=>r.company===run.company&&r.id===run.rider)
-  const info={...run,stops:rows.map(p=>ctx.who.link?select(p,['id','address','area','recipient','phone','lat','lng','contents','note','cash','paid','weight_g','merchant_name','status','result','paid_by','tried_run','version','stop','detail','landmark','time','tries']):safeParcel(ctx,p)),
+  const info={...run,stops:rows.map(p=>ctx.who.link?select(p,['id','address','area','recipient','phone','lat','lng','contents','note','instructions','answer','cash','paid','weight_g','merchant_name','status','result','paid_by','tried_run','version','stop','detail','landmark','time','tries']):safeParcel(ctx,p)),
     cash,done:done.length,vehicle:rider?.vehicle,limit:rider?.cash_limit??6000000,holding:rider?.cash_held??0,
     link:link?.id,first:rider?.first}
   return info
@@ -33,7 +33,8 @@ function plan(ctx){
   const riders=rows('rider').filter(r=>!r.paused&&r.state!=='Off'&&r.hub===hub.id)
   const current=rows('run').filter(r=>r.hub===hub.id&&live.includes(r.state))
   const replace=new Set(current.map(r=>r.id))
-  const parcels=rows('parcel').filter(p=>p.hub===hub.id&&p.status==='at_hub'&&(!p.run||replace.has(p.run))&&(!p.day||p.day<=ctx.at.slice(0,10)))
+  const closed=new Set(rows('run').filter(r=>r.state==='closed').map(r=>r.id))
+  const parcels=rows('parcel').filter(p=>p.hub===hub.id&&p.status==='at_hub'&&(!p.run||replace.has(p.run)||closed.has(p.run))&&(!p.day||p.day<=ctx.at.slice(0,10)))
   const maxMinutes=minutes(input.back_by??'21:00')-minutes(input.leaves_at)
   if(maxMinutes<=0)invalid('Leave before the end of the shift.')
   const {runs,left}=planRuns(hub,parcels,riders,{capacity:input.max_parcels,maxMinutes})

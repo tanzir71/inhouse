@@ -88,6 +88,8 @@ export async function runView(c: Context, run: Row): Promise<any> {
         'lng',
         'contents',
         'note',
+        'instructions',
+        'answer',
         'cash',
         'paid',
         'weight_g',

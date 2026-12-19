@@ -336,7 +336,7 @@ export async function askPay(c: Context): Promise<Row> {
   const db = c.db
   const i = c.input
   if (c.name === 'pay.answer_question') {
-    q = await db.row('shop_request', i.question)
+    q = await db.lockedRow('shop_request', i.question)
     if (q) {
       if (q.kind === 'account' || q.state !== 'open') {
         missing()
@@ -359,14 +359,20 @@ export async function askPay(c: Context): Promise<Row> {
   const id = c.shopId()
   let parcelValue = null
   if (i?.line != null) {
-    parcelValue =
-      (await db.one('SELECT id FROM parcel WHERE (id=? OR code=?) AND merchant_id=?', [i.line, i.line, id])) ??
-      missing()
+    const returned = i.line.startsWith('return-')
+    const lookup = returned ? i.line.slice(7) : i.line
+    parcelValue = (await db.one('SELECT id FROM parcel WHERE (id=? OR code=?) AND merchant_id=? FOR UPDATE',[lookup,lookup,id])) ?? missing()
+    parcelValue.source = returned
+      ? (await db.value('SELECT id FROM return_ask WHERE parcel_id=? AND received_at IS NOT NULL',[parcelValue.id])) || missing()
+      : parcelValue.id
+    if (await db.value("SELECT 1 FROM shop_request WHERE merchant_id=? AND source_id=? AND state='open'",[id,parcelValue.source]))
+      bad('There is already an open question about this line.')
   }
   q = await c.add('shop_request', {
     merchant_id: id,
     kind: i?.plan != null ? 'plan' : 'line',
     parcel_id: parcelValue?.id ?? null,
+    source_id: parcelValue?.source ?? null,
     message: i?.text ?? i.plan,
     asked_by: c.who.id,
     asked_at: now(),

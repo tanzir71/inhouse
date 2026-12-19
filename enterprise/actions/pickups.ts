@@ -215,7 +215,7 @@ export async function problems(c: Context): Promise<any> {
       args.push(i.why)
     }
     items = await db.all(
-      'SELECT b.*,p.code FROM problem b JOIN parcel p ON b.parcel_id=p.id WHERE (' +
+      'SELECT b.*,p.code,EXISTS(SELECT 1 FROM return_ask ra WHERE ra.problem_id=b.id) AS is_return FROM problem b JOIN parcel p ON b.parcel_id=p.id WHERE (' +
         scope +
         ') AND ' +
         state +
@@ -227,7 +227,7 @@ export async function problems(c: Context): Promise<any> {
       names = c.may('parcels.read_names', p) && (!(c.who.assistant != null) || c.who.assistant.names_and_phones)
       return defaults(fields(issue, ['id', 'why', 'answer', 'cost', 'answered_at']), {
         parcel: issue.code,
-        order: parcelView(c, p),
+        order: {...parcelView(c, p),issue_id:issue.id,is_return:issue.is_return,issue_kind:issue.why},
         reason: names ? issue.found : String(issue.why).replaceAll('_', ' '),
         due: issue.answer_by,
       })
@@ -244,13 +244,18 @@ export async function problems(c: Context): Promise<any> {
   for (let id of values(many(i.parcels))) {
     p = await parcel(c, id)
     issue = await db.one(
-      'SELECT * FROM problem WHERE parcel_id=? AND answered_at IS NULL ORDER BY opened_at LIMIT 1',
-      [p.id],
+      'SELECT * FROM problem WHERE parcel_id=? AND (?::text IS NULL OR id=?) AND answered_at IS NULL ORDER BY opened_at LIMIT 1 FOR UPDATE',
+      [p.id,i.issues?.[id]??null,i.issues?.[id]??null],
     )
     back = answer === 'bring_back'
-    if (!issue && (!back || p.return_requested)) {
+    if (!issue && (i.issues?.[id] || !back || p.return_requested || ['returned','returning','cancelled','delivered'].includes(p.status))) {
       fail('conflict', 'Someone already answered. Open the list again.')
     }
+    const request = issue && await db.one('SELECT * FROM return_ask WHERE problem_id=? AND answer IS NULL FOR UPDATE',[issue.id])
+    if (request && (!c.who.merchant || !['bring_back','decline_return'].includes(answer)))
+      bad('Ask the shop to accept or decline this return.')
+    if (!request && answer === 'decline_return') bad('Choose a return request.')
+    if (p.status === 'delivered' && !request) bad('Reply to the customer on this delivered order.')
     fee = Rules.what_an_answer_costs({ tries_used: p.tries, answer })
     if (fee?.refused != null) {
       bad('Three delivery attempts have already been used.')
@@ -264,7 +269,10 @@ export async function problems(c: Context): Promise<any> {
           : answer === 'bring_back'
             ? { return_requested: 1 }
             : { want_day: i?.day ?? null, want_slot: i?.slot ?? null }
-    if (p.status === 'failed' || (back && p.status === 'at_hub')) {
+    if (request) {
+      await c.update('return_ask',request.id,{answer:back?'yes':'no',answered_by:c.who.id,answered_at:now()})
+      if (back) await c.update('parcel',p.id,{return_requested:1})
+    } else if (p.status === 'failed' || (back && p.status === 'at_hub')) {
       await moveParcel(
         c,
         p,
@@ -300,10 +308,6 @@ export async function problems(c: Context): Promise<any> {
         }),
       )
     }
-    await db.sql(
-      'UPDATE return_ask SET answer=?,answered_by=?,answered_at=? WHERE parcel_id=? AND answer IS NULL',
-      [back ? 'yes' : 'no', c.who.id, now(), p.id],
-    )
     result.push({ id, cost })
   }
   return result

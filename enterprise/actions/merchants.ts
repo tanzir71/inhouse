@@ -610,6 +610,13 @@ export async function messages(c: Context): Promise<any> {
     }
     return await c.update('message_rule', i.step, data, 'step')
   }
+  if (!i.text?.trim()) bad('Write the message before sending.')
+  if (c.name === 'parcels.answer_customer' && i.problem) {
+    const p = await parcel(c,i.parcel)
+    const issue = await db.one("SELECT id FROM problem WHERE id=? AND parcel_id=? AND why='asked' AND answered_at IS NULL AND NOT EXISTS(SELECT 1 FROM return_ask WHERE problem_id=problem.id) FOR UPDATE",[i.problem,p.id])
+    if (!issue) bad('This question is already answered or needs a return decision.')
+    await c.update('problem',issue.id,{answer:'replied',answered_at:now(),answered_by:c.who.id,answered_by_kind:c.who.merchant?'merchant':'staff'})
+  }
   const ids = many(i?.parcels ?? [i.parcel])
   for (let codeValue of values(ids)) {
     await queueCustomer(c, await parcel(c, codeValue), i.text)

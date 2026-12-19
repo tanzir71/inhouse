@@ -157,7 +157,7 @@ export async function depot(c: Context): Promise<any> {
     })
   }
   if (p.status === 'new') {
-    p = (await moveParcel(c, p, 'picked_up', 'hub', id, { picked_up_at: now() })) + p
+    p = { ...p, ...await moveParcel(c, p, 'picked_up', 'hub', id, { picked_up_at: now() }) }
   }
   if (p.status === 'between_hubs' && p.held_by_kind === 'bag') {
     await db.sql('UPDATE bag_parcel SET scanned_in_at=? WHERE bag_id=? AND parcel_id=?', [

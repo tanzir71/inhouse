@@ -18,7 +18,7 @@ const columns=[
   {key:'hubs',label:'Hubs',priority:4,render:r=>html`<span class="hub-chain" title=${r.hubs?.join(' to ')}>${r.hubs?.map(v=>html`<span>${v}</span>`)}</span>`},
   {key:'cash',label:'Collect',numeric:true,render:r=>preview(money(r.cash),r.cash?'COD':'Prepaid')},
   {key:'price',label:'Charge',priority:4,numeric:true,render:r=>money(r.service_fee??r.price)},
-  {key:'status',label:'Status',render:r=>preview(statusBadge(r),r.info)},
+  {key:'status',label:'Status',render:r=>preview(statusBadge(r),r.return_due?'Shop approved a return':r.info)},
   {key:'run',label:'Run and rider',priority:2,render:r=>r.run?preview(r.run,r.rider_name):html`<span class="mu">Not assigned</span>`},
   {key:'details',label:'',sort:false,priority:3,render:r=>iconButton('right','Open '+r.id,()=>go('/parcels/orders/'+r.id))}
 ]
@@ -42,7 +42,8 @@ export async function orders(ctx){
     filters({picked:[...selected].filter(id=>id&&id!=='none').join(',')||'none'})
   }
   const day=q.get('placed'),age=q.get('age'),source=q.get('source'),destination=q.get('destination')
-  const display=rows.filter(p=>(!q.has('sort_hub')||Boolean(p.sorting)===(q.get('sort_hub')==='yes'))&&
+  const due=rows.filter(p=>p.return_due||p.status==='returning')
+  const display=rows.filter(p=>(!q.has('returns')||due.includes(p))&&(!q.has('sort_hub')||Boolean(p.sorting)===(q.get('sort_hub')==='yes'))&&
     (!day||p.created_at?.slice(0,10)===day)&&(!age||Date.parse(ctx.now)-Date.parse(p.created_at)>=Number(age)*3600000)&&
     (!source||p.hubs?.[0]===source)&&(!destination||p.hubs?.at(-1)===destination))
   const filter=(key,label,values)=>html`<label class="f">${label}<select aria-label=${label} @change=${e=>filters({[key]:e.target.value,page:null,picked:'none'})}>
@@ -52,7 +53,7 @@ export async function orders(ctx){
   const exportRows=()=>download('orders.csv',csv([['Parcel','Order','Merchant','Recipient','Phone','Address','Area','Cash','Status'],...list.map(r=>[r.id,r.their_number,r.merchant_name,r.recipient,r.phone,r.address,r.area,r.cash/100,statusOf(r)])]))
   const merchants=[...new Map(rows.map(row=>[row.merchant,row.merchant_name])).entries()]
   return shell(ctx,{title:'Orders',selected:'/parcels/orders',hint:(ctx.demo?'Kilimani hub':ctx.firm.city)+' · '+number(display.length)+' orders, '+ctx.firm.currency+' '+money(sum(display,'cash'))+' to collect',
-    actions:[button('Paste orders',()=>pickSheet(ctx,true)),button('Upload a file',()=>pickSheet(ctx)),button('New order',()=>newOrder(ctx),'p','plus')],
+    actions:[due.length||q.has('returns')?button(q.has('returns')?'Show all':'Awaiting return · '+due.length,()=>filters({returns:q.has('returns')?null:'yes',page:null,picked:'none'})):nothing,button('Paste orders',()=>pickSheet(ctx,true)),button('Upload a file',()=>pickSheet(ctx)),button('New order',()=>newOrder(ctx),'p','plus')],
     counts:{'/parcels/orders':total},
     body:html`<div class="kp parcel-stages">${summary.map(([name,state,sort])=>{
       const matches=rows.filter(row=>row.status===state&&(sort==null||!!row.sorting===sort))

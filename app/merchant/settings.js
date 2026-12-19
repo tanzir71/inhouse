@@ -137,7 +137,7 @@ async function issueKey(ctx){
   if(answer?.ok){await secret(answer.result.secret);ctx.refresh()}
 }
 async function callbacks(ctx,page){
-  const news=page.news[0],items=['made','picked_up','on_run','failed','delivered','returning']
+  const news=page.news.find(n=>n.on)??page.news[0],items=['made','picked_up','at_hub','between_hubs','on_run','failed','delivered','returning','returned','cancelled']
   const result=await dialog({title:'Hear about changes',yes:'Save and issue signing key',body:html`<p>Only the parcel number, state and time are sent. ${ctx.demo?'No requests leave this demo.':''}</p>
     <label class="field">Public HTTPS address<input type="url" name="url" .value=${news?.url??''} required></label>
     ${toggle('on','Send changes',news?.on??true)}${items.map(k=>toggle(k,k.replaceAll('_',' '),news?.events?.includes(k)??true))}`,

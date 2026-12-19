@@ -97,9 +97,11 @@ function changeTime(ctx){
   const issue=ctx.state.tables.problem?.find(r=>r.company===p.company&&r.parcel===p.id&&r.state==='open')
   if(issue){
     if(p.tries>=3)invalid('Please contact the courier about this parcel.')
-    ctx.put('problem',{id:issue.id,answer:'customer_picks',day:ctx.input.day,slot:ctx.input.slot,state:'answered',answered_by:'customer',answered_at:ctx.at},{internal:true})
+    ctx.put('problem',{id:issue.id,answer:'customer_picks',cost:p.tries===2?10000:0,day:ctx.input.day,slot:ctx.input.slot,state:'answered',answered_by:'customer',answered_at:ctx.at},{internal:true})
   }
-  ctx.put('parcel',{id:p.id,...ctx.input,time:slotLabel[ctx.input.slot]})
+  const reschedule=p.status==='failed'?{status:'at_hub',held_by:p.hub}:{}
+  if(p.status==='failed')ctx.put('custody',{parcel:p.id,merchant:p.merchant,at:ctx.at,status:'at_hub',holder:p.hub,event:'Customer chose a new time'},{internal:true})
+  ctx.put('parcel',{id:p.id,...reschedule,...ctx.input,time:slotLabel[ctx.input.slot]})
   return {day:ctx.input.day,slot:ctx.input.slot}
 }
 function feedback(table){
@@ -110,8 +112,8 @@ function feedback(table){
     if(table==='how_it_went'&&(!show.rating||p.status!=='delivered'))invalid('Rating is unavailable.')
     const prior=ctx.state.tables.return_ask?.find(r=>r.parcel===p.id&&!r.closed)
     if(table==='return_ask'&&(!show.returns||p.status!=='delivered'||returnWindow(p.attempted_at??p.created_at,page?.return_days,ctx.at,prior)?.state!=='available'))invalid('Ask the shop about its return policy.')
-    ctx.put(table,{...ctx.input,parcel:p.id,merchant:p.merchant,state:'open',at:ctx.at},{internal:true})
-    if(table==='return_ask')ctx.put('problem',{parcel:p.id,merchant:p.merchant,state:'open',why:'asked',reason:'Return requested · '+ctx.input.why,at:ctx.at},{internal:true})
+    const saved=ctx.put(table,{...ctx.input,parcel:p.id,merchant:p.merchant,state:'open',at:ctx.at},{internal:true})
+    if(table==='return_ask')ctx.put('problem',{parcel:p.id,merchant:p.merchant,state:'open',return_id:saved.id,why:'asked',reason:'Return requested · '+ctx.input.why,at:ctx.at},{internal:true})
     return {saved:true}
   }}
 }

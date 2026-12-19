@@ -3,7 +3,7 @@ import {custody,safeParcel,invalid,select} from '../tools/parcels/actions.js'
 import {priceOfParcel,answerCost,orderKey} from '../rules/price.js'
 import {areas} from '../tools/parcels/fields.js'
 import {missing,refuse} from '../core/schema.js'
-import {merchantStatement} from '../rules/statement.js'
+import {merchantStatement,merchantCharge} from '../rules/statement.js'
 import {day,after} from '../core/clock.js'
 
 const unique=list=>[...new Set(list)]
@@ -42,7 +42,7 @@ function problems(ctx){
   const {state,why}=ctx.input
   return ctx.rows('problem').filter(r=>(r.state==='open'?'waiting':r.state)===state&&(!why||why===r.why)).map(r=>{
     const parcel=safeParcel(ctx,ctx.get('parcel',r.parcel))
-    return {...r,order:parcel,reason:r.reason??r.text,why:r.why??'asked'}
+    return {...r,order:{...parcel,issue_id:r.id,is_return:!!r.return_id,issue_kind:r.why??'asked'},reason:r.reason??r.text,why:r.why??'asked'}
   })
 }
 function answer(ctx){
@@ -53,7 +53,21 @@ function answer(ctx){
   const answered=[]
   for(const id of unique(limited(ctx.input.parcels))){
     const p=ctx.get('parcel',id)
-    const issue=ctx.rows('problem').find(r=>r.parcel===id&&r.state==='open')
+    const chosen=ctx.input.issues?.[id]
+    const issue=ctx.rows('problem').find(r=>r.parcel===id&&r.state==='open'&&(!chosen||chosen===r.id))
+    if(chosen&&!issue)refuse('conflict','Someone already answered. Open the list again.')
+    if(issue?.return_id){
+      if(!ctx.who.merchant||!['bring_back','decline_return'].includes(answer))invalid('The shop must accept or decline this return.')
+      const accepted=answer==='bring_back'
+      const cost=accepted?14000:0
+      ctx.put('return_ask',{id:issue.return_id,state:accepted?'accepted':'declined',answer:accepted?'yes':'no',answered_at:ctx.at})
+      ctx.put('problem',{id:issue.id,answer,cost,state:accepted?'coming_back':'answered',answered_at:ctx.at,answered_by:ctx.who.id})
+      if(accepted)ctx.put('parcel',{id,return_requested:true})
+      answered.push({id,cost})
+      continue
+    }
+    if(answer==='decline_return'||p.status==='delivered')invalid('Choose a return request or reply to the customer.')
+
     if(!issue&&answer!=='bring_back')refuse('conflict','This one already has an answer. Open the list again.')
     if(answer==='bring_back'&&['returned','returning','cancelled'].includes(p.status))invalid('This parcel is already coming back or cancelled.')
     const {cost,refused}=answerCost({answer,tries_used:p.tries})
@@ -68,7 +82,6 @@ function answer(ctx){
     if(p.status==='failed'||back&&p.status==='at_hub')custody(ctx,p,back?'returning':'at_hub',p.hub,changes,answer.replaceAll('_',' '))
     else ctx.put('parcel',{id,...changes,return_requested:back})
     ctx.put('problem',{id:issue?.id,parcel:id,merchant:p.merchant,answer,cost,state:back?'coming_back':'answered',answered_at:ctx.at,answered_by:ctx.who.id})
-    for(const req of ctx.rows('return_ask').filter(r=>r.parcel===id&&r.state==='open'))ctx.put('return_ask',{id:req.id,state:back?'accepted':'declined'})
     answered.push({id,cost})
   }
   ctx.says='Answered for '+answered.length+' parcels'
@@ -209,17 +222,37 @@ function news(ctx){
 export function explainShop(ctx){
   const merchant=shop(ctx)
   const summary=ctx.rows('shop_statement').find(r=>r.merchant===merchant.id)??{collected:0,delivery_and_weight:0,cash_fee:0,returns:0,return_fee:14000,third_tries:0,third_try_fee:10000,hand_carried:0,hand_carried_fee:8000}
-  const lines=ctx.rows('parcel').filter(p=>p.merchant===merchant.id&&['delivered','returning','returned'].includes(p.status)).map(p=>{
-    const fee=p.return_fee??(p.status==='delivered'?p.price:14000)
-    const collected=p.status==='delivered'?p.cash:0
-    return {id:p.id,their_number:p.their_number,recipient:safeParcel(ctx,p).recipient,status:p.status,collected,fee,net:collected-fee}
-  })
+  const questions=ctx.rows('pay_question').filter(q=>q.merchant===merchant.id)
+  const parcels=ctx.rows('parcel').filter(p=>p.merchant===merchant.id&&!p.shop)
+  const receipts=ctx.rows('return_ask').filter(r=>r.merchant===merchant.id&&r.received_at&&!r.pay_line)
+  const lines=[]
+  for(const p of parcels){
+    if(!['delivered','returned'].includes(p.status))continue
+    const parts=p.pay_line?[]:[p]
+    if(receipts.some(r=>r.parcel===p.id))parts.push({...p,id:'return-'+p.id,status:'returned',tries:0})
+    for(const item of parts){
+      const questioned=questions.some(q=>q.line===item.id&&q.state==='open')
+      lines.push({id:item.id,their_number:p.their_number,recipient:safeParcel(ctx,p).recipient,status:item.status,questioned,...merchantCharge(item)})
+    }
+  }
   if(ctx.input.order)return lines.find(r=>r.id===ctx.input.order||r.their_number===ctx.input.order)??missing()
-  return {...summary,...merchantStatement(summary),lines,questions:ctx.rows('pay_question').filter(q=>q.merchant===merchant.id)}
+  const totals={...summary,questioned:0}
+  for(const r of lines){
+    if(r.questioned)totals.questioned+=r.net
+    if(summary.id&&!r.id.startsWith('return-')&&!parcels.find(p=>p.id===r.id)?.changed_by)continue
+    totals.collected+=r.collected
+    if(r.back)totals.returns++
+    else totals.delivery_and_weight+=r.fee-r.cashFee-r.third
+    if(r.third)totals.third_tries++
+    totals.cash_fee+=r.cashFee
+  }
+  return {...totals,...merchantStatement(totals),lines,questions}
+
 }
 function question(ctx){
   const merchant=shop(ctx),{line,account,plan,text}=ctx.input
-  if(line&&ctx.get('parcel',line).merchant!==merchant.id)missing()
+  if(line&&ctx.get('parcel',line.replace(/^return-/, '')).merchant!==merchant.id)missing()
+  if(line&&ctx.rows('pay_question').some(q=>q.line===line&&q.state==='open'))invalid('This question is already with accounts.')
   if(account&&(ctx.who.key||ctx.who.assistant||ctx.options.via!=='page'))invalid('The owner must ask for an account change in person.')
   const state=account?'call_existing_number':'open'
   const saved=ctx.put('pay_question',{merchant:merchant.id,line,text,plan,account,at:ctx.at,state})
