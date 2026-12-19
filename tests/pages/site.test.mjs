@@ -2,7 +2,24 @@ import test from 'node:test'
 import {launch,staticServer} from './screens.mjs'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
+import sharp from 'sharp'
 import {gzipSync} from 'node:zlib'
+
+test('Published WebP previews are identical to the double-resolution demo captures',async()=>{
+  const routes=JSON.parse(fs.readFileSync('app/routes.json','utf8'))
+  const files=fs.readdirSync('site/screens').filter(file=>file.endsWith('.webp'))
+  assert.ok(files.length)
+  for(const file of files){
+    const route=routes.find(([key])=>key.replace('/','-')+'.webp'===file)
+    assert.ok(route,file)
+    const phone=route[2]==='phone'||file.includes('-phone-')
+    const bytes=fs.readFileSync('site/screens/'+file)
+    assert.ok(bytes.equals(fs.readFileSync('docs/screens/'+file)),file)
+    const {width,height,format}=await sharp(bytes).metadata()
+    assert.equal(format,'webp',file)
+    assert.deepEqual([width,height],phone?[600,1240]:[2880,1800],file)
+  }
+})
 
 test('Website, catalogue, keyboard navigation, and the six tool previews',{timeout:140000},async t=>{
   const server=await staticServer()

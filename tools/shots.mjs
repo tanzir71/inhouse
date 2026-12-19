@@ -1,4 +1,5 @@
 import fs from 'node:fs/promises'
+import sharp from 'sharp'
 import {chromium} from 'playwright'
 
 const root=new URL(process.argv[2]??'http://127.0.0.1:8172/demo/')
@@ -25,9 +26,10 @@ try{
       if(failures.length)throw Error(row[0]+' failed to load '+failures.join(', '))
       if(!await page.evaluate(()=>[...document.querySelectorAll('link[rel=stylesheet]')].every(link=>link.sheet)))throw Error('Missing styles on '+row[0])
       if(await page.getByText(/Couldn’t open the page|You can’t open this page|Check the connection and try again|That page isn’t here/).count())throw Error(row[0])
-      const client=await page.context().newCDPSession(page)
-      const {data}=await client.send('Page.captureScreenshot',{format:'webp',quality:91,captureBeyondViewport:false})
-      await fs.writeFile('site/screens/'+file,Buffer.from(data,'base64'))
+      const capture=await page.screenshot({scale:'device',animations:'disabled'})
+      const {data,info}=await sharp(capture).webp({quality:91,smartSubsample:true}).toBuffer({resolveWithObject:true})
+      if(info.width!==viewport.width*2||info.height!==viewport.height*2)throw Error('Expected a double-resolution preview for '+row[0])
+      await fs.writeFile('site/screens/'+file,data)
     }finally{await page.close()}
   }
 }finally{await browser.close()}
