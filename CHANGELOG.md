@@ -2,6 +2,8 @@
 
 ## In development
 
+- Open the exact holds for a case, record how a cash difference was settled and track final pay after someone leaves. Show outstanding runs, cash differences, holds and transfers before recording the settlement reference.
+
 - Edit a shop's delivery details in Visits and carry its ID into earlier purchases in Plan. Save a delivery photo, review short, extra, damaged and returned cases, and export what was taken in and owed.
 
 - Follow customer questions from the shop's decision to a rider's next step or a return receipt. Show third attempts and returns on statements, let accounts reply to line questions and exclude disputed work from new payouts until answered.

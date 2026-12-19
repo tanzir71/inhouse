@@ -64,6 +64,13 @@ export async function cash(c: Context): Promise<any> {
     }
     return { bags, gaps, runs }
   }
+  if (c.name === 'parcels.settle_gap') {
+    const gap = (await db.row('cash_gap',i.gap)) ?? missing()
+    const run = (await db.row('run',gap.run_id)) ?? missing()
+    await runRow(c,run.code)
+    if (gap.settled_at || !i.how.trim()) bad('Choose an open difference and give the settlement reference.')
+    return c.update('cash_gap',gap.id,{settled_at:now(),settled_how:i.how.trim()})
+  }
   if (c.name === 'parcels.bank_cash') {
     list = many(i.bags)
     for (let id of values(list)) {
@@ -95,7 +102,7 @@ export async function cash(c: Context): Promise<any> {
       bad('The rider must count first. Someone else counts at the hub.')
     }
     if (
-      nonempty(values(Object.keys(i.notes)).filter((item) => !values([50, 100, 200, 500, 1000]).includes(item))) ||
+      nonempty(values(Object.keys(i.notes)).filter((item) => !values([50, 100, 200, 500, 1000]).includes(Number(item)))) ||
       (i?.coins ?? 0) < 0
     ) {
       bad('Use the note values on the cash page.')

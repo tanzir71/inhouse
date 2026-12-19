@@ -45,6 +45,9 @@ export async function pay(c: Context): Promise<any> {
     case 'pay.add_correction':
     case 'pay.close_month':
       return await ledgerActions(c)
+    case 'pay.list_final':
+    case 'pay.settle_final':
+      return finalPay(c)
     case 'pay.list_people':
       return await payPeople(c)
     case 'pay.change_account':
@@ -459,4 +462,30 @@ export async function explainPay(c: Context): Promise<any> {
   }
   r = (await db.row('pay_run', i.run)) ?? missing()
   return defaults(await runSummary(db, r), { lines: rows, questions, formats: await payFormats(db) })
+}
+
+async function finalPay(c: Context) {
+  const {db,input:i}=c
+  const people=await db.all(`SELECT p.id,p.name,s.value,
+    (SELECT count(*) FROM cash_gap WHERE person_id=p.id AND settled_at IS NULL) AS gaps,
+    (SELECT count(*) FROM run r WHERE rider_id=p.id AND (r.state<>'closed' OR NOT EXISTS
+       (SELECT 1 FROM paid_work w WHERE w.kind='rider' AND w.source=r.id))) AS runs,
+    (SELECT coalesce(sum(unclear),0) FROM hold WHERE owner_id=p.id AND released_at IS NULL) AS held
+    FROM person p JOIN setting s ON s.name='last_pay_'||p.id
+    WHERE p.company_id=? AND p.state='left' AND (?::text IS NULL OR p.id=?) ORDER BY p.left_on DESC`,
+    [c.who.company,i.person??null,i.person??null])
+  const rows:Row[]=[]
+  for(const p of people){
+    const lines=await db.all(`SELECT pay_run_id AS run,amount,state,reference FROM pay_line
+      WHERE owner_id=? AND owner_kind IN ('rider','staff') AND amount>0 AND state<>'arrived'`,[p.id])
+    rows.push({...fields(p,['id','name','gaps','runs','held']),...decode(p.value),lines})
+  }
+  if(c.name==='pay.list_final')return rows
+  const row=rows[0]??missing()
+  if(row.state!=='needs_count'||row.gaps||row.runs||row.held||row.lines.length)
+    bad('Finish the cash counts, runs, holds and payments before closing final pay.')
+  if(!i.reference.trim())bad('Give a payment reference or explain why nothing is due.')
+  const record={by:row.by,last_day:row.last_day,state:'settled',reference:i.reference.trim(),settled_at:now(),settled_by:c.who.id}
+  await db.set('last_pay_'+row.id,record)
+  return record
 }

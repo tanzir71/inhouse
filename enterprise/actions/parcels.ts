@@ -72,6 +72,7 @@ export async function parcels(c: Context): Promise<any> {
       return await dispatchRuns(c)
     case 'list_cash':
     case 'count_cash':
+    case 'settle_gap':
     case 'close_cash':
     case 'bank_cash':
       return await cash(c)

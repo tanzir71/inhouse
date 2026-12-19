@@ -27,7 +27,26 @@
 <nav aria-label="Main"><a href="../parcels/">Parcels</a><a href="../pay/">Pay</a><a href="../visits/">Visits</a><a href="../plan/">Plan</a><a href="../checks/">Checks</a><a href="../access/">Access</a><a href="../use-cases/">Use cases</a><a href="../#assistants">For assistants</a><a href="../security/">Security</a><a href="../#prices">Prices</a><a href="../guide/">Docs</a><a href="https://github.com/tanzir71/inhouse">GitHub</a></nav></details>
 </div></header><main id="content" class="container"><div class="guide"><aside><nav aria-label="On this page"><a href="#parcels">Parcels</a><a href="#pay">Pay</a><a href="#visits">Visits</a><a href="#plan">Plan</a><a href="#checks">Checks</a><a href="#access">Access</a></nav></aside><div><h1>Action schema</h1><p>Each entry gives the action name, permission and inputs. The list describes the intended interface. See the release status on each tool’s page.</p>
   <p><a href="https://github.com/tanzir71/inhouse/blob/main/contracts/actions.json">Read the JSON file</a></p>
-  <div class="search"><label for="filter-actions">Find an action</label><input type="search" id="filter-actions" placeholder="Try orders or approve"><span id="matches" role="status">205 actions</span></div><section class="action-group" id="parcels"><h2>Parcels</h2><article id="parcels.set_courier_page" data-action>
+  <div class="search"><label for="filter-actions">Find an action</label><input type="search" id="filter-actions" placeholder="Try orders or approve"><span id="matches" role="status">208 actions</span></div><section class="action-group" id="parcels"><h2>Parcels</h2><article id="parcels.settle_gap" data-action>
+    <h3><a href="#parcels.settle_gap">Settle a cash difference</a></h3><code>parcels.settle_gap</code><p>Record how this difference was reconciled. Keep both counts and any existing payment unchanged.</p>
+    <dl><dt>Action</dt><dd>Needs a yes</dd><dt>Permission</dt><dd>parcels.cash.approve</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>Yes</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (2)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;gap&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;how&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;gap&quot;,
+    &quot;how&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="parcels.set_courier_page" data-action>
     <h3><a href="#parcels.set_courier_page">Set the courier name, mark and contact details</a></h3><code>parcels.set_courier_page</code><p>Choose the identity shown on merchant and customer pages.</p>
     <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>parcels.merchants.change</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>parcels.set_courier_page</dd></dl>
     <details><summary>Inputs (5)</summary><pre>{
@@ -1555,7 +1574,29 @@
     &quot;why&quot;
   ],
   &quot;additionalProperties&quot;: false
-}</pre></details></article></section><section class="action-group" id="pay"><h2>Pay</h2><article id="pay.adjust_line" data-action>
+}</pre></details></article></section><section class="action-group" id="pay"><h2>Pay</h2><article id="pay.settle_final" data-action>
+    <h3><a href="#pay.settle_final">Record final settlement</a></h3><code>pay.settle_final</code><p>Record the final payment reference once all runs, cash differences and holds are settled. Does not send money.</p>
+    <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>pay.runs.change</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>Yes</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (2)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;person&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;id&quot;
+    },
+    &quot;reference&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;person&quot;,
+    &quot;reference&quot;
+  ],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="pay.list_final" data-action>
+    <h3><a href="#pay.list_final">Review final pay</a></h3><code>pay.list_final</code><p>See leavers, open work, outstanding amounts and final payment references.</p>
+    <dl><dt>Action</dt><dd>Reads</dd><dt>Permission</dt><dd>pay.runs.see</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <p>No inputs.</p></article><article id="pay.adjust_line" data-action>
     <h3><a href="#pay.adjust_line">Correct a line and ask again for approval</a></h3><code>pay.adjust_line</code><p>Correct a line and ask again for approval.</p>
     <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>pay.runs.change</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
     <details><summary>Inputs (3)</summary><pre>{

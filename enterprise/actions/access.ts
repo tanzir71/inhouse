@@ -379,6 +379,7 @@ export async function people(c: Context): Promise<any> {
       await revoke(db, id)
       return { id, role, places: locations }
     }
+    if (p.state === 'left') bad('This person has already left.')
     to = await staffScope(c, i.work_goes_to)
     if (to.id === id || to.state !== 'active') {
       bad('Choose someone active to take the work.')
@@ -396,6 +397,8 @@ export async function people(c: Context): Promise<any> {
       to.id,
       id,
     ])
+    await db.sql("UPDATE pickup SET rider_id=?,version=version+1 WHERE rider_id=? AND state IN ('asked','planned')", [to.id,id])
+    await db.sql('UPDATE rider SET paused_at=? WHERE person_id=?', [now(),id])
     await db.set('last_pay_' + id, { by: to.id, last_day: i.last_day, state: 'needs_count' })
     return { removed: id, work_goes_to: to.id }
   }

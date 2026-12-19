@@ -33,7 +33,7 @@ export async function payHolds(c: Context): Promise<any> {
   const db = c.db
   const i = c.input
   const data = await db.all(
-    "SELECT h.id,h.owner_id AS person,h.owner_kind AS kind,h.amount,h.unclear AS remaining,h.why,h.held_by,p.name AS holder,h.outcome AS note,\n        substr(h.held_at,1,10) AS since,h.until_on AS until,CASE WHEN h.released_at IS NULL THEN 'waiting' ELSE 'let_go' END AS state,\n        coalesce(m.name,d.name,h.owner_id) AS name FROM hold h LEFT JOIN person p ON p.id=h.held_by LEFT JOIN merchant m ON m.id=h.owner_id LEFT JOIN person d ON d.id=h.owner_id\n        WHERE (?::text IS NULL OR h.owner_id=?) ORDER BY h.until_on",
+    "SELECT h.id,(SELECT code FROM case_ WHERE id=h.case_id) AS \"case\",h.pay_line_id AS line,h.owner_id AS person,h.owner_kind AS kind,h.amount,h.unclear AS remaining,h.why,h.held_by,p.name AS holder,h.outcome AS note,\n        substr(h.held_at,1,10) AS since,h.until_on AS until,CASE WHEN h.released_at IS NULL THEN 'waiting' ELSE 'let_go' END AS state,\n        coalesce(m.name,d.name,h.owner_id) AS name FROM hold h LEFT JOIN person p ON p.id=h.held_by LEFT JOIN merchant m ON m.id=h.owner_id LEFT JOIN person d ON d.id=h.owner_id\n        WHERE (?::text IS NULL OR h.owner_id=?) ORDER BY h.until_on",
     [i?.who ?? null, i?.who ?? null],
   )
   return values(values(data).filter((r: any) => !(i?.state != null) || i.state === r.state))

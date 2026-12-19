@@ -217,7 +217,22 @@ function draft(ctx){
   const parcels=ctx.rows('parcel').filter(r=>r.created_at>=after(ctx.at,-30*day)&&rates[r.zone])
   return {...record,previous:sum(parcels,p=>priceOfParcel(p,base).total),proposed:sum(parcels,p=>priceOfParcel(p,record).total)}
 }
+function finalPay(ctx){
+  const list=ctx.rows('final_pay').map(p=>({
+    ...p,name:ctx.get('person',p.person).name,id:p.person,record:p.id,
+    gaps:ctx.rows('cash_gap').filter(g=>g.person===p.person&&!g.settled_at).length,
+    runs:ctx.rows('run').filter(r=>r.rider===p.person&&(r.state!=='closed'||!r.pay_line)).length,
+    held:sum(ctx.rows('pay_hold').filter(h=>h.person===p.person),'remaining'),
+    lines:ctx.rows('pay_line').filter(l=>l.person===p.person&&l.net>0&&l.state!=='arrived').map(l=>({run:l.run,state:l.state,amount:l.net}))
+  }))
+  if(ctx.action.name==='pay.list_final')return list
+  const r=list.find(r=>r.id===ctx.input.person)??missing()
+  if(r.state!=='needs_count'||r.gaps||r.runs||r.held||r.lines.length)bad('Finish the cash counts, runs, holds and payments before closing final pay.')
+  if(!ctx.input.reference.trim())bad('Give a payment reference or explain why nothing is due.')
+  return ctx.put('final_pay',{id:r.record,state:'settled',reference:ctx.input.reference.trim(),settled_at:ctx.at,settled_by:ctx.who.id})
+}
 export const payActions={
+  'pay.list_final':{run:finalPay},'pay.settle_final':{run:finalPay},
   'pay.explain':{run:explain},
   'pay.list_runs':{run:ctx=>ctx.rows('pay_run').filter(r=>(!ctx.input.kind||r.kind===ctx.input.kind)&&(!ctx.input.year||r.from?.startsWith(ctx.input.year))&&(!ctx.input.state||(r.state==='arrived')===(ctx.input.state==='paid')))},
   'pay.make_run':{run:make},'pay.approve_run':{lookup:run,amount:ctx=>ctx.record.total,run:approve},

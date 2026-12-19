@@ -71,7 +71,7 @@ export async function people(ctx){
           ${p.grants.map(g=>html`<h3>${data.role(g.role)}</h3>${line('Places',g.places.map(data.location).join(', ')||'All')}${line('Ends',g.until?.slice(0,10)||'No end date')}`)}
           <h3>Decisions that need someone else</h3>
           ${ctx.contracts.roles.never_together.filter(pair=>granted.has(pair.a)||granted.has(pair.b)).map(pair=>html`<p>${pair.how||'A different person must decide on '+pair.on+'.'}</p>`)}
-          ${jump('/access/reviews/first','Review access','bt s')} ${p.state!=='left'&&p.id!==ctx.user.id?jump(base+p.id+'/leaving','Leaving the company','bt s'):nothing}
+          ${p.state==='left'?jump('/pay/people?final=1&pick='+encodeURIComponent(p.id),'Final pay','bt s'):jump('/access/reviews/first','Review access','bt s')} ${p.state!=='left'&&p.id!==ctx.user.id?jump(base+p.id+'/leaving','Leaving the company','bt s'):nothing}
           ${p.id===ctx.user.id&&ctx.config.passkeys?button('Manage passkeys',async()=>{const {passkeySettings}=await import('./passkeys.js');passkeySettings(ctx)},'s'):nothing}`)}`:nothing}</div>`})
 }
 export async function invite(ctx){

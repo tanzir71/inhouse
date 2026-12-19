@@ -1,3 +1,4 @@
+import {ask,note} from '../../ui/forms.js'
 import {movement} from '../../ui/charts.js'
 import {html,nothing,button,notify,badge,line,jump,download,csv} from '../../ui/view.js'
 import {shell,denied} from '../../ui/shell.js'
@@ -80,16 +81,19 @@ export async function cashPage(ctx){
     {key:'counted',label:'Counted',numeric:true,render:r=>money(r.counted)},
     {key:'gap',label:'Gap',numeric:true,render:r=>money(r.gap)},
     {key:'by',label:'Counted by',priority:3},{key:'state',label:'State',render:r=>badge(r.note??r.state.replaceAll('_',' '),r.gap?'ho':'ok')}]
+  const settle=g=>ask(ctx,'Resolve difference for '+g.run,html`${line(g.person,money(g.amount))}<p>${g.why}</p>
+    <p>Record the receipt or ledger correction here. Both counts and any existing pay run stay unchanged.</p>
+    ${note('How was it settled? Include the reference.','how')}`,'Record settlement','parcels.settle_gap',d=>({gap:g.id,how:d.get('how')}))
   const back=runs.filter(r=>r.state==='back')
   const choose=()=>dialog({title:'Count a run',body:close=>html`${back.map(r=>html`<button type="button" class="menu-item" @click=${()=>{close();go('/parcels/cash/runs/'+r.id)}}>${r.id} · ${r.rider_name}</button>`)}
     ${!back.length?'No runs are back yet.':nothing}`})
-  return shell(ctx,{title:'Cash',hint:'KES '+money(sum(bags.filter(b=>b.state!=='in_bank'),'counted'))+' not in the bank yet',
+  return shell(ctx,{title:'Cash',hint:ctx.firm.currency+' '+money(sum(bags.filter(b=>b.state!=='in_bank'),'counted'))+' not in the bank yet',
     actions:[button('Bank slips',()=>deposit(ctx,bags)),button('Count a run',choose,'p')],
-    body:html`${movement('Cash by location, KES',[
+    body:html`${movement('Cash by location, '+ctx.firm.currency,[
       ['With riders',sum(runs.filter(r=>r.state==='out'),r=>r.cash_due??0)],
       ['At the hub',sum(bags.filter(b=>b.state!=='in_bank'),'counted')],
       ['In the bank',sum(bags.filter(b=>b.state==='in_bank'),'counted')]
     ])}<div class="workspace"><div class="column">${grid({columns,rows:bags,query:ctx.route.query,caption:'Cash handed in'})}</div>
       <div class="run-stops scroll"><div class="bh"><b>On the road</b></div><div class="pad">${runs.map(r=>line(r.id+' · '+r.rider_name,money(r.cash_due)))}</div>
-      <div class="bh"><b>Gaps</b></div><div class="pad">${gaps.map(g=>line(g.run+' · '+g.person,money(g.amount)))}</div></div></div>`})
+      <div class="bh"><b>Gaps</b></div><div class="pad">${gaps.map(g=>line(g.run+' · '+g.person,button(money(g.amount)+' · Resolve',()=>settle(g),'s')))}</div></div></div>`})
 }

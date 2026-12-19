@@ -76,7 +76,7 @@ function details(ctx,c){
     ${c.summary?html`<h3>Model summary</h3><p>${c.summary}</p>`:nothing}
     ${done?html`<h3>${c.result}</h3><p>${c.why}</p><small>${c.decided_by} · ${when(c.decided_at)}</small>`:nothing}
     ${c.history?.length?html`<details><summary>History</summary>${c.history.map(h=>html`<p>${h.person} · ${when(h.at)} · ${h.text}</p>`)}</details>`:nothing}
-    ${c.held?line('Held in Pay',jump('/pay/on-hold',amount(c.held))):nothing}
+    ${c.held?line('Held in Pay',jump('/pay/on-hold?case='+encodeURIComponent(c.id),amount(c.held))):nothing}
     <footer>${done?[button('Print the case',()=>window.print()),button('Open it again',()=>decide(ctx,c,true),'p')]:[
       c.flagged_person?button(c.told_at?'Ask again':'Ask for their side',()=>request(ctx,c)):nothing,
       c.available&&c.amount>c.held?button('Hold '+ctx.firm.currency+' '+amount(Math.min(c.suggested||c.amount,c.available,c.amount-c.held)),()=>hold(ctx,c)):nothing,

@@ -68,9 +68,9 @@ function changePerson(ctx){
   const {last_day,work_goes_to}=ctx.input
   const to=sameTeam(ctx,ctx.get('person',work_goes_to))
   if(!active(to,ctx.at)||to.id===p.id)bad('Choose another active person to take the work.')
-  for(const [table,field] of [['ticket','who'],['route','person'],['visit','person'],['check_case','owner'],['run','rider']]){
+  for(const [table,field] of [['ticket','who'],['route','person'],['visit','person'],['check_case','owner'],['run','rider'],['pickup','rider']]){
     for(const row of ctx.rows(table)){
-      if(![p.id,p.name].includes(row[field])||['done','closed','decided'].includes(row.state)||table==='run'&&!['draft','planned'].includes(row.state))continue
+      if(![p.id,p.name].includes(row[field])||['done','closed','decided'].includes(row.state)||table==='run'&&!['draft','planned'].includes(row.state)||table==='pickup'&&!['planned','asked'].includes(row.state)||table==='visit'&&row.state!=='planned')continue
       ctx.put(table,{id:row.id,[field]:row[field]===p.name?to.name:to.id,...table==='run'?{rider_name:to.name}:{}})
     }
   }

@@ -14,7 +14,24 @@ function list(ctx,columns,rows,selected,caption,detail){
   return html`<div class="workspace"><div class="column">${grid({columns,rows,query:ctx.route.query,caption,roomy:true,selected:selected?.id,open:r=>filters({pick:r.id})})}</div>
     ${selected?panel(selected.name||selected.why,detail(selected),()=>filters({pick:'hide'})):nothing}</div>`
 }
+async function finalPay(ctx){
+  const q=ctx.route.query,reply=await ctx.act('pay.list_final')
+  if(!reply.ok)return denied(ctx,'pay.list_final',reply.say)
+  const rows=filter(reply.result,q),selected=chosen(rows,q)
+  const settle=r=>ask(ctx,'Finish final pay for '+r.name,html`<p>Check payments through ${r.last_day}. This records your decision. No money will be sent.</p>
+    ${note('Payment reference or why no payment is due','reference')}${check('checked','I checked all work and the payment record.',false,true)}`,
+    'Record settlement','pay.settle_final',d=>({person:r.id,reference:d.get('reference')}))
+  const detail=r=>html`${line('Last day',r.last_day)}
+    ${line('Cash differences',jump('/parcels/cash',String(r.gaps)))}${line('Runs to close or pay',jump('/pay/runs',String(r.runs)))}
+    ${line('Held',jump('/pay/on-hold',show(r.held)))}${r.lines.map(l=>line(flag(l.state),jump('/pay/runs/'+encodeURIComponent(l.run),show(l.amount))))}
+    ${r.state==='settled'?html`<h3>Settled on ${r.settled_at.slice(0,10)}</h3><p>${r.reference}</p>`:
+      r.runs||r.gaps||r.held||r.lines.length?html`<p>Finish the open work and payments first.</p>`:button('Record final settlement',()=>settle(r),'p')}`
+  return shell(ctx,{title:'Final pay',hint:rows.filter(r=>r.state!=='settled').length+' waiting',actions:[jump('/pay/people','People owed','bt'),jump('/pay/runs','Pay runs','bt p')],body:html`
+    ${tools(search(q,'Find a person'))}
+    ${list(ctx,[col('name','Name'),col('last_day','Last day'),col('runs','Open runs'),col('gaps','Cash differences'),num('held','On hold',show),col('state','State',r=>flag(r.state))],rows,selected,'Final pay',detail)}`})
+}
 export async function people(ctx){
+  if(ctx.route.query.has('final'))return finalPay(ctx)
   const q=ctx.route.query,reply=await ctx.act('pay.list_people',q.has('waiting')?{needs_check:true}:{})
   if(!reply.ok)return denied(ctx,'pay.list_people',reply.say)
   const rows=filter(reply.result,q),selected=chosen(rows,q)
@@ -30,21 +47,22 @@ export async function people(ctx){
       <p>Call ${r.phone||'the number you already have'} before accepting the change.</p>
       ${r.waiting.entered_by===ctx.user.id?html`<p>Someone else needs to check the details you entered.</p>`:button('Check by phone',()=>confirm(r),'p')}`:
       button('Change account',()=>change(r))}`
-  return shell(ctx,{title:'People owed',hint:rows.length+' people and shops',actions:[jump('/pay/runs','Pay runs','bt')],body:html`
+  return shell(ctx,{title:'People owed',hint:rows.length+' people and shops',actions:[jump('/pay/people?final=1','Final pay','bt'),jump('/pay/runs','Pay runs','bt')],body:html`
     ${tools(search(q,'Name or last four digits'),...tabs(q,'waiting',[[null,'All'],['yes','Needs a call']]))}
     ${list(ctx,[col('name','Name'),col('kind','Kind',r=>flag(r.kind)),num('amount','Owed now, '+ctx.firm.currency,show),col('due','Next pay day'),col('method','How to pay',r=>flag(r.method)),col('last','Account',r=>r.waiting?badge('Check new details','ho'):r.last?'Checked · '+r.last:'Add details')],rows,selected,'People owed',detail)}`})
 }
 export async function holds(ctx){
   const q=ctx.route.query,reply=await ctx.act('pay.list_holds',{state:q.get('state')||'waiting'})
   if(!reply.ok)return denied(ctx,'pay.list_holds',reply.say)
-  const rows=filter(reply.result,q),selected=chosen(rows,q)
+  const rows=filter(reply.result,q).filter(r=>!q.has('case')||String(r.case)===q.get('case')),selected=chosen(rows,q)
   const release=r=>ask(ctx,'Release a payment',html`${line('Held for '+r.name,show(r.remaining))}${line('Reason',r.why)}
     ${input('amount','Amount to release',r.remaining/100,'number',true,{min:.01,max:r.remaining/100,step:.01})}${note('What changed','note')}`,
     'Release this amount','pay.release_line',d=>({line:r.id,amount:cents(d.get('amount')),note:d.get('note')}))
   const detail=r=>html`${line('Put on hold by',r.holder)}${line('Held since',r.since)}${line('Review by',r.until)}${line('Original amount',show(r.amount))}${line('Still held',show(r.remaining))}
+    ${r.case?line('Case',jump('/checks/flagged/'+encodeURIComponent(r.case),r.case)):nothing}${r.line?line('Pay line',r.line):nothing}
     <p>${r.why}</p><p>${r.note}</p>${!r.remaining?badge('Released','ok'):r.held_by===ctx.user.id?'Another person must release this payment.':button('Release all or part',()=>release(r),'p')}`
   return shell(ctx,{title:'On hold',hint:rows.length+' payments · '+ctx.firm.currency+' '+show(sum(rows,'remaining')),actions:[jump('/pay/merchants','Hold a merchant payment','bt'),jump('/pay/runs','Choose a run','bt p')],body:html`
-    ${tools(search(q),...tabs(q,'state',[[null,'On hold'],['let_go','Released']]))}
+    ${tools(q.has('case')?jump('/pay/on-hold','All holds','bt s'):nothing,search(q),...tabs(q,'state',[[null,'On hold'],['let_go','Released']]))}
     ${list(ctx,[col('name','Who'),num('remaining',ctx.firm.currency,show),col('why','Why'),col('holder','Held by'),col('until','Review by',r=>r.until<=datePlus(ctx)&&r.remaining?badge(r.until,'ho'):r.until)],rows,selected,'Payments held',detail)}`})
 }
 export async function ledger(ctx){

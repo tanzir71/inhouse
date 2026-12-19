@@ -172,8 +172,13 @@ export const dispatchActions={
   'parcels.record_try':{lookup,run:attempt},
   'parcels.list_cash':{run:ctx=>({bags:ctx.rows('cash_bag').filter(r=>(!ctx.input.hub||ctx.input.hub===r.hub)&&(!ctx.input.state||ctx.input.state===r.state)),
     runs:ctx.rows('run').filter(r=>r.state!=='closed').map(r=>({...runInfo(ctx,r),...totals(stops(ctx,r)),
-      hub_count:ctx.rows('cash_count').find(c=>c.run===r.id&&c.side==='hub')?.counted})),gaps:ctx.rows('cash_gap')})},
+      hub_count:ctx.rows('cash_count').find(c=>c.run===r.id&&c.side==='hub')?.counted})),gaps:ctx.rows('cash_gap').filter(g=>!g.settled_at)})},
   'parcels.count_cash':{lookup:fetchRun,run:count},
+  'parcels.settle_gap':{lookup:ctx=>ctx.get('run',ctx.get('cash_gap',ctx.input.gap).run),run:ctx=>{
+    const gap=ctx.get('cash_gap',ctx.input.gap)
+    if(gap.settled_at||!ctx.input.how.trim())invalid('Choose an open difference and give the settlement reference.')
+    return ctx.put('cash_gap',{id:gap.id,settled_at:ctx.at,settled_how:ctx.input.how.trim()})
+  }},
   'parcels.close_cash':{lookup:fetchRun,run:close},
   'parcels.bank_cash':{run:ctx=>ctx.input.bags.map(id=>{
     const bag=ctx.get('cash_bag',id)
