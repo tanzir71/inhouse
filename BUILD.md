@@ -1,8 +1,29 @@
 # Build plan
 
+## Remaining work in 24-hour blocks
+
+**Budget 144 active Codex hours across six blocks. Block 1 is next.** The feature pass is in source at [0a51a4d](https://github.com/tanzir71/inhouse/commit/0a51a4d1274b058f6dcc8cc3315321c8c20aa148). Hardening and verification of that revision are pending. Complete any missing functionality before continuing with this schedule.
+
+The original 96 hours for verification and fixes cover blocks 2, 3, 4 and 6. The revised estimate adds 24 hours for application hardening and 24 for enterprise load and recovery exercises. It assumes one Codex workstream reusing the existing suites, designs and fixtures. Time waiting for infrastructure, devices, people or approvals is additional.
+
+| Block | Hours 1–8 | Hours 9–16 | Hours 17–24 | Evidence to record |
+|---|---|---|---|---|
+| **1 · Harden the application** | Review the feature changes and finish any gaps. Tighten roles, record permissions, sign-in and revocation. | Harden tracking, callbacks, private files, exports, Checks queries and assistant approvals. | Address offline retries, concurrent writes, worker failures, audit records, database limits and diagnostics. | Changes by risk area and outstanding findings with the checks needed to close them. |
+| **2 · Verify the foundations** | Build without PHP. Apply migrations twice on fresh PostgreSQL, upgrade an isolated installation through migrations 002–005 and check restart and rollback. | Run the 103 examples and 18-role × 211-action matrix in both stores. Check denied pages, restricted records and redacted responses. | Exercise concurrent edits, approvals, revocation, passkeys, tracking limits, Node and Python clients, MCP and browser takeover. Fix and repeat failures. | Installation and upgrade records, suite results and permission differences by revision. |
+| **3 · Exercise all 19 journeys** | Cover import to dispatch, shop orders, interrupted orders, bulk tracking, delivery exceptions, handover and customer rescheduling. | Cover offline delivery, cash reconciliation, conflicting edits, statement claims and rider payouts. Include advance payments, disputes and return receipts. | Cover route catch-up, offline visits, receiving, shop acceptance, cases, staff departure and first-day setup. Fix and rerun failures. | One result per journey for the demo and the PostgreSQL installation, with totals and repeat submissions reconciled. |
+| **4 · Review screens and devices** | Compare the 128 supplied designs and site captures. Fix shared layout differences first. | Scan 129 routes at six extra widths. Review wording, page totals, keyboard use, focus and screen reader output. | Exercise slow phones, offline camera use, authenticators, physical labels and guide links. Recheck affected layouts and site performance. | Reviewed differences, accessibility and device results, and any checks still awaiting equipment. |
+| **5 · Measure scale and recovery** | Record workload and recovery targets. Exercise order, tracking, cash and file traffic across API instances and two workers. | Measure latency, errors, pool use and job retries. Tune and repeat. Exercise manual and scheduled backups under failure. | Restore without the original service to an empty database and separate file store. Compare counts, balances, audit history, file hashes and revoked credentials. | Hardware and dataset, measured capacity, recovery time and data loss against targets, with remaining limits. |
+| **6 · Prepare a release decision** | Run all [41 system checks](SYSTEM-CHECK.md) on the intended installation when available. Review HTTPS, private storage, sender delivery, owner setup and independent Access findings. | Resolve outstanding findings. Repeat the full [verification plan](TESTING.md) on the candidate, including critical deployment journeys. | Rebuild docs and the package from clean environments. Compare hashes, inspect contents, review status claims, links and release notes, and run publication checks. | A candidate revision, reproducible package and checksums, plus separate recommendations and blockers for a pilot and for version 1.0. |
+
+### How to use the schedule
+
+- **Before dependent work** line up the target environment, workload and recovery goals, sender, devices, and independent Access review. Use isolated installations and synthetic data. Record absent inputs as pending and continue independent work.
+- **After each block** record the revision, active hours, evidence, fixes and open items. Carry unfinished work forward and adjust the forecast. Revisit the estimate after the initial suite in block 2 and the design comparison in block 4.
+- **Before release** require evidence for every applicable check. Keep readiness flags unchanged while evidence is missing. A pilot and a public release each need a separate decision. Once publication is approved, verify the published revision, links and downloads.
+
 ## Version 1 implementation
 
-**Implemented in source, awaiting verification.** The feature pass covered the six tools, merchant and customer pages, shared operations, assistants and public demo. This supersedes the 24-hour estimate. The hours below are historical planning budgets. They do not measure actual build time.
+**Implemented in source, awaiting verification.** The feature pass covered the six tools, merchant and customer pages, shared operations, assistants and public demo. The [setup instructions](SETUP.md) cover the isolated installation for block 2.
 
 The enterprise installation uses TypeScript, Node.js LTS and PostgreSQL. The public demo runs on synthetic records in the browser. Keep the optional PHP and SQLite prototype separate. Company sign-in and an enterprise pilot remain later decisions.
 
@@ -19,17 +40,9 @@ The enterprise installation uses TypeScript, Node.js LTS and PostgreSQL. The pub
 | Shared operations | Sign-in, eight setups, first-day pages, log, undo, offline conflicts, scheduling, operator commands, manual and nightly backups and isolated recovery | [Setup](SETUP.md), [worker](enterprise/worker.ts) and [recovery](enterprise/backup.ts) |
 | Assistants and examples | Action permissions, approval requests and browser takeover. First-day, desktop and phone examples for all six tools | [Assistant guide](ASSISTANTS.md), [action catalog](contracts/actions.json) and [demo guide](https://tanzir71.github.io/inhouse/guide/#try) |
 
-### Next phase
-
-No dedicated hardening, test runs, walkthroughs or release checks were performed during this feature pass. Rebuild the server from source and apply migrations 002 through 005 on an isolated installation using the [setup instructions](SETUP.md). Revisit any missing feature discovered during acceptance before resuming release work.
-
-1. Harden the complete application. Cover authorization, private files, offline replay, recovery, worker failures, database performance and operational visibility.
-2. Complete [verification](TESTING.md) in the browser demo and the PostgreSQL installation. Cover both sides of each permission, full journeys, visuals, accessibility, devices, load, recovery and regression fixes. Record the evidence against the exact revision.
-3. Decide on a pilot and release separately. Complete the [system checks](SYSTEM-CHECK.md), target environment and sender setup, independent Access review, reproducible packaging and publication checks before changing readiness flags.
-
 ## Historical estimates
 
-The tables below document the original build. They include work already delivered. The current handover above replaces that schedule.
+The tables below document the original build. They include work already delivered. Use the [six remaining blocks](#remaining-work-in-24-hour-blocks) for current planning.
 
 ### Original Codex time budget by milestone
 

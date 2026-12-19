@@ -1,6 +1,6 @@
 # Verification
 
-**Schedule this work after feature completion.** Follow the [build plan](BUILD.md) across all six tools and shared features first. Defer hardening, test runs, browser and visual checks, benchmarks, recovery drills and release gates until the full feature set is implemented. Keep the existing suites for that phase.
+**Follow the [six 24-hour blocks](BUILD.md#remaining-work-in-24-hour-blocks).** Finish any missing features first. Block 1 covers hardening. Use blocks 2–5 for the foundations, journeys, screens, devices, load and recovery. Repeat the full plan against the release candidate in block 6. Record the revision, environment, results, fixes and pending checks for each block.
 
 The public site runs the browser demo with made-up data. The private server is a separate development build. These checks cover a local installation. They do not certify a particular hosting account or device.
 
