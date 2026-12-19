@@ -1,6 +1,6 @@
 # Verification
 
-**Follow the [six 24-hour blocks](BUILD.md#remaining-work-in-24-hour-blocks).** Finish any missing features first. Block 1 hardening is implemented and awaits acceptance. Use blocks 2–5 for the foundations, journeys, screens, devices, load and recovery. Repeat the full plan against the release candidate in block 6. Record the revision, environment, results, fixes and pending checks for each block.
+**[Block 2 passed locally](#block-2-results).** Use the [schedule](BUILD.md#remaining-work-in-24-hour-blocks) to continue with all 19 journeys on each store. Record results separately for each journey. Repeat the full plan against the release candidate in block 6.
 
 The public site runs the browser demo with made-up data. The private server is a separate development build. These checks cover a local installation. They do not certify a particular hosting account or device.
 
@@ -32,18 +32,38 @@ The enterprise tests use fresh databases with distinct runtime and migration rol
 | Pages | Selected orders, nine runs, 31 rider totals and rates, 28 merchant balances, coverage, purchase selection, case evidence and 64 access reviews. |
 | Print and keyboard | Fourteen labels in two thermal formats and on A4, receipt visibility, keyboard controls, a 320 px phone with CPU throttling and a browser accessibility tree. |
 
+## Block 2 results
+
+On 19 December 2026, [d8e9a2c](https://github.com/tanzir71/inhouse/commit/d8e9a2c2af85a528f20179b6853c91e06287e022) passed **67 tests with no failures or skips**. The run used synthetic records on Windows, Node.js 24.23.0, npm 11.6.2, Chrome 159.0.8154.108, Python 3.13.17, OpenSSL 3.5.8 and disposable PostgreSQL 17.6 Alpine containers on loopback. The suite took 271.8 seconds and ran with `CHECK_CLIENTS=1` and PHP absent from the process path.
+
+| Check | Observed result |
+|---|---|
+| Build and restart | The TypeScript service compiled. Two local archive builds produced SHA-256 `93878b87c78a3c468214f3558f2aeb17a7b70bc39ed19cbdcddf50de8ee38aa8`. All 252 manifest entries matched in the Linux image built from the ZIP. The manifest excluded the startup prototype and handover. The packaged service kept its owner after restart. Its Linux image ran on Node.js 24.24.0, listed eight setup choices and had no PHP executable or application PHP files. |
+| [PostgreSQL migrations](tests/enterprise/upgrades.mjs) | Fresh setup applied 001–006 once and the second pass applied nothing. Separate installations at 001 and 005 retained an order, a shop request and a queued job. A deliberately failed migration rolled back the pending batch. Retrying through 006 produced the fresh schema, indexes, constraints and migration checksums. A new pool read the order through `act`, confirmed both backfills and verified the audit log. |
+| [Rules](tests/enterprise/contracts.mjs) and [grants](tests/enterprise/permissions.mjs) | All 103 examples matched in both engines. All 3,798 role/action decisions per engine matched the contract, with zero differences. The installed PostgreSQL grants also matched. Expired grants retained only public actions. Checks covered other companies, hubs, runs, routes and records. |
+| [Private pages](tests/pages/private.mjs) | An owner opened all six tools. A field worker received refusals on orders, pay runs, stock, Checks files and Access people. The browser and API omitted protected records. |
+| [Concurrent changes and approvals](tests/enterprise/journey.mjs) | Two pools produced one winning edit, one successful approval and one delivery for a repeated request. A write queued behind staff removal lost access and the pending request was withdrawn. A changed stop invalidated dispatch approval. |
+| Sign-in and tracking | Checked shared-device expiry, passkey verification, origin, replay, counter and revocation with synthetic assertions. Contact changes retired earlier links and codes. The 20th missed lookup exhausted the visitor allowance across both pools. Another visitor still saw the allowed fields. Number and link responses omitted proof. |
+| Assistants and clients | MCP and CLI results hid private order details. Checked disallowed and stopped keys. The Node and Python clients passed enforcement, observation and revocation over local TLS. The browser tool test used a simulated registration API, takeover and fallback without the API. |
+| Checks and recovery | Ignored columns before and between visible columns stayed out of evidence. Both stores agreed on labels and amounts. An isolated restore retained balances, file hashes and audit history. Old credentials failed and the fresh owner starter worked once. |
+
+The packaged server logged one successful HTTP request taking 15.4 seconds. The log did not identify the route. Investigate it under the measured workload in block 5 before drawing conclusions about latency.
+
+### Differences fixed since [4466839](https://github.com/tanzir71/inhouse/commit/446683949de30b2bb9a726247867a07892b3a0f6)
+
+- The demo assigned a Kasarani rider already on another run to Kilimani run R-119. Dispatch now uses an available Kilimani rider. The confirmation renders the actual currency on each line. The desktop rerun issued all three rider links. A separate browser upgrade using the previous revision’s cached data preserved a 58-order import and dispatched all three runs.
+- PostgreSQL rejected an approval after a stop changed. The demo had allowed the same change. It now checks the run and stop versions for both parties and requires a new review. The [regression test](tests/actions/demo.test.mjs) changes the last stop on the third run and verifies that none are sent until the new request is approved.
+
 ## Block 1 handoff
 
-The hardening changes through `0976708` compiled. Runtime behavior remains unverified. Use a new isolated installation and a separate synthetic upgrade fixture. Start with the checks below in block 2 and repeat the device, load and recovery work in their scheduled blocks. Record findings against the exact build.
+The isolated system check evaluated 41 items. Three require deployment evidence in this fixture. The source checkout has no release hashes, the temporary directory does not meet the private storage check and the sender only records synthetic messages locally. Keep those items open on the target installation.
 
-| Area | Changes on main | Evidence still needed |
-|---|---|---|
-| Permissions and sign-in | `08e51d2` coordinates writes with access changes, narrows delegation, retires pending requests and limits reuse of saved replies. | Check concurrent revocation and active sessions, staff and shop departures, limited grants, changed phone numbers, old and superseded codes, shared devices and allowed versus refused records. |
-| Approvals and assistants | `08e51d2` and `85d8ff3` bind approvals to reviewed records and restrict assistant responses. | Verify changes to a later record in a batch require a fresh review. Check separate people, stopped keys, private fields, takeover, stale requests and the approval log across the API, CLI, browser and MCP. |
-| Public and private data | `85d8ff3` checks tracking eligibility and stored file integrity, retires old customer access after contact changes and limits callbacks and spreadsheet exports. | Compare visible fields on every tracking path. Check proof access after edits, closed shops, reviewer versus uploader access, changed files, CSV quoting and callback shutdown during a retry. |
-| Checks | `85d8ff3` preserves original column positions on import, batches writes and limits query work. | Place ignored columns before and between visible ones. Compare both stores for labels, amounts and counts. Verify hidden values never enter results or evidence. Repeat on large inputs and check the ten-second limit. |
-| Replay and concurrent changes | `0976708` acknowledges offline work and cached photos together, checks versions and serializes competing decisions. | Interrupt upload and acknowledgement separately, then repeat from two tabs and independent pools. Confirm one entry or one review, correct cash and stock, and a consistent audit chain after restart. |
-| Operations | `0976708` adds migration 006, worker claim checks, bounded cleanup, incident identifiers and separate recovery credentials. | Apply all six migrations twice and upgrade from 001 and 005. Exercise two workers, expired claims, sender failures, delayed retries and pool pressure. Confirm recovered credentials replace the old ones and that copies cannot deliver queued work. |
+| Follow-up | Remaining evidence |
+|---|---|
+| Journeys | Check limited grants, departures from shops, handover of work and approval logs across interfaces. Check code-only proof, closed shops, reviewer versus uploader access, changed files and CSV quoting. Interrupt upload and acknowledgement separately. Repeat from two tabs and independent pools, then compare cash, stock and audit history. |
+| Screens and devices | Compare the supplied designs, actual device sign-in and passkeys, camera capture, printing and accessibility. |
+| Scale and recovery | Measure large Checks imports and the ten-second query limit. Exercise pool pressure, expired worker claims, sender failures, delayed retries, callback shutdown during retry, and scheduled backups. Recover without the original service and confirm the copy cannot send queued work. |
+| Release review | Repeat the complete plan on the candidate. Check real sender delivery, HTTPS, private storage, package integrity and the independent Access review. |
 
 External delivery can remain uncertain after a lost acknowledgement. Verify receiver deduplication using the same event ID. Measure recovery and capacity against the intended environment in block 5. Keep live sender delivery, physical device checks and independent Access review open until there is evidence.
 
@@ -51,7 +71,6 @@ External delivery can remain uncertain after a lost acknowledgement. Verify rece
 
 These scenarios still need coverage and execution. Use synthetic records and separate databases.
 
-- Apply migrations 002–006 on an existing installation and migrate an empty database. Exercise the new actions in the browser and server permission matrices.
 - Change courier and merchant marks, displayed fields, notices and return periods. Check order references, code-only proof, callback history and all retry states.
 - Collect an advance payment, reschedule to another day, reassign the run, count cash independently and reconcile a difference. Follow a return through receipt, a disputed statement line, a reply and payout of the remainder.
 - Publish steps while a visit is offline, review conflicting submissions and complete a blind recount. Receive a short supplier delivery with damage, a photo and a rejected line. Follow a shop order through dispatch, delivery, cancellation and undelivered return in separate runs.

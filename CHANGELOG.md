@@ -2,7 +2,8 @@
 
 ## In development
 
-- Complete the Block 1 source changes for permissions, sign-in, approval scope, file integrity, tracking and Checks imports. Runtime verification is pending.
+- Verified installation, upgrades, rollback, rules and access in an isolated environment. The demo now requires fresh approval when a delivery stop changes. Fixed the example rider assignment and currency display.
+- Complete the Block 1 source changes for permissions, sign-in, approval scope, file integrity, tracking and Checks imports.
 - Preserve offline photo references through acknowledgement. Add migration 006 for worker processing, private diagnostics and recovery with fresh owner credentials. Follow the [upgrade and recovery notes](SETUP.md) before using this revision.
 
 - Receive an accepted shop order directly at its depot. Follow its delivery from the original shop link. Cancelled orders and undelivered returns clear the shop balance and restore reserved pieces to stock on receipt. Add a dispatch team to the Cebu example.
