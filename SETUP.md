@@ -70,6 +70,10 @@ Before relying on a specific load, define the peak request rate and concurrency,
 
 ## Back up, restore and upgrade
 
+Owners can open **System check → Backups** or go directly to `#/system-check?backups=1`. Create a copy with a note, view counts for the latest 50 copies or turn on nightly backups. The worker runs the first copy on its next pass and then once per company-local day. It uses the scheduling person's current permissions. An unsuccessful action is retried after an hour. Set a storage budget and retention policy. Old copies are kept until an operator removes them. Use `node out/enterprise/main.js backups` for the same list.
+
+For recovery from the page, set `INHOUSE_RESTORE_DATABASE_URL` to a separate, empty PostgreSQL database migrated to the same schema. The action takes a fresh backup first and restores the chosen copy to that database and a new private folder. The original installation remains active. The restored copy has nightly backups disabled. The operator command below also supports recovery when the original installation is unavailable.
+
 `node out/enterprise/main.js backup` saves a consistent encrypted snapshot under `INHOUSE_DATA/backups/<id>`. Copy the complete folder off-site. Keep the original master key separate. Use database-native recovery and coordinated file snapshots where point-in-time recovery is required.
 
 For a drill, isolate a new database and empty private directory. Use the same build and master key. Set `DATABASE_URL` to the recovery database's migration role, run `migrate --grants`, then run the following command with private paths. Keep the worker stopped.

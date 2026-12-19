@@ -75,7 +75,7 @@ export async function snapshot(db: Database, folder: string, id: string) {
   })
   return { backup: id, counts: totals, bytes }
 }
-export async function backup(db: Database, _insideAction = false) {
+export async function backup(db: Database, _insideAction = false, note = '') {
   const id = uid(),
     folder = join(storage, 'backups', id)
   // A separate MVCC snapshot keeps the action transaction writable.
@@ -83,7 +83,10 @@ export async function backup(db: Database, _insideAction = false) {
     readOnly: true,
     retries: 0,
   })
+  const copy = await readSnapshot(db,folder)
+  if (copy.restored !== id || encode(copy.counts) !== encode(result.counts)) bad('The backup did not match the saved counts.')
   await db.add('backup', {
+    note,
     id,
     at: now(),
     path: id,
@@ -182,6 +185,7 @@ export async function restore(store: Store, from: string, target: string) {
         await db.sql(`UPDATE ${table} SET ${field}=? WHERE ${field} IS NULL`, [now()])
       }
       await db.sql('DELETE FROM credential_challenge')
+      await db.set('nightly_backup',{enabled:false})
       await db.sql('UPDATE shop_news SET is_on=0')
       await db.sql('UPDATE delivery_queue SET tries=5 WHERE sent_at IS NULL')
       return { ...data, destination: target }
@@ -194,6 +198,7 @@ export async function restoreBackup(c: Context) {
   if (!/^[A-Z0-9]{26}$/.test(b.id)) missing()
   const url = process.env.INHOUSE_RESTORE_DATABASE_URL
   if (!url || url === process.env.DATABASE_URL) bad('Configure a separate empty recovery database first.')
+  const before = await backup(c.db,true,'Before restoring '+b.id)
   const store = connect(url)
   try {
     const { counts, restored, destination } = await restore(
@@ -201,8 +206,19 @@ export async function restoreBackup(c: Context) {
       join(storage, 'backups', b.id),
       join(storage, 'restored-' + uid()),
     )
-    return { counts, restored, directory: basename(destination) }
+    return { counts, restored, directory: basename(destination),before:before.backup }
   } finally {
     await store.close()
+  }
+}
+
+export async function backupList(db: Database) {
+  const data=await db.all('SELECT id,at,bytes,opened,counted,note FROM backup ORDER BY at DESC LIMIT 50')
+  const schedule = await db.setting('nightly_backup',{enabled:false})
+  const target=process.env.INHOUSE_RESTORE_DATABASE_URL
+  return {
+    recovery:!!target && target!==process.env.DATABASE_URL,
+    schedule:{enabled:!!schedule.enabled,last:schedule.last,error:schedule.error},
+    rows:data.map(({counted,...row})=>({...row,counts:decode(counted??'{}')})),
   }
 }

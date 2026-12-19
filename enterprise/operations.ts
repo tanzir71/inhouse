@@ -1,5 +1,5 @@
 import { randomInt } from 'node:crypto'
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import sharp from 'sharp'
 import { divide } from '../app/core/money.js'
@@ -363,9 +363,16 @@ async function probe(db: Database, part: string | null, scratch: string) {
   await check(
     'updates',
     'Database schema is current',
-    async () =>
-      (await db.value('SELECT checksum FROM inhouse_migration WHERE name=?', ['001_operations.sql'])) ===
-      digest((await readFile('enterprise/migrations/001_operations.sql', 'utf8')).replaceAll('\r\n', '\n')),
+    async () => {
+      const files=(await readdir('enterprise/migrations')).filter(n=>n.endsWith('.sql')).sort()
+      const applied=await db.all('SELECT name,checksum FROM inhouse_migration ORDER BY name')
+      if (!files.length || applied.length!==files.length) return false
+      for(const [i,file] of files.entries()){
+        const sql=await readFile(join('enterprise/migrations',file),'utf8')
+        if (applied[i].name!==file || applied[i].checksum!==digest(sql.replaceAll('\r\n','\n'))) return false
+      }
+      return true
+    },
   )
   await check('updates', 'Every role permission has an action', () => {
     const needs = new Set(Object.values(catalog()).map((a) => a.needs))

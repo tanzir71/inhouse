@@ -2,6 +2,8 @@
 
 ## In development
 
+- Add owner controls for manual and nightly backups, table counts and separate recovery. Each new encrypted copy is reopened before it appears in the list. The demo copies synthetic records in this browser only.
+
 - Open the exact holds for a case, record how a cash difference was settled and track final pay after someone leaves. Show outstanding runs, cash differences, holds and transfers before recording the settlement reference.
 
 - Edit a shop's delivery details in Visits and carry its ID into earlier purchases in Plan. Save a delivery photo, review short, extra, damaged and returned cases, and export what was taken in and owed.

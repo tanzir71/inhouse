@@ -1,6 +1,7 @@
 import {refuse,missing} from '../../core/schema.js'
 import {undo} from '../../core/act.js'
 import {active,after,day} from '../../core/clock.js'
+import {backups} from './backups.js'
 import {management} from './manage.js'
 
 const search=(row,term)=>!term||row.name.toLowerCase().includes(term.toLowerCase())
@@ -84,6 +85,7 @@ export const accessActions={
       return [{...r,reviewable,input:visible?r.input:undefined,author:state.tables.person.find(p=>p.id===r.asked_by)?.name,state:r.state==='waiting'&&r.until<=at?'expired':r.state}]
     })
     .filter(r=>!input.state||(input.state==='waiting')===(r.state==='waiting'))},
+  ...backups,
   'access.system_check':{run:({state,policy,who,actions,at,contracts})=>({
     demo:true,checks:[
       ['Made-up records only',state.example===true],

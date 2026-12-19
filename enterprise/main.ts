@@ -2,7 +2,7 @@ import { once } from 'node:events'
 import { readFileSync } from 'node:fs'
 import { setTimeout as wait } from 'node:timers/promises'
 import { act } from './actions.js'
-import { backup, restore } from './backup.js'
+import { restore } from './backup.js'
 import { ActionError, bad, denied, digest, fields, type Row, storage, token } from './core.js'
 import { connect } from './database.js'
 import { httpServer } from './http.js'
@@ -59,7 +59,14 @@ async function command(name: string, args: Row): Promise<Row> {
     }
     await prepareStorage()
     if (name === 'check') return await store.transaction((db) => systemCheck(db, args.part))
-    if (name === 'backup') return await store.transaction((db) => backup(db), { retries: 0 })
+    if (name === 'backup' || name === 'backups') {
+      return await store.transaction(async db=>{
+        const reply=await act(db,name==='backup'?'access.backup':'access.list_backups',
+          name==='backup'&&args.note?{note:args.note}:{},
+          {internal_person:await db.setting('owner')},{via:'cli',confirm:true})
+        return reply.ok?reply.result:reply
+      },{retries:0})
+    }
     if (name === 'undo') {
       if (!args.entry || !args.why) bad('Give --entry=log-number and --why=reason.')
       return await store.transaction(async (db) =>

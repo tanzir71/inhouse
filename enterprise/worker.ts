@@ -8,6 +8,7 @@ import { mapOrder } from './actions/parcels.js'
 import { quarterlyReview } from './actions/role-guard.js'
 import { journal } from './audit.js'
 import { ActionError, bad, decode, encode, now, type Row, storage, uid } from './core.js'
+import { payDate } from './dates.js'
 import type { Database, Store } from './database.js'
 import { csvRows, transfer } from './files.js'
 import { queueNotice } from './sessions.js'
@@ -232,6 +233,19 @@ async function followUp(db: Database) {
     await queueNotice(db, r.phone, r.text, 'fallback', null, r.id)
   }
 }
+async function nightlyBackup(db: Database) {
+  await db.lock('nightly backup')
+  const schedule=await db.setting('nightly_backup',{})
+  if (!schedule.enabled || !schedule.by) return
+  const today=await payDate(db)
+  if (today===schedule.last || schedule.retry>now()) return
+  const result=await act(db,'access.backup',{note:'Nightly copy for '+today},
+    {internal_person:schedule.by},{via:'system',once:'nightly-backup-'+today,confirm:true})
+  await db.set('nightly_backup',result.ok
+    ? {enabled:true,by:schedule.by,last:today}
+    : {...schedule,error:result.say||'Backup incomplete',retry:now(3600)})
+}
+
 export async function worker(store: Store) {
   if (!(await store.transaction((db) => db.value('SELECT 1 FROM company')))) return
   await store.transaction(followUp)
@@ -243,4 +257,5 @@ export async function worker(store: Store) {
   await sendNews(store)
   await sharedSheets(store)
   await store.transaction(scheduledChecks)
+  await store.transaction(nightlyBackup,{retries:0})
 }

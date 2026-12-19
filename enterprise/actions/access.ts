@@ -16,6 +16,7 @@ import {
 } from '../core.js'
 import { type Database, company } from '../database.js'
 import { dateString } from '../dates.js'
+import { backupList } from '../backup.js'
 import { backup, restoreBackup, systemCheck } from '../operations.js'
 import { column, count, defaults, entries, nonempty, sequential, unique, values } from '../records.js'
 import { queueNotice, revoke } from '../sessions.js'
@@ -73,10 +74,17 @@ export async function access(c: Context): Promise<any> {
       return await assistants(c)
     case 'system_check':
       return await systemCheck(db, i?.part ?? null)
+    case 'list_backups':
+      return backupList(db)
+    case 'schedule_backups': {
+      const previous = await db.setting('nightly_backup',{})
+      await db.set('nightly_backup',{by:c.who.id,enabled:i.enabled,last:previous.last})
+      return {enabled:i.enabled}
+    }
     case 'backup':
       return !!nonempty(c.options.dry_run) || c.waiting
         ? { preview: 'Create a private backup' }
-        : await backup(db, true)
+        : await backup(db, true, i.note?.trim())
     case 'restore':
       return !!nonempty(c.options.dry_run) || c.waiting
         ? { preview: 'Restore into a separate private folder' }
