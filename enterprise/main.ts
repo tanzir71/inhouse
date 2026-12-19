@@ -83,9 +83,16 @@ async function command(name: string, args: Row): Promise<Row> {
       const abort = new AbortController()
       for (const signal of ['SIGTERM', 'SIGINT']) process.once(signal, () => abort.abort())
       do {
-        await worker(store)
+        let delay = 5000
+        try {
+          await worker(store)
+        } catch (error) {
+          if (!args.loop) throw error
+          delay = 30000
+          console.error(JSON.stringify({ event: 'worker_retry', retrySeconds: delay / 1000 }))
+        }
         if (!args.loop) break
-        await wait(5000, undefined, { signal: abort.signal }).catch(() => {})
+        await wait(delay, undefined, { signal: abort.signal }).catch(() => {})
       } while (!abort.signal.aborted)
       return { ok: true }
     }

@@ -102,7 +102,14 @@ export async function fixture(t) {
     const migration = url('migrate', env.INHOUSE_MIGRATION_PASSWORD, db)
     const runtime = url('runtime', env.INHOUSE_APP_PASSWORD, db)
     const admin = open(migration)
-    assert.deepEqual(await admin.migrate(), ['001_operations.sql'])
+    assert.deepEqual(await admin.migrate(), [
+      '001_operations.sql',
+      '002_return_receipts.sql',
+      '003_purchase_receipts.sql',
+      '004_backup_notes.sql',
+      '005_shop_delivery_states.sql',
+      '006_worker_limits.sql',
+    ])
     assert.deepEqual(await admin.migrate(), [])
     await admin.pool.query(readFileSync('deploy/grants.sql', 'utf8'))
     const store = open(runtime)

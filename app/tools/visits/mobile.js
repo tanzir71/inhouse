@@ -140,7 +140,7 @@ export async function mobile(ctx){
     const res=await ctx.act('visits.list_routes').catch(()=>null)
     if(res?.ok&&res.result.routes[0]){
       route=res.result.routes[0];await savePage(key,route)
-    }else if(res&&!res.ok){await forgetPage(key);return screen('This route has ended',null,'Ask your supervisor for a new link.')}
+    }else if(['not_found','not_allowed','too_late'].includes(res?.code)){await forgetPage(key);return screen('This route has ended',null,'Ask your supervisor for a new link.')}
   }
   if(!route)return screen('No connection',null,'Open the link once with a signal to save your shops.')
   const jobs=await waiting(key)

@@ -398,6 +398,9 @@ export async function recordTry(c: Context): Promise<Row> {
   if (!p.run_id || p.tried_at || p.status !== 'on_run') {
     fail('conflict', 'This stop has already changed. Open the run again.')
   }
+  // Phone links identify a run by id. Desk actions use its display code.
+  // Lock the same database row before deciding whether the last stop is done.
+  await db.lockedRow('run', p.run_id)
   const r = await runRow(c, p.run_code)
   if (!values(['sent', 'out']).includes(r.state)) {
     bad('The hub must send this run first.')

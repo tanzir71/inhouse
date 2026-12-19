@@ -3,10 +3,11 @@ import { mkdir, open, readdir, readFile, writeFile } from 'node:fs/promises'
 import { basename, join, resolve } from 'node:path'
 import type { Context } from './actions.js'
 import { intact } from './audit.js'
-import { bad, decode, digest, encode, equal, missing, now, storage, uid } from './core.js'
+import { bad, decode, digest, encode, equal, missing, now, storage, token, uid } from './core.js'
 import { type Database, type Store, connect, identifier } from './database.js'
 import { fileName, storedBytes } from './files.js'
 import { prepareStorage } from './install.js'
+import { passwordHash } from './sessions.js'
 
 async function tables(db: Database) {
   return (
@@ -185,9 +186,26 @@ export async function restore(store: Store, from: string, target: string) {
         await db.sql(`UPDATE ${table} SET ${field}=? WHERE ${field} IS NULL`, [now()])
       }
       await db.sql('DELETE FROM credential_challenge')
+      // Recovered accounts must not accept passwords copied from the old site.
+      const owner = await db.value(
+        `SELECT p.id FROM person p JOIN grant_ g ON g.person_id=p.id JOIN role r ON r.id=g.role_id
+          WHERE p.state='active' AND r.id='owner' AND r.off_at IS NULL AND g.ended_at IS NULL
+            AND (g.until_at IS NULL OR g.until_at>?) AND (p.left_on IS NULL OR p.left_on>?)
+          ORDER BY (p.id=?) DESC, g.given_at, p.id LIMIT 1`,
+        [now(), now().slice(0,10), await db.setting('owner')])
+      if (!owner) bad('The backup has no active owner. Keep the original installation available.')
+      const starter = token(18)
+      await db.set('owner', owner)
+      await db.set('owner_password', null)
+      await db.sql('UPDATE person SET starter_hash=NULL WHERE starter_hash IS NOT NULL')
+      await db.update('person', owner, { starter_hash: await passwordHash(starter) })
+      await writeFile(join(target, 'recovery-starter.txt'), starter + '\n', { mode: 0o600, flag: 'wx' })
       await db.set('nightly_backup',{enabled:false})
       await db.sql('UPDATE shop_news SET is_on=0')
-      await db.sql('UPDATE delivery_queue SET tries=5 WHERE sent_at IS NULL')
+      await db.sql('UPDATE delivery_queue SET tries=5,failed_at=?,body=? WHERE sent_at IS NULL', [now(),db.seal('')])
+      await db.sql("UPDATE approval SET state='taken_back' WHERE state='waiting'")
+      await db.sql("UPDATE shop_batch_review SET decision='declined' WHERE decision IS NULL")
+      await db.sql("UPDATE shared_sheet SET stopped_at=? WHERE stopped_at IS NULL", [now()])
       return { ...data, destination: target }
     },
     { retries: 0 },

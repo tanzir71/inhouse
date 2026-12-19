@@ -28,6 +28,8 @@ import { roleChecks } from './role-guard.js'
 export async function access(c: Context): Promise<any> {
   const i = c.input
   const db = c.db
+  if (c.action.places === 'all' && !['access.ask', 'access.list_actions'].includes(c.name)
+      && c.scope('NULL')[0] !== 'TRUE') denied('This action requires company-wide access.')
   switch (String(c.name).slice(7)) {
     case 'list_apps':
     case 'connect_app':
@@ -155,7 +157,7 @@ export async function resolveConflict(c: Context): Promise<Row> {
   if (isAssistant(c.who, c.via) || !values(column(c.who.grants ?? [], 'role')).includes('owner')) {
     denied()
   }
-  const r = (await c.db.row('edit_conflict', c.input.conflict)) ?? missing()
+  const r = (await c.db.lockedRow('edit_conflict', c.input.conflict)) ?? missing()
   if (r.done_at) {
     fail('too_late', 'This conflict was already reviewed.')
   }

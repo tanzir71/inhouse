@@ -26,6 +26,7 @@ import {
   type Row,
   storage,
   token,
+  uid,
 } from './core.js'
 import { company, type Database, type Store } from './database.js'
 import { privateFile, saveUpload, storedBytes } from './files.js'
@@ -210,6 +211,16 @@ export async function httpServer(store: Store) {
     })
   return createServer({ requestTimeout: 30000, headersTimeout: 10000 }, async (req, res) => {
     headers(res)
+    const requestId = uid()
+    res.setHeader('X-Request-Id', requestId)
+    const started = performance.now()
+    res.once('finish', () => {
+      const ms = Math.round(performance.now() - started)
+      if (ms >= 2000) console.warn(JSON.stringify({
+        event: 'slow_request', requestId, ms, status: res.statusCode,
+        connections: store.pool.totalCount, waiting: store.pool.waitingCount,
+      }))
+    })
     const reply = (body: any, status = 200, mime = 'application/json; charset=utf-8') => {
       res.statusCode = status
       const data = body === null ? '' : Buffer.isBuffer(body) || typeof body === 'string' ? body : encode(body)
@@ -364,11 +375,17 @@ export async function httpServer(store: Store) {
     } catch (e: any) {
       if (e instanceof ActionError)
         return reply(e.answer, e.answer.code === 'not_found' ? 404 : e.answer.code === 'not_allowed' ? 403 : 400)
-      console.error('Request stopped', e.code ?? e.name, process.env.NODE_ENV === 'test' ? e.stack : '')
+      const code = typeof e.code === 'string' && /^[A-Z0-9_]{2,32}$/.test(e.code) ? e.code : 'UNEXPECTED'
+      console.error(JSON.stringify({ event: 'request_failed', requestId, code, waiting: store.pool.waitingCount }))
+      if (['POOL_BUSY','55P03','57014','40001','40P01','53300'].includes(code)) {
+        res.setHeader('Retry-After', '3')
+        return reply({ ok: false, code: 'busy', requestId, say: 'The server is busy. Try the same request again shortly.' }, 503)
+      }
       reply(
         {
           ok: false,
           code: 'failed',
+          requestId,
           say: 'The server could not finish that request. Check the private server log.',
         },
         500,

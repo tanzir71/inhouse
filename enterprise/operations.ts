@@ -84,7 +84,7 @@ async function probe(db: Database, part: string | null, scratch: string) {
     async () => {
       const url = await db.setting('public_url')
       if (!url) return false
-      for (const path of ['private/setup-code.txt', '.env', 'enterprise/database.ts', 'out/enterprise/main.js']) {
+      for (const path of ['private/setup-code.txt', 'private/recovery-starter.txt', 'recovery-starter.txt', '.env', 'enterprise/database.ts', 'out/enterprise/main.js']) {
         if (![403, 404].includes((await transfer(url + '/' + path, null, [], 65536)).status)) return false
       }
       return true

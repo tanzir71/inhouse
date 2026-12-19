@@ -33,10 +33,11 @@ export async function queueNotice(
   messageId?: string | null,
   at?: string | null,
   purchase?: string | null,
+  challenge?: { login: number } | { tracking: string },
 ) {
   await db.add('delivery_queue', {
     id: uid(),
-    recipient: db.seal(encode({ phone, email })),
+    recipient: db.seal(encode({ phone, email, challenge })),
     body: db.seal(message),
     kind,
     created_at: now(),
@@ -68,13 +69,13 @@ export async function loginBegin(db: Database, number: string, address: string) 
   if (!p) return reply
   const pin = code()
   await db.sql('UPDATE login_code SET used_at=? WHERE phone=? AND used_at IS NULL', [now(), number])
-  await db.add('login_code', {
+  const challenge = await db.add('login_code', {
     phone: number,
     code_hash: db.hash('login-' + number, pin),
     made_at: now(),
     ends_at: now(300),
   })
-  await queueNotice(db, number, 'Your sign-in code is ' + pin + '. It lasts five minutes.', 'code', p.email)
+  await queueNotice(db, number, 'Your sign-in code is ' + pin + '. It lasts five minutes.', 'code', p.email, null, null, null, { login: challenge.rowid })
   return reply
 }
 export async function sessionFor(db: Database, id: string, shared: boolean, device = '') {

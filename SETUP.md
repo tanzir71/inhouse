@@ -82,6 +82,18 @@ For a drill, isolate a new database and empty private directory. Use the same bu
 node out/enterprise/main.js restore --from=/secure/backups/ID --to=/secure/recovery
 ```
 
-Recovery checks integrity, file hashes and counts, revokes prior sessions and credentials, and stops pending deliveries and callbacks. Compare balances and activity history. Use the restored directory as `INHOUSE_DATA`, switch to the restricted runtime role and verify new sign-in before reconnecting integrations. The Access restore action requires a separate migrated empty database configured through `INHOUSE_RESTORE_DATABASE_URL`. It writes to a new private directory and leaves the active database in place.
+Recovery checks integrity, file hashes and counts. It invalidates the copied passwords, sessions, keys and codes, withdraws pending approvals and stops queued deliveries, shared sheet imports, callbacks and nightly copies. Compare balances and activity history. Use the restored directory as `INHOUSE_DATA` and switch to the restricted runtime role.
+
+The restored installation creates a fresh one-time password in `recovery-starter.txt` inside that private directory. The original owner retains that role if still active. Otherwise the earliest active owner grant determines who can sign in with the new password. Give the password privately to that owner, have them replace it at sign-in and remove the file. Confirm the old credentials are refused before starting the worker or reconnecting integrations. Never publish the recovery directory.
+
+The Access restore action requires a separate migrated empty database configured through `INHOUSE_RESTORE_DATABASE_URL`. It writes to a new private directory and leaves the active database in place.
+
+### Worker and API diagnostics
+
+Install migration `006_worker_limits.sql` before starting the updated worker. Use the same application revision for all instances. After the upgrade, request fresh codes for any messages still pending from the older version. Resubmit any pending action approval created before the record checks were added. Existing access requests and shop order proposals keep their separate approval rules.
+
+Use `X-Request-Id` to correlate failed or slow requests with the private server log. A busy response uses HTTP 503 with `Retry-After`. Reuse the original request key and inputs when retrying. The worker reports a failed stage, continues independent work and delays its next loop by 30 seconds after a stage error. A failed nightly copy records an hour of backoff. Review failed notifications and supplier orders before resending. A lost acknowledgement can leave external delivery uncertain. Configure HTTP receivers to deduplicate by `X-Inhouse-Event`.
+
+### Upgrades
 
 For upgrades, verify the new archive, back up first, rehearse with a restored copy, drain writers and jobs, apply outstanding migrations once and start matching versions. Compare checks and balances. If rollback is necessary, recover the matching application, database and files together. Never edit an applied migration.

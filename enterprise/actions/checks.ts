@@ -464,65 +464,63 @@ export async function checkRules(c: Context): Promise<any> {
   return defaults(result, { opened })
 }
 
-export async function scheduledChecks(db: Database): Promise<void> {
-  let next
-  let reply
-  let phoneValue
-  for (let rule of values(
-    await db.all("SELECT * FROM rule WHERE state='on' AND next_at<=? ORDER BY next_at LIMIT 30", [now()]),
-  )) {
-    await db.atomic(async () => {
-      next = await checkSchedule(db, decode(rule.when_))
-      if (
-        !(
-          await db.sql("UPDATE rule SET next_at=? WHERE id=? AND state='on' AND next_at=? AND version=?", [
-            next,
-            rule.id,
-            rule.next_at,
-            rule.version,
-          ])
-        ).rowCount
-      ) {
-        return
-      }
-      reply = await act(
-        db,
-        'checks.run_now',
-        { rule: rule.id },
-        { internal_person: rule.made_by },
-        { via: 'system' },
-      )
-      if (!reply.ok) {
-        await db.update('rule', rule.id, {
-          state: 'stopped',
-          last_error: reply.say,
-          next_at: null,
-          version: rule.version + 1,
-        })
-        await db.add('rule_run', {
-          id: uid(),
-          rule_id: rule.id,
-          version: rule.version,
-          at: now(),
-          kind: 'real',
-          error: reply.say,
-        })
-        phoneValue = await db.value("SELECT phone FROM person WHERE id=? AND state='active'", [rule.opens_for])
-        if (phoneValue) {
-          await queueNotice(
-            db,
-            phoneValue,
-            'A scheduled check stopped. Open Checks to review it.',
-            'check_stopped',
-          )
-        }
-      }
-    })
+export async function scheduledChecks(db: Database, id: string): Promise<void> {
+  // Use the same lock as a manual run before claiming a due rule.
+  if (!await db.tryLock('rule:' + id)) return
+  const rule = await db.one("SELECT * FROM rule WHERE id=? AND state='on' AND next_at<=? FOR UPDATE SKIP LOCKED", [id,now()])
+  if (!rule) return
+  const next = await checkSchedule(db, decode(rule.when_))
+  if (
+    !(
+      await db.sql("UPDATE rule SET next_at=? WHERE id=? AND state='on' AND next_at=? AND version=?", [
+        next,
+        rule.id,
+        rule.next_at,
+        rule.version,
+      ])
+    ).rowCount
+  ) {
+    return
   }
+  const reply = await act(
+    db,
+    'checks.run_now',
+    { rule: rule.id },
+    { internal_person: rule.made_by },
+    { via: 'system' },
+  )
+  if (!reply.ok) {
+    await db.update('rule', rule.id, {
+      state: 'stopped',
+      last_error: reply.say,
+      next_at: null,
+      version: rule.version + 1,
+    })
+    await db.add('rule_run', {
+      id: uid(),
+      rule_id: rule.id,
+      version: rule.version,
+      at: now(),
+      kind: 'real',
+      error: reply.say,
+    })
+    const phoneValue = await db.value("SELECT phone FROM person WHERE id=? AND state='active'", [rule.opens_for])
+    if (phoneValue) {
+      await queueNotice(
+        db,
+        phoneValue,
+        'A scheduled check stopped. Open Checks to review it.',
+        'check_stopped',
+      )
+    }
+  }
+}
+
+export async function escalateCases(db: Database): Promise<void> {
   await db.atomic(async () => {
     for (let r of values(
       await db.all(
-        "SELECT c.id,c.code,p.phone FROM case_ c JOIN person p ON p.id=c.owner_id WHERE c.state='asked' AND c.told_at<=? AND c.reply_at IS NULL AND c.escalated_at IS NULL AND p.state='active'",
+        "SELECT c.id,c.code,p.phone FROM case_ c JOIN person p ON p.id=c.owner_id WHERE c.state='asked' AND c.told_at<=? AND c.reply_at IS NULL AND c.escalated_at IS NULL AND p.state='active' ORDER BY c.told_at LIMIT 100 FOR UPDATE OF c SKIP LOCKED",
         [now(-172800)],
       ),
     )) {

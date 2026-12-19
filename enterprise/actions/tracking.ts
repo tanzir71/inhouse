@@ -235,7 +235,7 @@ export async function trackCode(c: Context, request: boolean): Promise<Row> {
         made_at: now(),
         ends_at: now(300),
       })
-      await queueNotice(db, p.phone, 'Your parcel code is ' + codeValue + '. It lasts five minutes.', 'code')
+      await queueNotice(db, p.phone, 'Your parcel code is ' + codeValue + '. It lasts five minutes.', 'code', null, null, null, null, { tracking: id })
     }
     return { say: 'If the number is on a parcel, a code is on its way.' }
   }

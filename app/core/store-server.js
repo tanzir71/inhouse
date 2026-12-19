@@ -35,7 +35,7 @@ export async function serverClient(config,contracts,tracking=false){
       if(!response.ok)throw Error('The file is no longer available.')
       return response.blob()
     }}
-  async function post(path,body,link){
+  async function post(path,body,link,retry=true){
     if(!client.csrf)client.csrf=(await context()).csrf
     const form=body instanceof FormData
     const headers={'X-Inhouse-CSRF':client.csrf}
@@ -43,6 +43,14 @@ export async function serverClient(config,contracts,tracking=false){
     if(!form)headers['Content-Type']='application/json'
     const res=await fetch('api/'+path,{method:'POST',headers,body:form?body:JSON.stringify(body),credentials,cache:'no-store'})
     const answer=await res.json()
+    if(retry&&res.status===403&&answer.say==='Open the page again before sending.'){
+      const current=await context()
+      if((current.user?.id??null)===(client.user?.id??null)){
+        client.csrf=current.csrf
+        return post(path,body,link,false)
+      }
+      return {ok:false,code:'not_allowed',say:'The signed-in account changed. Reopen this page.'}
+    }
     if(answer.code==='not_allowed'&&answer.say?.startsWith('Sign in again')&&!anonymous){
       client.user=null
       go('/sign-in')
@@ -54,7 +62,7 @@ export async function serverClient(config,contracts,tracking=false){
     form.append('file',file,file.name??'photo.jpg')
     form.append('purpose',purpose)
     const answer=await post('upload',form,link)
-    if(!answer.ok)throw Error(answer.say)
+    if(!answer.ok)throw Object.assign(Error(answer.say),{reply:answer})
     return answer.result.id
   }
   async function act(name,args={},actor={},options={}){
@@ -94,7 +102,9 @@ export async function serverClient(config,contracts,tracking=false){
         await savePage(key,input.photo)
       }
     }
-    const reply=await post('act',{action:name,input,...options},actor.link)
+    const {queued,...requestOptions}=options
+    const reply=await post('act',{action:name,input,...requestOptions},actor.link)
+    if(queued)return reply
     if(reply.ok&&!options.dry_run)for(const id of photographs){
       await forgetPage('photo:'+id);await forgetPage('upload:'+id)
     }

@@ -47,6 +47,8 @@ export async function journal(
   // Serialize only the tail update so two API instances cannot fork the chain.
   await db.lock('journal')
   const prev = await db.one('SELECT n,hash FROM log ORDER BY n DESC LIMIT 1')
+  if ((prev?.hash ?? '') !== await db.setting('log_head', ''))
+    throw new Error('The activity log head does not match the latest entry.')
   const id = uid(),
     n = (prev?.n ?? 0) + 1
   const result = answer.ok
@@ -97,7 +99,7 @@ export async function journal(
       table_name: r.table,
       record_id: r.id,
       merchant_id: r.after.merchant_id ?? who.merchant ?? null,
-      place_id: r.after.hub_id ?? place,
+      place_id: r.after.hub_id ?? r.after.place_id ?? place,
     })
   return { ...answer, log: n, undo_until: undo }
 }

@@ -42,6 +42,8 @@ export class Store {
     options: { discard?: boolean; readOnly?: boolean; retries?: number } = {},
   ): Promise<T> {
     for (let attempt = 0; ; attempt++) {
+      if (this.pool.waitingCount >= this.pool.options.max * 4)
+        throw Object.assign(new Error('Database queue is full.'), { code: 'POOL_BUSY' })
       const client = await this.pool.connect()
       let broken = false
       try {
@@ -56,6 +58,7 @@ export class Store {
           broken = true
         }
         if (attempt >= (options.retries ?? 2) || !['40001', '40P01'].includes(e.code)) throw e
+        console.warn(JSON.stringify({ event: 'transaction_retry', code: e.code, attempt: attempt + 1 }))
       } finally {
         client.release(broken)
       }
@@ -106,6 +109,9 @@ export class Database {
   }
   hash(scope: string, text: string) {
     return this.keys.hash(scope, text)
+  }
+  async tryLock(key: string) {
+    return (await this.value('SELECT pg_try_advisory_xact_lock(hashtextextended(?, 0))', [key])) === true
   }
   async lock(key: string) {
     await this.client.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [key])

@@ -168,7 +168,15 @@ async function lockWork(c: Context) {
   function claim(kind: string, value: unknown) {
     if (typeof value === 'string' && value.length <= 256) locks.add(kind + ':' + value)
   }
-  if (name.startsWith('pay.') || name === 'checks.hold_pay') locks.add('settlement')
+  if (name.startsWith('pay.') || ['checks.hold_pay','parcels.settle_gap','parcels.close_cash',
+      'parcels.mark_paid','parcels.return_parcel','access.remove_person'].includes(name))
+    locks.add('settlement')
+  if (name === 'access.resolve_conflict') claim('edit conflict', i.conflict)
+  if (name === 'access.schedule_backups') locks.add('nightly backup')
+  if (name === 'access.draft_role') claim('role draft', i.role)
+  if (name === 'parcels.set_courier_page') locks.add('courier page')
+  if (['parcels.return_parcel','parcels.change_order','plan.answer_order'].includes(name))
+    locks.add('inventory')
   if (
     [
       'access.change_person',
@@ -184,6 +192,8 @@ async function lockWork(c: Context) {
     if (
       [
         'plan.set_stock',
+        'plan.settle_count',
+        'plan.receive',
         'plan.move_stock',
         'plan.take_in',
         'plan.write_off',
@@ -198,10 +208,14 @@ async function lockWork(c: Context) {
   }
   if (name.startsWith('parcels.')) {
     claim('parcel', i.parcel)
+    claim('gap', i.gap)
+    claim('problem', i.problem)
     claim('bag', i.bag)
     claim('pickup', i.pickup)
     claim('run', i.run)
     if (who.link) claim(who.link.kind, who.link.about_id)
+    if (['parcels.record_try','parcels.count_cash','parcels.close_cash'].includes(name))
+      claim('cash run', who.link?.about_id ?? i.run)
     if (['parcels.plan_run', 'parcels.undo_plan', 'parcels.assign_rider', 'parcels.send_runs'].includes(name))
       locks.add('dispatch')
     if (['parcels.set_shop_news','parcels.set_shop_sheet','parcels.set_shop_page'].includes(name))
@@ -279,6 +293,7 @@ async function answer(c: Context) {
     if (meta.kind === 'grant') result = await grantRequest(c, req, meta)
     else {
       if (['access.answer', 'access.undo'].includes(req.action)) denied()
+      if (!meta.scope) fail('conflict', 'This request predates the current approval rules. Make another request.')
       const auth = req.asked_by_assistant
         ? { bearer: ((await db.row('assistant', req.asked_by_assistant)) ?? missing()).key_hash }
         : { internal_person: req.asked_by }
@@ -294,7 +309,7 @@ async function answer(c: Context) {
       )
       result = await dispatch(task)
       if (
-        (meta.scope != null && meta.scope !== task.approvalScope()) ||
+        meta.scope !== task.approvalScope() ||
         task.place !== req.place_id ||
         (task.checked?.id ?? null) !== meta.record ||
         task.amount !== req.amount ||
@@ -455,7 +470,7 @@ export async function act(
     if (
       key &&
       (reply.ok || reply.review || reply.code === 'waiting') &&
-      !who.link?.proof_only &&
+      !who.link?.proof &&
       !['parcels.open_with_code', 'parcels.make_links', 'pay.payout_file'].includes(name)
     ) {
       const saved = structuredClone(reply)

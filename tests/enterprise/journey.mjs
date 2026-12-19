@@ -197,7 +197,9 @@ export async function journey({ store, other, owner, dir }) {
   await Promise.all([worker(store), worker(other)])
   const messages = () => readFile(join(dir, 'outgoing', 'setup-messages.txt'), 'utf8')
   const codes = [...(await messages()).matchAll(/sign-in code is (\d{6})/g)]
-  assert.equal(codes.length, 2)
+  // Only the newest challenge is deliverable, even with two workers.
+  assert.equal(codes.length, 1)
+  assert.equal(await val("SELECT count(*) FROM delivery_queue WHERE kind='code' AND failed_at IS NOT NULL"), 1)
   for (let i = 0; i < 5; i++)
     assert.equal((await tx((db) => loginFinish(db, { phone, code: 'invalid' }, 'local'))).ok, false)
   for (const [, code] of codes)
@@ -221,7 +223,9 @@ export async function journey({ store, other, owner, dir }) {
   for (let i = 0; i < 2; i++) await run('parcels.send_track_code', { parcel }, {})
   assert.equal(await val('SELECT count(*) FROM track_code WHERE used_at IS NULL'), 1)
   await worker(store)
-  const pin = [...(await messages()).matchAll(/Your parcel code is (\d{6})/g)].at(-1)[1]
+  const parcelCodes = [...(await messages()).matchAll(/Your parcel code is (\d{6})/g)]
+  assert.equal(parcelCodes.length, 1)
+  const pin = parcelCodes[0][1]
   for (let i = 0; i < 6; i++)
     assert.ok(
       !(

@@ -65,7 +65,7 @@ export async function cash(c: Context): Promise<any> {
     return { bags, gaps, runs }
   }
   if (c.name === 'parcels.settle_gap') {
-    const gap = (await db.row('cash_gap',i.gap)) ?? missing()
+    const gap = (await db.lockedRow('cash_gap',i.gap)) ?? missing()
     const run = (await db.row('run',gap.run_id)) ?? missing()
     await runRow(c,run.code)
     if (gap.settled_at || !i.how.trim()) bad('Choose an open difference and give the settlement reference.')
@@ -74,7 +74,7 @@ export async function cash(c: Context): Promise<any> {
   if (c.name === 'parcels.bank_cash') {
     list = many(i.bags)
     for (let id of values(list)) {
-      bag = (await db.row('cash_bag', id)) ?? missing()
+      bag = (await db.lockedRow('cash_bag', id)) ?? missing()
       c.guard(bag)
       if (bag.state === 'in_bank') {
         bad('This bag was already banked.')

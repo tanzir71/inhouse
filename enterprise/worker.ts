@@ -3,11 +3,11 @@ import { appendFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { createTransport } from 'nodemailer'
 import { act } from './actions.js'
-import { scheduledChecks } from './actions/checks.js'
+import { escalateCases, scheduledChecks } from './actions/checks.js'
 import { mapOrder } from './actions/parcels.js'
 import { quarterlyReview } from './actions/role-guard.js'
 import { journal } from './audit.js'
-import { ActionError, bad, decode, encode, now, type Row, storage, uid } from './core.js'
+import { ActionError, bad, decode, digest, encode, now, type Row, storage, uid } from './core.js'
 import { payDate } from './dates.js'
 import type { Database, Store } from './database.js'
 import { csvRows, transfer } from './files.js'
@@ -38,7 +38,10 @@ async function deliver(to: Row, text: string, id: string) {
     }
     case 'email': {
       if (!to.email || !env.SMTP_URL || !env.INHOUSE_FROM) return false
-      const transport = createTransport(env.SMTP_URL, { disableFileAccess: true, disableUrlAccess: true })
+      const transport = createTransport({
+        url: env.SMTP_URL, connectionTimeout: 10000, greetingTimeout: 10000,
+        socketTimeout: 30000, disableFileAccess: true, disableUrlAccess: true,
+      })
       const r = await transport.sendMail({
         from: env.INHOUSE_FROM,
         to: to.email,
@@ -52,52 +55,111 @@ async function deliver(to: Row, text: string, id: string) {
       return false
   }
 }
+// Recheck the challenge or recipient at dequeue time. A more recent code,
+// a change of contact, or a revoked link can invalidate a queued message.
+async function stillCurrent(db: Database, job: Row, to: Row, text: string) {
+  if (job.kind === 'code') {
+    if (job.created_at <= now(-300)) return false
+    if (to.challenge?.login) return !!await db.value(
+      `SELECT 1 FROM login_code WHERE rowid=? AND phone=? AND used_at IS NULL AND ends_at>? AND tries<5`,
+      [to.challenge.login, to.phone, now()])
+    if (to.challenge?.tracking) return !!await db.value(
+      `SELECT 1 FROM track_code t JOIN parcel p ON p.id=t.parcel_id
+       WHERE t.id=? AND t.used_at IS NULL AND t.ends_at>? AND t.tries<5
+         AND p.phone=? AND p.hidden=0 AND p.closed_at IS NULL`, [to.challenge.tracking, now(), to.phone])
+    return false
+  }
+  if (job.message_id && !await db.value(
+    `SELECT 1 FROM message m JOIN parcel p ON m.parcel_id=p.id
+       WHERE m.id=? AND p.phone=? AND p.hidden=0 AND p.closed_at IS NULL AND m.state='waiting'`,
+    [job.message_id, to.phone])) return false
+  const link = text.match(/\/#\/(?:r|v|o|c|q|t)\/([A-Za-z0-9_-]{32,})/)?.[1]
+  if (link && !await db.value(
+    'SELECT 1 FROM link WHERE token_hash=? AND revoked_at IS NULL AND ends_at>?', [digest(link),now()]))
+    return false
+  return true
+}
+
 export async function sendDue(store: Store, n = 100) {
   for (let i = 0; i < n; i++) {
-    const job = await store.transaction((db) =>
-      db.one(
-        'UPDATE delivery_queue SET next_at=?,tries=tries+1 WHERE id=(SELECT id FROM delivery_queue WHERE sent_at IS NULL AND next_at<=? AND tries<5 ORDER BY created_at LIMIT 1 FOR UPDATE SKIP LOCKED) RETURNING *',
-        [now(180), now()],
-      ),
-    )
+    const job = await store.transaction(async db => {
+      const row = await db.one(
+        `SELECT * FROM delivery_queue WHERE sent_at IS NULL AND failed_at IS NULL AND next_at<=?
+          ORDER BY next_at, created_at LIMIT 1 FOR UPDATE SKIP LOCKED`, [now()])
+      if (!row) return null
+      let to: Row, text: string
+      try {
+        to = decode(db.open(row.recipient))
+        text = db.open(row.body)
+      } catch {
+        // Keep the original ciphertext for recovery and back off without
+        // spending a delivery attempt while a storage key is unavailable.
+        await db.update('delivery_queue', row.id, { next_at: now(3600) })
+        console.error(JSON.stringify({event:'notification_unreadable'}))
+        return { skipped: true as const }
+      }
+      const allowed = row.tries < 5 && await stillCurrent(db, row, to, text)
+      // The last in-flight attempt may have lost its acknowledgement. Do
+      // not send a sixth copy or leave the order in a permanent waiting state.
+      if (!allowed) {
+        await finishNotice(db, row, false, true)
+        return { skipped: true as const }
+      }
+      row.tries++
+      row.next_at = now(180)
+      await db.update('delivery_queue', row.id, { next_at: row.next_at, tries: row.tries })
+      return { skipped: false as const, row, to, text }
+    })
     if (!job) break
+    if (job.skipped) continue
     let ok = false
     try {
-      if (job.kind !== 'code' || job.created_at > now(-300))
-        ok = await deliver(decode(store.keys.open(job.recipient)), store.keys.open(job.body), job.id)
+      ok = await deliver(job.to, job.text, job.row.id)
     } catch {
       console.error('The sender could not deliver a queued message.')
     }
-    await store.transaction(async (db) => {
-      const current = await db.lockedRow('delivery_queue', job.id)
-      if (!current || current.tries !== job.tries || current.sent_at) return
-      await db.update(
-        'delivery_queue',
-        job.id,
-        ok ? { sent_at: now(), body: db.seal('') } : { next_at: now(60 * job.tries) },
-      )
-      if (job.message_id)
-        await db.update('message', job.message_id, { state: ok ? 'sent' : job.tries >= 5 ? 'failed' : 'waiting' })
-      if (job.buy_order_id && (ok || job.tries >= 5))
-        await db.sql("UPDATE buy_order SET state=?,sent_at=?,version=version+1 WHERE id=? AND state='asked'", [
-          ok ? 'sent' : 'not_sent',
-          ok ? now() : null,
-          job.buy_order_id,
-        ])
+    await store.transaction(async db => {
+      const current = await db.lockedRow('delivery_queue', job.row.id)
+      if (!current || current.tries !== job.row.tries || current.next_at !== job.row.next_at ||
+          current.sent_at || current.failed_at) return
+      await finishNotice(db, current, ok, !ok && current.tries >= 5)
     })
   }
+}
+
+async function finishNotice(db: Database, job: Row, ok: boolean, failed: boolean) {
+  await db.update('delivery_queue', job.id, ok || failed
+    ? { sent_at: ok ? now() : null, failed_at: failed ? now() : null, body: db.seal('') }
+    : { next_at: now(60 * job.tries) })
+  if (job.message_id)
+    await db.sql("UPDATE message SET state=? WHERE id=? AND state='waiting'",
+      [ok ? 'sent' : failed ? 'failed' : 'waiting', job.message_id])
+  if (job.buy_order_id && (ok || failed))
+    await db.sql("UPDATE buy_order SET state=?,sent_at=?,version=version+1 WHERE id=? AND state='asked'",
+      [ok ? 'sent' : 'not_sent', ok ? now() : null, job.buy_order_id])
 }
 async function sendNews(store: Store) {
   for (let i = 0; i < 30; i++) {
     const job = await store.transaction(async (db) => {
       const r = await db.one(
-        'SELECT j.*,s.url,s.secret FROM shop_news_sent j JOIN shop_news s ON s.id=j.shop_news_id WHERE s.is_on=1 AND j.next_at<=? AND j.arrived_at IS NULL AND j.gave_up_at IS NULL ORDER BY j.next_at LIMIT 1 FOR UPDATE OF j SKIP LOCKED',
+        `SELECT j.*,s.url,s.secret FROM shop_news_sent j JOIN shop_news s ON s.id=j.shop_news_id
+         JOIN merchant m ON m.id=s.merchant_id
+         JOIN parcel p ON p.id=j.parcel_id AND p.merchant_id=m.id
+         WHERE s.is_on=1 AND m.off_at IS NULL AND p.hidden=0 AND j.next_at<=?
+           AND j.arrived_at IS NULL AND j.gave_up_at IS NULL ORDER BY j.next_at LIMIT 1 FOR UPDATE OF j SKIP LOCKED`,
         [now()],
       )
-      if (r) await db.update('shop_news_sent', r.id, { next_at: now(90), tries: r.tries + 1 })
+      if (r) {
+        if (decode(r.body).at <= now(-86400)) {
+          await db.update('shop_news_sent', r.id, { gave_up_at: now(), next_at: null })
+          return { expired: true } as Row
+        }
+        await db.update('shop_news_sent', r.id, { next_at: now(90), tries: r.tries + 1 })
+      }
       return r
     })
     if (!job) break
+    if (job.expired) continue
     let ok = false
     try {
       const mac = createHmac('sha256', store.keys.open(job.secret)).update(job.body).digest('hex')
@@ -110,6 +172,8 @@ async function sendNews(store: Store) {
       ok = r.status >= 200 && r.status < 300
     } catch {}
     await store.transaction(async (db) => {
+      const current = await db.lockedRow('shop_news_sent', job.id)
+      if (!current || current.tries !== job.tries + 1 || current.arrived_at || current.gave_up_at) return
       const retry = [60, 300, 1800][job.tries] ?? 7200,
         expired = decode(job.body).at < now(retry - 86400)
       await db.update(
@@ -151,7 +215,10 @@ async function sharedSheets(store: Store) {
         'SELECT s.*,k.key_hash FROM shared_sheet s JOIN shop_key k ON s.key_id=k.id WHERE s.stopped_at IS NULL AND k.stopped_at IS NULL AND s.next_at<=? ORDER BY next_at LIMIT 1 FOR UPDATE OF s SKIP LOCKED',
         [now()],
       )
-      if (j) await db.update('shared_sheet', j.id, { next_at: now(3600) })
+      if (j) {
+        j.next_at = now(3600)
+        await db.update('shared_sheet', j.id, { next_at: j.next_at })
+      }
       return j
     })
     if (!job) break
@@ -183,15 +250,19 @@ async function sharedSheets(store: Store) {
     } catch (e) {
       summary = e instanceof ActionError ? e.message : 'Unable to read the sheet. Check the public CSV address.'
     }
-    await store.transaction((db) => db.update('shared_sheet', job.id, { last_at: now(), last_result: summary }))
+    await store.transaction((db) => db.sql(
+      'UPDATE shared_sheet SET last_at=?,last_result=? WHERE id=? AND key_id=? AND next_at=? AND stopped_at IS NULL',
+      [now(), summary, job.id, job.key_id, job.next_at]))
   }
 }
 async function followUp(db: Database) {
-  await db.sql("UPDATE approval SET state='ran_out' WHERE state='waiting' AND ends_at<=?", [now()])
-  await db.sql('DELETE FROM public_look WHERE at<?', [now(-86400)])
-  await db.sql('DELETE FROM throttle WHERE at<?', [now(-86400)])
+  await db.sql(`UPDATE approval SET state='ran_out' WHERE id IN (
+    SELECT id FROM approval WHERE state='waiting' AND ends_at<=? ORDER BY ends_at LIMIT 500 FOR UPDATE SKIP LOCKED)`, [now()])
+  for (const table of ['public_look','throttle'])
+    await db.sql(`DELETE FROM ${table} WHERE ctid IN (
+      SELECT ctid FROM ${table} WHERE at<? ORDER BY at LIMIT 5000 FOR UPDATE SKIP LOCKED)`, [now(-86400)])
   for (const r of await db.all(
-    "SELECT p.*,b.id AS problem_id,b.opened_at,m.phone AS owner_phone FROM problem b JOIN parcel p ON p.id=b.parcel_id JOIN merchant m ON m.id=p.merchant_id WHERE b.answered_at IS NULL AND b.answer_by<=? AND p.status='at_hub' FOR UPDATE OF b,p SKIP LOCKED",
+    "SELECT p.*,b.id AS problem_id,b.opened_at,m.phone AS owner_phone FROM problem b JOIN parcel p ON p.id=b.parcel_id JOIN merchant m ON m.id=p.merchant_id WHERE b.answered_at IS NULL AND b.answer_by<=? AND p.status='at_hub' ORDER BY b.answer_by LIMIT 100 FOR UPDATE OF b,p SKIP LOCKED",
     [now()],
   )) {
     if (r.opened_at <= now(-259200)) {
@@ -226,7 +297,7 @@ async function followUp(db: Database) {
     }
   }
   for (const r of await db.all(
-    "SELECT m.*,p.phone FROM message m JOIN parcel p ON p.id=m.parcel_id WHERE m.channel='WhatsApp' AND m.state='sent' AND m.at<? AND p.hidden=0 FOR UPDATE OF m SKIP LOCKED",
+    "SELECT m.*,p.phone FROM message m JOIN parcel p ON p.id=m.parcel_id WHERE m.channel='WhatsApp' AND m.state='sent' AND m.at<? AND p.hidden=0 AND p.closed_at IS NULL ORDER BY m.at LIMIT 100 FOR UPDATE OF m SKIP LOCKED",
     [now(-600)],
   )) {
     await db.update('message', r.id, { channel: 'SMS', state: 'waiting' })
@@ -234,13 +305,23 @@ async function followUp(db: Database) {
   }
 }
 async function nightlyBackup(db: Database) {
-  await db.lock('nightly backup')
+  if (!await db.tryLock('nightly backup')) return
   const schedule=await db.setting('nightly_backup',{})
   if (!schedule.enabled || !schedule.by) return
   const today=await payDate(db)
   if (today===schedule.last || schedule.retry>now()) return
-  const result=await act(db,'access.backup',{note:'Nightly copy for '+today},
-    {internal_person:schedule.by},{via:'system',once:'nightly-backup-'+today,confirm:true})
+  let result
+  try {
+    result = await act(db,'access.backup',{note:'Nightly copy for '+today},
+      {internal_person:schedule.by},{via:'system',once:'nightly-backup-'+today,confirm:true})
+  } catch {
+    // act rolls its database work back to a savepoint. Persist the backoff
+    // independently so a storage problem does not trigger a copy every tick.
+    result = { ok:false, say:'Check backup storage and the database connection.' }
+    await journal(db, { name: 'System' }, 'access.backup', { ok: false, code: 'failed' },
+      { via: 'system' }, [], 'Nightly backup could not finish')
+  }
+  if (!result.ok) console.error(JSON.stringify({event:'nightly_backup_failed', retrySeconds:3600}))
   await db.set('nightly_backup',result.ok
     ? {enabled:true,by:schedule.by,last:today}
     : {...schedule,error:result.say||'Backup incomplete',retry:now(3600)})
@@ -248,14 +329,30 @@ async function nightlyBackup(db: Database) {
 
 export async function worker(store: Store) {
   if (!(await store.transaction((db) => db.value('SELECT 1 FROM company')))) return
-  await store.transaction(followUp)
-  await store.transaction(async (db) => {
-    await db.lock('quarterly review')
-    await quarterlyReview(db)
+  let failed = false
+  async function stage(name: string, run: () => Promise<unknown>) {
+    try {
+      await run()
+    } catch (e: any) {
+      failed = true
+      const code = /^[A-Z0-9_]{2,32}$/.test(e?.code ?? '') ? e.code : 'UNEXPECTED'
+      console.error(JSON.stringify({ event: 'worker_failed', stage: name, code }))
+    }
+  }
+  await stage('follow_up', () => store.transaction(followUp))
+  await stage('review', () => store.transaction(async db => {
+    if (await db.tryLock('quarterly review')) await quarterlyReview(db)
+  }))
+  await stage('notifications', () => sendDue(store))
+  await stage('callbacks', () => sendNews(store))
+  await stage('imports', () => sharedSheets(store))
+  await stage('checks', async () => {
+    const due = await store.transaction(db => db.all(
+      "SELECT id FROM rule WHERE state='on' AND next_at<=? ORDER BY next_at LIMIT 30", [now()]))
+    for (const rule of due)
+      await stage('scheduled_check', () => store.transaction(db => scheduledChecks(db, rule.id)))
   })
-  await sendDue(store)
-  await sendNews(store)
-  await sharedSheets(store)
-  await store.transaction(scheduledChecks)
-  await store.transaction(nightlyBackup,{retries:0})
+  await stage('escalation', () => store.transaction(escalateCases))
+  await stage('backup', () => store.transaction(nightlyBackup, {retries:0}))
+  if (failed) throw new Error('One or more worker tasks failed.')
 }

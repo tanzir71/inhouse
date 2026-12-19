@@ -97,7 +97,7 @@ export async function counter(ctx){
     if(sent.say)notify(sent.say)
     const res=await ctx.act('plan.open_count').catch(()=>null)
     if(res?.ok){r=res.result;await savePage(key,r)}
-    else if(res){await forgetPage(key);return phone('Count closed',res.say)}
+    else if(['not_found','not_allowed','too_late'].includes(res?.code)){await forgetPage(key);return phone('Count closed',res.say)}
   }
   if(!r)return phone('No connection','Open this count once with a signal to save it here.')
   const jobs=await waiting(key)
