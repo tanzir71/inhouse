@@ -38,7 +38,8 @@
       "parcels.return_parcel",
       "parcels.read_names",
       "parcels.print_labels",
-      "parcels.answer_customer"
+      "parcels.answer_customer",
+      "parcels.scan"
     ],
     "Tandem Couriers",
     "Farah Alam"
@@ -52,7 +53,9 @@
       "parcels.plan_run",
       "parcels.undo_plan",
       "parcels.assign_rider",
-      "parcels.send_runs"
+      "parcels.send_runs",
+      "parcels.list_hubs",
+      "parcels.list_riders"
     ],
     "Tandem Couriers",
     "Farah Alam"

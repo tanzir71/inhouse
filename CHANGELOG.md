@@ -2,6 +2,8 @@
 
 ## In development
 
+- Receive an accepted shop order directly at its depot. Follow its delivery from the original shop link. Cancelled orders and undelivered returns clear the shop balance and restore reserved pieces to stock on receipt. Add a dispatch team to the Cebu example.
+
 - Find an order using its shop name and reference. Keep proof behind a code. Plan deliveries by hub and date, keep unanswered problems off new runs and show the shop its local reply deadline. Credit advance payments confirmed by the courier on the shop statement.
 
 - Link the six tools and use cases to a demo guide. Jump to a first day, a phone task or a decision and use the tool switcher to return to the examples.

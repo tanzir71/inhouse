@@ -27,7 +27,7 @@ export async function hubs(ctx){
   if(!reply.ok)return denied(ctx,'parcels.list_hubs',reply.say)
   const {hubs,bags,events}=reply.result
   const columns=[{key:'name',label:'Hub'},{key:'here',numeric:true,label:'Here'},{key:'late',label:'Over a day',numeric:true},
-    {key:'riders',label:'Riders',priority:2},{key:'held',label:'Cash held, KES',numeric:true,render:h=>money(h.held)},{key:'manager',label:'Manager',priority:2}]
+    {key:'riders',label:'Riders',priority:2},{key:'held',label:'Cash held, '+ctx.firm.currency,numeric:true,render:h=>money(h.held)},{key:'manager',label:'Manager',priority:2}]
   const q=ctx.route.query,selected=hubs.find(h=>h.id===q.get('hub'))??hubs.find(h=>h.id==='kilimani')??hubs[0]
   const open=bags.filter(b=>b.state==='open')
   async function send(){
@@ -49,7 +49,7 @@ export async function hubs(ctx){
   return shell(ctx,{title:'Hubs',hint:hubs.filter(h=>h.kind==='Hub').length+' hubs, '+hubs.filter(h=>h.kind==='Counter').length+' partner counters',
     actions:[button('Send a bag',send,'','',hubs.length<2),button('Receive a bag',receive,'','bag'),button('Add a hub',add,'p','plus')],counts:{'/parcels/hubs':hubs.length},
     body:html`<div class="workspace hub-page"><section class="column">
-      ${ctx.demo?network(hubs):nothing}
+      ${ctx.demo&&ctx.firm.id==='tandem'?network(hubs):nothing}
       ${grid({caption:'Hubs',columns,rows:hubs,query:q,selected:selected?.id,open:h=>filters({hub:h.id}),page:false})}
     </section>
     ${panel(selected?.name??'Hubs',html`${selected?html`${line('Here',selected.here)}${line('Over a day',selected.late)}${line('Riders',selected.riders)}

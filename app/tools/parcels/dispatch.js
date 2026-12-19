@@ -102,7 +102,7 @@ function send(ctx){
   for(const id of new Set(input.runs)){
     const run=get('run',id)
     if(!live.includes(run.state)||!run.stops.length)invalid('Only a planned run with stops can be sent.')
-    if(run.day>at.slice(0,10))invalid('Send this plan on the delivery day so the link stays valid.')
+    if(!ctx.state.example&&run.day>at.slice(0,10))invalid('Send this plan on the delivery day so the link stays valid.')
     const rider=ctx.rows('rider').find(r=>r.id===run.rider)
     if(!rider||rider.hub!==run.hub||rider.state==='Paused')invalid('Choose an active rider at this hub.')
     const parcels=stops(ctx,run)

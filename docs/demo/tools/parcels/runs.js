@@ -39,7 +39,7 @@ async function send(ctx,runs){
   const label='Send '+runs.length+(runs.length===1?' run':' runs')
   const answer=await dialog({title:label+'?',body:html`
     <p>${runs.length} riders will get their stops. ${stopCount} parcels are on the list. Once sent, the message can’t be taken back.</p>
-    ${ctx.demo?html`<p class="mu">Made-up data. Links open here. No real messages will be sent.</p>`:nothing}
+    ${ctx.demo?html`<p class="mu">Made-up data. You can open a future run now to try the rider’s page. No real messages will be sent.</p>`:nothing}
     ${runs.map(r=>line(r.id+' · '+r.rider_name,r.stops.length+' stops · ${ctx.firm.currency} '+money(r.cash)))}
     ${line('Total to collect',ctx.firm.currency+' '+money(sum(runs,'cash')))}`,
     yes:label,back:'Not yet',submit:()=>ctx.act('parcels.send_runs',{runs:runs.map(r=>r.id)},{confirm:true,once:crypto.randomUUID()})})
@@ -121,7 +121,7 @@ export async function runsPage(ctx){
     counts:{'/parcels/runs':runs.length},actions:[
       ctx.demo&&ctx.route.key==='parcels/runs'?button('Try assistant',()=>go('/parcels/runs?assistant=1'),'s'):nothing,
       button('Print list',()=>window.print(),'','print'),button('Plan again',()=>plan(ctx,hubs,day)),
-      button('Send '+ready.length+' runs',()=>send(ctx,ready),'p','',!ready.length||day>localDay(ctx))],
+      button('Send '+ready.length+' runs',()=>send(ctx,ready),'p','',!ready.length||!ctx.demo&&day>localDay(ctx))],
     body:html`<div class="workspace dispatch">
     <section class="scroll run-list"><div class="bh">${pickDay}</div>
     <table><thead><tr><th>Run</th><th>Rider</th><th>Stops</th><th class="r">Collect</th><th>Load</th><th>Back by</th></tr></thead><tbody>
@@ -133,7 +133,7 @@ export async function runsPage(ctx){
       ${left.map(p=>html`<tr><td>${jump('/parcels/orders/'+p.id,p.id)}</td><td>${p.area}</td><td>${p.no_run}</td><td class="r">${money(p.cash)}</td></tr>`)}</tbody></table>
       <div class="bh">${jump('/parcels/riders','See available riders','bt s')}</div></section>
     <section class="column map-pane"><div class="bh"><b>${current.id}</b> ${current.stops.length} stops <span class="sp"></span>${button(single?'All runs':'This run only',()=>filters({all:single?'1':null}),'s')}</div>
-    ${ctx.demo?routeMap(single?[current]:runs,current,true):stopMap(ctx,current.stops)}
+    ${ctx.demo&&ctx.firm.id==='tandem'?routeMap(single?[current]:runs,current,true):stopMap(ctx,current.stops)}
     <div class="bh">${ctx.demo?'Made-up streets':ctx.firm.tiles?.credit||'No map is set up'} · About ${current.km.toFixed(1)} km, ${Math.floor(current.minutes/60)} h ${current.minutes%60} min</div></section>
     <section class="scroll run-stops"><div class="bh"><b>${current.id}</b> ${badge(current.state,readyNow?'ho':'mv')}</div>
     <div class="pad"><div class="person">${avatar(current.rider_name)}<b>${current.rider_name}</b></div>
@@ -144,7 +144,7 @@ export async function runsPage(ctx){
     ${current.stops.map((p,i)=>html`<tr data-record=${p.id}><td>${i+1}</td><td>${jump('/parcels/orders/'+p.id,p.street||p.address)}</td><td class="r">${money(p.paid?0:p.cash)}</td></tr>`)}</tbody></table>
     <div class="pad">${line('To collect',ctx.firm.currency+' '+money(current.cash))}
       ${line('Under the cash limit',money(current.cash)+' of '+money(current.limit))}
-      <div class="run-actions">${readyNow?day>localDay(ctx)?badge('Send on '+day):button('Confirm run',()=>send(ctx,[current]),'p'):nothing}
+      <div class="run-actions">${readyNow?!ctx.demo&&day>localDay(ctx)?badge('Send on '+day):button('Confirm run',()=>send(ctx,[current]),'p'):nothing}
       ${current.link&&!readyNow?jump('/r/'+current.link,'Open rider page','bt p'):nothing}
       ${current.state==='back'?jump('/parcels/cash/runs/'+current.id,'Count cash','bt'):nothing}</div></div></section>
     </div>`})

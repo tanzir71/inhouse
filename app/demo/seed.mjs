@@ -10,7 +10,7 @@ import {accessData} from './access.mjs'
 const read=file=>JSON.parse(fs.readFileSync(new URL('./data/'+file+'.json',import.meta.url),'utf8'))
 const firms=[
   {id:'tandem',name:'Tandem Couriers',city:'Nairobi',currency:'KES',zone:'Africa/Nairobi'},
-  {id:'rosa',name:'Santa Rosa Distribution',city:'Cebu',currency:'PHP',zone:'Asia/Manila'},
+  {id:'rosa',default_place:'cebu',name:'Santa Rosa Distribution',city:'Cebu',currency:'PHP',zone:'Asia/Manila'},
   {id:'noor',name:'Noor Home',city:'Lahore',currency:'PKR',zone:'Asia/Karachi'}
 ]
 const team=[
@@ -39,7 +39,7 @@ function places(){
     ['nakuru','Nakuru',-.285,36.069],['mombasa','Mombasa',-4.047,39.67],
     ['office','Main office',-1.282,36.82]
   ].map(([id,name,lat,lng])=>({id,name,lat,lng,kind:id==='office'?'office':'hub',company:'tandem',version:1}))
-    .concat([{id:'cebu',name:'Cebu',company:'rosa',kind:'depot',version:1},
+    .concat([{id:'cebu',name:'Cebu',company:'rosa',lat:10.329,lng:123.932,kind:'depot',version:1},
       {id:'lahore',name:'Lahore',company:'noor',kind:'office',version:1}])
 }
 function history(){
@@ -68,6 +68,12 @@ export function seed(extensions=[]){
   const paySample=payData({tables,read,card})
   checksData({tables,read,now:demoTime})
   const approvals=accessData({tables,read,now:demoTime})
+  tables.hub.push({id:'cebu',name:'Mandaue warehouse',kind:'Hub',company:'rosa',version:1,here:0,late:0,riders:2,held:0,manager:'Rosa Garcia'})
+  for(const [id,name] of [['cebu-r1','Ana Santos'],['cebu-r2','Carlo Reyes']]){
+    const agent={id,name,company:'rosa',version:1}
+    people.push({...agent,rider:true,active:true,state:'active',grants:[{role:'rider',places:['cebu']}]})
+    tables.rider.push({...agent,hub:'cebu',vehicle:'Motorbike',state:'Ready',cash_limit:6000000,cash_held:0,per_parcel:12000,per_km:800})
+  }
   const directory=people.filter(p=>!p.rider&&!p.guest&&!p.supplement).map(({id,name,company,merchant,grants})=>({id,name,company,merchant,role:grants[0].role}))
-  return {revision:2,contentVersion:9,example:true,firms,directory,tables,approvals,now:demoTime,log:history(),sequence:4012,sample:sampleSheet(read),merchantSample:read('mwezi').orders,paySample}
+  return {revision:2,contentVersion:10,example:true,firms,directory,tables,approvals,now:demoTime,log:history(),sequence:4012,sample:sampleSheet(read),merchantSample:read('mwezi').orders,paySample}
 }

@@ -35,7 +35,7 @@ export const countInput=(run,form)=>({run,...counted(form)})
 async function deposit(ctx,bags){
   const open=bags.filter(b=>b.state!=='in_bank')
   const ok=await dialog({title:'Bank cash',body:html`<p>Record the cash on a bank slip. This does not send money.</p>
-    ${open.map(b=>html`<label class="kv"><span><input type="checkbox" name="bags" value=${b.id}> ${b.run}</span> KES ${money(b.counted)}</label>`)}
+    ${open.map(b=>html`<label class="kv"><span><input type="checkbox" name="bags" value=${b.id}> ${b.run}</span> ${ctx.firm.currency} ${money(b.counted)}</label>`)}
     <label class="field">Bank slip<input name="slip" required></label>`,yes:'Record bank slip',submit:data=>{
       const selected=data.getAll('bags')
       if(!selected.length)throw Error('Choose at least one run.')
@@ -71,7 +71,7 @@ export async function cashPage(ctx){
       <div class="bh"><b>What came back</b></div>
       <table><thead><tr><th>Stop</th><th>Customer</th><th>Collect</th><th>Paid by</th></tr></thead><tbody>
       ${run.stops.map(s=>html`<tr><td>${s.street??s.address}</td><td>${s.recipient}</td><td>${money(s.cash)}</td><td>${s.paid_by??s.status}</td></tr>`)}</tbody></table>
-      <div class="pad">${line('Cash due','KES '+money(run.cash_due))}${line('Mobile and card',money(run.mobile))}${line('Returned',money(run.came_back))}</div>
+      <div class="pad">${line('Cash due',ctx.firm.currency+' '+money(run.cash_due))}${line('Mobile and card',money(run.mobile))}${line('Returned',money(run.came_back))}</div>
       </section><form class="detail pad" @submit=${save}>
       ${run.hub_count==null?noteFields(run.cash_due):html`${line('Hub counted',money(run.hub_count))}<label class="field">Why the counts differ<textarea name="why_short"></textarea></label>`}
       <button class="bt p" type="submit">Take the cash, close ${run.id}</button></form></div>`})

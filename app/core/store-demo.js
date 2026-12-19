@@ -50,6 +50,10 @@ export class DemoStore{
               const liza=state.tables.person?.find(p=>p.id==='liza')
               if(liza)liza.name='Liza Cruz'
             }
+            if((state.contentVersion??0)<10){
+              const depot=state.tables.place?.find(p=>p.id==='cebu'&&p.company==='rosa')
+              if(depot){depot.lat??=10.329;depot.lng??=123.932}
+            }
             state.contentVersion=this.seed.contentVersion
           }
           reply=change(state)

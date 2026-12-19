@@ -56,7 +56,7 @@ export async function changeStatus(ctx,rows){
 }
 async function returnParcel(ctx,p){
   const received=p.status==='returning'||p.receipt?.answer==='yes'
-  const ok=await dialog({title:received?'Confirm receipt by the shop':'Return '+p.id+'?',body:html`<p>${received?'Record who accepted this parcel and when.':'The return costs KES 140. The shop will see the reason.'}</p>
+  const ok=await dialog({title:received?'Confirm receipt by the shop':'Return '+p.id+'?',body:html`<p>${received?'Record who accepted this parcel and when.':'The shop will see the reason. Confirm when the returned parcel is received.'}</p>
     <label class="field">Why<textarea name="why" required></textarea></label>`,yes:received?'Record receipt':'Return parcel',
     submit:form=>ctx.act('parcels.return_parcel',{parcel:p.id,received,why:form.get('why')},{confirm:true,once:crypto.randomUUID()})})
   if(ok)ctx.refresh()
@@ -81,6 +81,11 @@ export async function orderPage(ctx){
   const reply=await ctx.act('parcels.track',{parcel:id,show:'history'})
   if(!reply.ok)return denied(ctx,'parcels.track',reply.say)
   const {parcel:p,history}=reply.result
+  const receive=()=>ask(ctx,'Receive '+p.id,html`${line('At',p.hubs?.[0]||p.hub)}
+    ${input('weight','Measured weight in grams',p.weight_g,'number',true,{min:1,step:1})}
+    ${input('shelf','Shelf','','text',false)}${input('damage','Condition or damage','','text',false)}`,
+    'Receive at hub','parcels.scan',d=>({parcel:p.id,hub:p.hub,weight_g:Number(d.get('weight')),
+      ...d.get('shelf')?{shelf:d.get('shelf')}:{},...d.get('damage')?{damage:d.get('damage')}:{}}),null,{seen_version:p.version})
   const markPaid=()=>ask(ctx,'Confirm advance payment',html`${line('Parcel',p.id)}${line('Payment',ctx.firm.currency+' '+money(p.cash,true))}
     <p>The rider will collect nothing after their phone syncs. If the rider is already out, tell them to refresh before delivery.</p>
     ${input('reference','Payment reference')}${check('received','I checked that the full amount arrived.',false,true)}`,'Confirm receipt','parcels.mark_paid',
@@ -108,12 +113,15 @@ export async function orderPage(ctx){
       <div class="pad"><h2>${p.held_by}</h2><p>${p.run?jump('/parcels/runs?run='+p.run,p.run):p.area}</p>
       <div class="history">${history.map((entry,i)=>html`<div><b>${entry.holder}</b><small>${stages[entry.status]} · ${timeAt(entry.at)}</small>
         <div class="pb"><i style=${'width:'+Math.min(100,Math.max(1,(Date.parse(history[i+1]?.at??ctx.now)-Date.parse(entry.at))/360000))+'%'}></i></div></div>`)}</div>
+      ${['new','picked_up'].includes(p.status)?button('Receive at hub',receive,'s p'):nothing}
+      ${p.day?line('Requested day',p.day):nothing}
+      ${p.status==='at_hub'?jump('/parcels/runs?'+new URLSearchParams({hub:p.hub,...p.day?{day:p.day}:{}}),'Plan delivery','bt s'):nothing}
       ${line('From',p.merchant_name)}${line('Shop number',p.their_number)}${line('Tries used',p.tries+' of 3')}${button('Trace parcel',()=>trace(ctx,p),'s')}</div>
       ${p.receipt?line('Return',p.receipt.received_at?'Received':p.receipt.answer==='yes'?'Shop approved':p.receipt.answer==='no'?'Declined':'Waiting for shop'):nothing}
       ${p.issue?line('Last decision',p.issue.answer.replaceAll('_',' ')+' · '+money(p.issue.cost??0)):nothing}
       <div class="bh"><b>Cash to collect</b><span class="sp"></span><b>${ctx.firm.currency} ${money(p.paid?0:p.cash)}</b></div>
       ${p.paid?line('Paid in advance',money(p.cash)):p.cash&&!['cancelled','returned','returning','delivered'].includes(p.status)?button('Record advance payment',markPaid,'s'):nothing}
-      <div class="pad">${line('To '+p.merchant_name,money(p.cash-p.price))}${line('Delivery, weight and cash fee',money(p.price,true))}${line('Return fee','KES 140')}</div></section>
+      <div class="pad">${line('To '+p.merchant_name,money(p.cash-p.price))}${line('Delivery, weight and cash fee',money(p.price,true))}${p.shop||!p.price?nothing:line('Return fee',ctx.firm.currency+' 140')}</div></section>
     <section><div class="bh"><b>To the customer</b></div>
     ${exampleLocation(ctx)}<form id="order-edit" class="pad" @submit=${save}>${['recipient','phone','address','area','note','contents','weight_g'].map(k=>field(k,p))}</form>
     ${p.items?html`<table><thead><tr><th>Item</th><th>Qty</th><th>Price</th></tr></thead><tbody>${p.items.map(row=>html`<tr>${row.map(v=>html`<td>${v}</td>`)}</tr>`)}</tbody></table>`:nothing}</section>

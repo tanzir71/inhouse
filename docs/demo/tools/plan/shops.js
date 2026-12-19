@@ -82,7 +82,7 @@ function accept(ctx){
     const id='SR-'+String(10000+ctx.rows('parcel').length)
     ctx.put('parcel',{id,merchant:'santa-rosa',merchant_name:'Santa Rosa Distribution',their_number:o.id,shop:shop.id,recipient:shop.owner||shop.name,
       address:shop.address,phone:shop.phone,area:shop.area,lat:shop.lat,lng:shop.lng,hub:'cebu',hubs:['Mandaue warehouse'],weight_g:1000,zone:'same_area',tries:0,
-      cash:o.total,price:0,created_at:ctx.at,items:o.lines.map(l=>[l.name,l.qty]),contents:o.lines.map(l=>l.qty+' × '+l.name).join(', '),status:'new'})
+      cash:o.total,price:0,day:o.day,created_at:ctx.at,items:o.lines.map(l=>[l.name,l.qty]),contents:o.lines.map(l=>l.qty+' × '+l.name).join(', '),status:'new'})
     ctx.put('shop_order',{id:o.id,state:'confirmed',parcel:id})
     ctx.put('shop',{id:o.shop,owes:shop.owes+o.total})
     ctx.put('journal',{date:ctx.at.slice(0,10),time:ctx.at.slice(11,16),amount:o.total,from:'Shop sales',to:shop.name,entries:[-o.total,o.total],author:ctx.who.name,why:'Order '+o.id})

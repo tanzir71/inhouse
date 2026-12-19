@@ -36,7 +36,7 @@ export async function shopOrders(ctx){
   const accept=()=>ask(ctx,'Make '+accepted.length+' deliveries?',html`<p>Orders will go to Parcels. Reduce stock and record what each shop owes in Pay.</p>${line('Amount',show(sum(accepted,'total')))}`,'Send to Parcels','plan.accept_orders',{orders:accepted.map(o=>o.id)},r=>{
     if(ctx.demo)sessionStorage.setItem('inhouse-person','rosa')
     notify(r.parcels.length+' deliveries created.')
-    go('/parcels/orders')
+    go('/parcels/orders'+(r.parcels.length===1?'/'+encodeURIComponent(r.parcels[0]):''))
   })
   const columns=[col('name','Shop'),col('area','Area'),num('suggested','Suggested',show),num('total','Order, '+ctx.firm.currency,show),col('state','Answer',r=>badge(flag(r.state))),col('channel','By')]
   return shell(ctx,{title:'Shop orders',hint:rows.length+' shops',actions:[jump('/plan/demand','Promotions','bt'),button('Suggest orders',suggest),button('Send '+draft.length,send,'p','',!draft.length)],body:html`
@@ -44,7 +44,7 @@ export async function shopOrders(ctx){
     <div class="workspace"><div class="column">${grid({rows,columns,query:q,caption:'Shop orders',open:o=>filters({pick:o.id}),selected:r?.id,checked:[...chosen],
       select:(ids,on)=>{for(const id of ids)on?chosen.add(id):chosen.delete(id);filters({selected:[...chosen].join(',')||'-'})}})}</div>
     ${r?panel(r.name,html`${r.lines.map(l=>html`${line(l.qty+' × '+l.name,show(l.price*l.qty))}<p class="mu">${l.reason}</p>`)}
-      ${r.discount?line('Coffee discount','−'+show(r.discount)):nothing}${line('Total',show(r.total))}${r.parcel?line('Delivery',r.parcel):nothing}`):nothing}</div>`})
+      ${r.discount?line('Coffee discount','−'+show(r.discount)):nothing}${line('Total',show(r.total))}${r.parcel?line('Delivery',button(r.parcel,()=>{if(ctx.demo)sessionStorage.setItem('inhouse-person','rosa');go('/parcels/orders/'+encodeURIComponent(r.parcel))},'s')):nothing}`):nothing}</div>`})
 }
 const phone=(title,body,actions,back)=>html`<div class="phone-stage"><main class="ph rider" data-tool="plan"><div class="hd">${back?iconButton('left','Back',()=>go(back)):nothing}<h1>${title}</h1></div>
   <div class="bd">${body}</div>${actions?html`<div class="visit-bottom">${actions}</div>`:nothing}</main></div>`
@@ -63,7 +63,7 @@ export async function shopPhone(ctx){
   if(!res?.ok)return phone('Order unavailable',res?.say||'Reconnect to open this private order.')
   const r=res.result,status=ctx.route.key.endsWith('coming'),locked=!['sent','no_answer'].includes(r.state)
   const summary=html`<h2>${r.name}</h2>${line('Day',r.day)}${r.lines.map(l=>line(l.qty+' × '+l.name,show(l.qty*l.price)))}${r.discount?line('Discount','−'+show(r.discount)):nothing}${line('Total',show(r.total))}${r.parcel?line('Delivery',r.parcel):nothing}`
-  if(status||locked)return phone(r.state==='said_no'?'Order declined':locked?'Order received':'Waiting for your answer',html`${summary}<p>${flag(r.state)}</p>`,!locked?button('Check order',()=>go(base),'p'):nothing,status?base:null)
+  if(status||locked)return phone(r.state==='said_no'?'Order declined':locked?({confirmed:'Delivery planned',on_the_way:'On the way',delivered:'Delivered',returned:'Returned to the depot',cancelled:'Order cancelled'}[r.state]||'Order received'):'Waiting for your answer',html`${summary}<p>${flag(r.state)}</p>`,!locked?button('Check order',()=>go(base),'p'):nothing,status?base:null)
   function current(){
     const form=document.getElementById('order-shop'),data=new FormData(form)
     const lines=r.lines.map((l,i)=>({...l,qty:Number(data.get('l'+i))}))

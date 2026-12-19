@@ -204,13 +204,13 @@ export async function hubList(c: Context): Promise<Row> {
         (SELECT count(*) FROM parcel WHERE hub_id=h.id AND status='at_hub' AND made_at<?) AS late,
         (SELECT count(*) FROM rider WHERE hub_id=h.id AND paused_at IS NULL) AS riders,
         (SELECT coalesce(sum(amount),0) FROM cash_bag WHERE hub_id=h.id AND state='in_safe') AS held
-        FROM place h LEFT JOIN person m ON h.manager_id=m.id WHERE (${scope}) AND h.kind IN ('hub','partner') AND h.closed_at IS NULL ORDER BY h.name`,
+        FROM place h LEFT JOIN person m ON h.manager_id=m.id WHERE (${scope}) AND h.kind IN ('hub','partner','depot') AND h.closed_at IS NULL ORDER BY h.name`,
     [now(-86400), ...args],
   )
   const bags: Row[] = []
   events = []
   for (let h of values(hubs)) {
-    h.kind = h.kind === 'hub' ? 'Hub' : 'Counter'
+    h.kind = h.kind === 'partner' ? 'Counter' : 'Hub'
     rows = await db.all(
       'SELECT b.*,h.name AS origin FROM bag b JOIN place h ON b.from_hub=h.id WHERE b.to_hub=? ORDER BY b.sent_at DESC LIMIT 50',
       [h.id],

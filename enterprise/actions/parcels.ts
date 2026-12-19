@@ -22,6 +22,8 @@ import { parcelNews, privateFile, sheetRows } from '../files.js'
 import { column, count, defaults, entries, nonempty, numeric, roundMoney, unique, values } from '../records.js'
 import { Rules } from '../rules.js'
 import { makeLink } from '../sessions.js'
+import { inventoryChange } from './plan.js'
+import { retailLines } from './retail.js'
 import { postMoney } from './accounts.js'
 import { cash } from './cash.js'
 import { depot } from './depot.js'
@@ -400,16 +402,22 @@ export async function moveParcel(
   })
   if (p.status !== status) {
     if (
-      values(['on_run', 'failed', 'delivered']).includes(status) &&
+      values(['on_run', 'failed', 'delivered','cancelled','returned']).includes(status) &&
       (o = await c.db.one('SELECT * FROM shop_order WHERE parcel_id=?', [p.id]))
     ) {
       await c.update('shop_order', o.id, {
-        state: status === 'on_run' ? 'on_the_way' : status === 'failed' ? 'confirmed' : 'delivered',
+        state: status === 'on_run' ? 'on_the_way' : status === 'failed' ? 'confirmed' : status,
       })
-      if (status === 'delivered' && o.state !== 'delivered') {
+      if (['delivered','cancelled','returned'].includes(status) && !['delivered','cancelled','returned'].includes(o.state)) {
         shopValue = (await c.db.row('shop', o.shop_id)) ?? missing()
         await c.update('shop', shopValue.id, { owes: shopValue.owes - o.total })
-        await postMoney(c, o.total, shopValue.name, 'Collections', 'Delivery ' + p.code, o.id)
+        if(status==='delivered') await postMoney(c, o.total, shopValue.name, 'Collections', 'Delivery ' + p.code, o.id)
+        else {
+          for(const line of await retailLines(c.db,o.id)){
+            if(line.qty)await inventoryChange(c,shopValue.place_id,line.item,0,line.qty,'returned',o.id)
+          }
+          await postMoney(c,o.total,shopValue.name,'Shop sales','Reverse '+o.code+' · '+status,o.id)
+        }
       }
     }
     await parcelEvent(c, saved, status)

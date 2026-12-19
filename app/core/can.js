@@ -54,7 +54,7 @@ export function can(policy,who,action,{place,record,at=demoTime,amount=0,via='pa
   }
   const check=differentPeople[name]
   if(check&&record?.[check]===who.id)return no('Someone else must make this decision.')
-  const location=record?.place??record?.hub??place
+  const location=(typeof record?.place==='string'?record.place:null)??record?.hub??(typeof place==='string'?place:null)
   let held=false, scope=false, allowed=false
   for(const grant of who.grants??[]){
     if(!active(grant,at))continue

@@ -4,6 +4,7 @@ import {hour,after} from '../../core/clock.js'
 import {priceOfParcel,placeManyOrders,orderKey,orderProblem} from '../../rules/price.js'
 import {areas,parseOrder,reference} from './fields.js'
 import {cents,sum} from '../../core/money.js'
+import {move} from '../plan/buy.js'
 import {customerTrack} from '../../track/actions.js'
 
 export const invalid=(message,field)=>refuse('bad_input',message,{field})
@@ -36,14 +37,16 @@ function parcelEvent(ctx,p,event){
 export function custody(ctx,p,status,holder,changes={},event=''){
   if(status!==p.status&&!ctx.contracts.card.parcel_states[p.status]?.includes(status))invalid('That step does not follow the current parcel status.')
   const updated=ctx.put('parcel',{...changes,id:p.id,status,held_by:holder,info:event})
-  if(p.shop&&p.status!==status&&['on_run','failed','delivered'].includes(status)){
+  if(p.shop&&p.status!==status&&['on_run','failed','delivered','cancelled','returned'].includes(status)){
     const order=ctx.state.tables.shop_order?.find(o=>o.company===ctx.who.company&&o.parcel===p.id)
     if(order){
-      ctx.put('shop_order',{id:order.id,state:status==='on_run'?'on_the_way':status==='failed'?'confirmed':'delivered'},{internal:true})
-      if(status==='delivered'&&order.state!=='delivered'){
+      ctx.put('shop_order',{id:order.id,state:status==='on_run'?'on_the_way':status==='failed'?'confirmed':status},{internal:true})
+      if(['delivered','cancelled','returned'].includes(status)&&!['delivered','cancelled','returned'].includes(order.state)){
+        const arrived=status==='delivered'
+        if(!arrived)for(const line of order.lines)if(line.qty)move(ctx,line.item,'cebu',0,'returned',order.id,line.qty)
         const shop=ctx.state.tables.shop.find(s=>s.company===ctx.who.company&&s.id===order.shop)
         ctx.put('shop',{id:shop.id,owes:shop.owes-order.total},{internal:true})
-        ctx.put('journal',{date:ctx.at.slice(0,10),time:ctx.at.slice(11,16),amount:order.total,from:shop.name,to:'Collections',entries:[-order.total,order.total],author:ctx.who.name,why:'Delivery '+p.id},{internal:true})
+        ctx.put('journal',{date:ctx.at.slice(0,10),time:ctx.at.slice(11,16),amount:order.total,from:shop.name,to:arrived?'Collections':'Shop sales',entries:[-order.total,order.total],author:ctx.who.name,why:(arrived?'Delivery ':'Reverse ')+p.id},{internal:true})
       }
     }
   }
@@ -168,7 +171,7 @@ function scan(ctx){
     return {parcel:p.id,scanned:scans.length,total:pickup.items.length}
   }
   const patch=select(input,['hub','weight_g','shelf','damage','photo'])
-  patch.price=priceOfParcel({...p,...patch},contracts.card).total
+  patch.price=p.shop?0:priceOfParcel({...p,...patch},contracts.card).total
   const bag=ctx.rows('bag').find(b=>b.state==='open'&&b.expected.includes(p.id))
   if(bag){
     const scans=bag.scans.filter(s=>s.parcel!==p.id)
@@ -264,7 +267,7 @@ export function parcelActions(files){
     'parcels.send_bag':{run:sendBag},
     'parcels.close_bag':{lookup:ctx=>ctx.get('bag',ctx.input.bag),run:closeBag},
     'parcels.trace':{lookup,run:ctx=>ctx.rows('custody').filter(row=>row.parcel===ctx.record.id)},
-    'parcels.list_hubs':{run:ctx=>({hubs:ctx.rows('hub'),bags:ctx.rows('bag'),events:ctx.rows('custody').slice(-20).reverse()})},
+    'parcels.list_hubs':{run:ctx=>({hubs:ctx.rows('hub').map(h=>h.company==='rosa'?{...h,here:ctx.rows('parcel').filter(p=>p.hub===h.id&&p.status==='at_hub').length}:h),bags:ctx.rows('bag'),events:ctx.rows('custody').slice(-20).reverse()})},
     'parcels.return_parcel':{lookup,run:returnParcel},
     'parcels.list_riders':byFields('rider',['hub','state']),
     'parcels.pause_rider':{lookup:ctx=>ctx.get('rider',ctx.input.rider),run:ctx=>ctx.put('rider',{id:ctx.record.id,state:ctx.input.paused?'Paused':'Ready',paused:ctx.input.paused})},
