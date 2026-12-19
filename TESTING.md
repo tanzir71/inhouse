@@ -1,6 +1,6 @@
 # Verification
 
-**[Block 3 passed locally](#block-3-results).** Continue with the screen and device review in the [schedule](BUILD.md#remaining-work-in-24-hour-blocks). Repeat the full plan against the release candidate in block 6.
+**[Block 4 was reviewed locally](#block-4-results).** Scale and recovery are next in the [schedule](BUILD.md#remaining-work-in-24-hour-blocks). Visual differences and physical device checks remain open. Repeat the full plan against the release candidate in block 6.
 
 The public site runs the browser demo with made-up data. The private server is a separate development build. These checks cover a local installation. They do not certify a particular hosting account or device.
 
@@ -31,6 +31,42 @@ The enterprise tests use fresh databases with distinct runtime and migration rol
 | Assistants | Planning, approval and revocation over the server protocol. Browser integration with a test implementation and with the API absent. |
 | Pages | Selected orders, nine runs, 31 rider totals and rates, 28 merchant balances, coverage, purchase selection, case evidence and 64 access reviews. |
 | Print and keyboard | Fourteen labels in two thermal formats and on A4, receipt visibility, keyboard controls, a 320 px phone with CPU throttling and a browser accessibility tree. |
+
+## Block 4 results
+
+On 19 December 2026, [4949c93](https://github.com/tanzir71/inhouse/commit/4949c9352692dcf12b3a36599ed687f11c2e2ee5) passed **117 local tests with no failures or skips** in 450.5 seconds. The run used Node.js 24, Chrome, disposable PostgreSQL databases, synthetic data and all three permission clients. PHP was absent from the process path. One request took 3.15 seconds and completed successfully. Use the workload measurements in block 5 to evaluate performance under load.
+
+[The preview update](https://github.com/tanzir71/inhouse/commit/edd9a7686912aa15d3ca5881b18b9614f828b8c4) corrected an export that wrote standard-resolution WebP files despite a double-resolution browser setting. Verified all 34 desktop previews at 2880 × 1800 and 11 phone previews at 600 × 1240 against the generated site. Four focused tests passed on this update, covering preview dimensions, the website, guide links and the enterprise package.
+
+### Screen review
+
+The scan opened all 129 routes at their reference size and at 1920, 1200, 1024, 768, 390 and 320 pixels. All **903 views** passed the checks for runtime errors, unexpected messages, unnamed controls, page overflow and collapsed content. The Access refusal is intentional. Narrow spreadsheets, rate tables, permission matrices, photo strips and pickers can still scroll within their own region.
+
+The supplied comparison flagged **126 of 128 app designs and all 10 website captures**. The review used the same thresholds after waiting for rendering, fonts and images. The targets are a mean difference no higher than 6, a worst block no higher than 45 and matching page heights. Plan rules and the setup system check were within those limits. Keep the original designs and local side-by-side images out of the public repository.
+
+| Area | Findings and follow-up |
+|---|---|
+| Parcels and Pay | Fixed the separate cash overview, added pickup, merchant and rider summaries, and improved the file controls. Review row spacing, dispatch layout, statement history and charts. |
+| Visits and Plan | Corrected collapsed tables and photo panels. Added leave duration, receiving totals and order progress. Review map labels, chart placement and phone controls with representative records. |
+| Checks and Access | Fixed narrow workspaces and keyboard access. Review the case, role and approval panels and retain the existing permission boundaries. |
+| Merchant and customer pages | Added compact phone navigation. Batch messages reflect the actual sheet. Keep private tracking details out of the public view. Card heights, selection controls and phone framing differ. |
+| Website | Regenerated 45 WebP previews from the demo at double resolution and named the missing table headers. Review image crops, vertical spacing and page lengths with the current release notices. |
+
+Reconcile design differences before release. Some reflect corrected totals, live permissions, unavailable services and the omission of simulated phone status bars. Layout and content differences still require review. A passing browser scan does not establish visual equivalence.
+
+### Accessibility, totals and devices
+
+| Check | Local evidence |
+|---|---|
+| Accessibility | axe-core 4.14.1 found zero violations in the selected WCAG 2.0 and 2.1 A and AA rules across 258 app views and 28 website views. The scan saved browser accessibility trees. Chrome keyboard tests cover skip navigation, sorting, arrow keys, panel focus, background isolation, Escape and focus return. |
+| Spoken output | Synthesized the reference-size text for all 129 routes locally with Windows speech synthesis and no speaker output. Reviewed virtual screen reader output on 12 representative views, including the tool menu, photo capture, order entry and tracking. Recheck heading order and announcements with a real screen reader and operator. |
+| Totals and wording | Checked rendered rows and percentages for orders, pickups, riders, merchant volumes, dispatch, reorder, receipts, cash, payroll, payables, coverage, case evidence, decisions, check accuracy and access reviews. Replaced raw delivery states in the cash and hub views. These examples do not cover every dataset or filter combination. |
+| Links | Three guides contained 215 links. Chrome opened 80 distinct local destinations including 47 demos at both 390 and 1440 pixels. All seven external destinations returned HTTP 200 with redirects followed on the review date. |
+| Phone and camera | Chrome at 320 × 620, 4× CPU slowdown, 150 ms latency and 1.6 Mbps download took 17.2 seconds to reach the first stop on a cold local demo load without HTTP compression. The device reloaded offline, saved a touch delivery and emptied its queue on reconnect. Simulated camera capture and interrupted upload recovery ran against the enterprise server. Recheck the first load on target networks. |
+| Passkeys | Chrome used a virtual CTAP2 USB key with user verification to register, sign in and remove a credential with the enterprise verifier and PostgreSQL. The origin and transport were local fixtures. |
+| Labels | Fourteen synthetic labels per format, with no clipped labels detected. Chrome generated 14 pages at 100 × 150 mm, 14 at 50 × 30 mm and two A4 pages. Rendering those PDFs at 203 and 300 dpi and independently decoding Code 39 with ZXing recovered all 84 expected IDs across the six runs. |
+
+**Still open** are real phone and camera checks, assistive technology, physical security keys, printed labels and scanner tests. Check safe areas, network loss, printer margins and barcode readability on the target equipment. Retain the visual findings and repeat checks on the release candidate. These results do not change any release or Access readiness flags.
 
 ## Block 3 results
 
@@ -104,7 +140,7 @@ The isolated system check evaluated 41 items. Three require deployment evidence 
 | Follow-up | Remaining evidence |
 |---|---|
 | Journeys | See the [Block 3 results](#block-3-results) for the local checks. Repeat approval, cross-account access and retry checks through deployed clients on the release candidate. |
-| Screens and devices | Compare the supplied designs, actual device sign-in and passkeys, camera capture, printing and accessibility. |
+| Screens and devices | See [Block 4](#block-4-results). Repeat the review on the release candidate and complete the hardware checks. |
 | Scale and recovery | Measure large Checks imports and the ten-second query limit. Exercise pool pressure, expired worker claims, sender failures, delayed retries, callback shutdown during retry, and scheduled backups. Recover without the original service and confirm the copy cannot send queued work. |
 | Release review | Repeat the complete plan on the candidate. Check real sender delivery, HTTPS, private storage, package integrity and the independent Access review. |
 
@@ -112,7 +148,7 @@ External delivery can remain uncertain after a lost acknowledgement. Verify rece
 
 ## Additional acceptance work for the feature pass
 
-The first four groups passed locally in [Block 3](#block-3-results). Repeat them on the release candidate using synthetic records and separate databases. Guide checks are scheduled for block 4. Two-worker backup and disaster recovery are scheduled for block 5.
+The first four groups passed locally in [Block 3](#block-3-results). Repeat them on the release candidate using synthetic records and separate databases. Local guide checks are recorded in [Block 4](#block-4-results). Two-worker backup and disaster recovery are scheduled for block 5.
 
 - Change courier and merchant marks, displayed fields, notices and return periods. Check order references, code-only proof, callback history and all retry states.
 - Collect an advance payment, reschedule to another day, reassign the run, count cash independently and reconcile a difference. Follow a return through receipt, a disputed statement line, a reply and payout of the remainder.
@@ -123,12 +159,18 @@ The first four groups passed locally in [Block 3](#block-3-results). Repeat them
 ## Inspect the screens
 
 ```sh
+node tools/build.mjs
 node tests/pages/screens.mjs
+node tests/pages/accessibility.mjs
+node tests/pages/accessibility.mjs --site
+node tests/pages/slow-phone.mjs
 ```
 
 The default scan opens 129 routes, including the menu, at their reference sizes. Set `WIDTHS=1920,1200,1024,768,390,320` for all 774 combinations. Pass individual route names after the script to limit a run. Inspect the reports in `shots/` for errors, unnamed controls, horizontal overflow and unexpected messages. The refusal screen is intentional. A successful scan cannot prove correct positioning or screen reader output.
 
-The website test checks the navigation, tool previews, catalogue and narrow layouts. On the published homepage one Lighthouse run measured about 108 KB transferred at startup, 99 mobile performance and 100 desktop performance. Accessibility, best practices and SEO each scored 100 on both runs. These figures vary with the browser and connection.
+The website test checks the navigation, tool previews, catalogue and narrow layouts. In Block 4, Lighthouse 13.9.0 measured 107,040 bytes on the locally served, gzip-compressed homepage. In the final local run all four Lighthouse categories scored 100 on mobile and desktop. Largest contentful paint was 1.23 seconds on mobile and 0.33 seconds on desktop. An earlier mobile run scored 99 for performance. Cache policy and render-blocking resource diagnostics remain worth checking on the deployment. These timings apply to the website homepage. The demo loads additional data.
+
+The accessibility script defaults to reference size and 320 pixels. The same `WIDTHS` setting overrides those sizes. Do not combine a build with a scan of the same output directory. Set `LABEL_PDFS` to an existing output directory to save the label PDFs during the browser tests.
 
 ## Before a production release
 
