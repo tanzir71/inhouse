@@ -101,8 +101,6 @@ function send(ctx){
     for(const p of parcels){
       if(!['at_hub','on_run'].includes(p.status)||p.run!==id)invalid('Check the status of '+p.id+' before sending.')
       custody(ctx,p,'on_run',rider.name,{rider:rider.id,run:id},'Sent on '+id)
-      const message=ctx.rows('message_rule').find(m=>m.step==='on_the_way')
-      if(message?.on)put('message',{parcel:p.id,merchant:p.merchant,text:message.text,state:'queued',at},{internal:true})
     }
     put('run',{id,state:'sent',sent_at:at})
     results.push({id,link:link.id,rider:rider.name})

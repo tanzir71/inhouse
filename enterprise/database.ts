@@ -202,6 +202,7 @@ export async function company(db: Database): Promise<Row> {
   return {
     ...r,
     city: settings.city ?? '',
+    courier: await db.setting('courier_page', null),
     tools: settings.tools ?? ['access'],
     default_place: await db.setting('default_place'),
   }

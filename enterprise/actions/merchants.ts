@@ -1,3 +1,4 @@
+import { shopFields } from '../../app/rules/shop.js'
 import { isAssistant, phone } from '../access.js'
 import { Context } from '../actions.js'
 import {
@@ -59,6 +60,36 @@ export async function merchantList(c: Context): Promise<any> {
   })
 }
 
+function contactNumber(input: string) {
+  const number = input.trim()
+  if (number && !/^\+?[\d ()-]{5,26}$/.test(number)) bad('Enter a public phone number.')
+  return number
+}
+
+async function setCourierPage(c: Context) {
+  const { name, colour, phone = '', logo, remove_logo } = c.input
+  if (c.who.merchant || c.who.key || isAssistant(c.who,c.via)) denied()
+  if (!name.trim() || name.length > 60 || !/^#[a-f0-9]{6}$/i.test(colour)) bad('Choose a name and colour.')
+  const previous = await c.db.row('setting','courier_page','name')
+  const current = decode(previous?.value, {})
+  const mark = remove_logo ? null : logo ? 'api/mark/' + (await privateFile(c.db,c.who,logo,'courier')).id : current.logo
+  const page = { name:name.trim(), colour, phone:contactNumber(phone), logo:mark ?? null }
+  if (previous) await c.update('setting','courier_page',{value:encode(page)},'name')
+  else await c.add('setting',{name:'courier_page',value:encode(page)},'name')
+  return page
+}
+
+export function shopSwitches(row: Row) {
+  return shopFields(decode(row?.show,{}))
+}
+
+export function publicShop(row: Row) {
+  const show = shopSwitches(row)
+  return { ...fields(row,['name','address','line','colour']), show, languages:decode(row.languages,['English']),
+    phone:show.phone ? row.phone : null, hours:show.phone ? row.hours : null,
+    logo:row.logo_file ? 'api/mark/' + row.logo_file : null }
+}
+
 export async function getShopPage(c: Context): Promise<any> {
   let pending
   const m = await shop(c, c.input.merchant ?? null)
@@ -71,10 +102,11 @@ export async function getShopPage(c: Context): Promise<any> {
     address: '',
   }
   let out: any = defaults(
-    fields(row, ['name', 'address', 'colour', 'line', 'phone', 'hours', 'logo_file', 'version']),
+    fields(row, ['name', 'address', 'colour', 'line', 'phone', 'hours', 'return_days', 'version']),
     {
       plan: m.plan,
-      show: { ...decode(row?.show ?? null) },
+      logo: row.logo_file ? 'api/mark/' + row.logo_file : null,
+      show: shopSwitches(row),
       languages: decode(row?.languages ?? null, ['English']),
       messages: { ...decode(row?.messages ?? null) },
       can: { ...(c.who.rules ?? []) },
@@ -122,11 +154,17 @@ export async function getShopPage(c: Context): Promise<any> {
       }
     }
     out.news = await db.all(
-      'SELECT url,events,is_on AS "on",last_ok_at,fails FROM shop_news WHERE merchant_id=?',
+      'SELECT id,url,events,is_on AS "on",last_ok_at,fails FROM shop_news WHERE merchant_id=? ORDER BY id DESC',
       [id],
     )
     for (let r of values(out.news)) {
       r.events = decode(r.events)
+      r.deliveries = await db.all(
+        `SELECT j.event,p.code,j.tries,j.next_at,j.arrived_at,j.gave_up_at
+           FROM shop_news_sent j LEFT JOIN parcel p ON p.id=j.parcel_id AND p.merchant_id=?
+          WHERE j.shop_news_id=? ORDER BY j.id DESC LIMIT 20`,
+        [id,r.id],
+      )
     }
 
     out.sheet = await db.one(
@@ -182,7 +220,11 @@ export async function setShopPage(c: Context): Promise<any> {
       values(values(['English', 'Swahili']).filter((item) => values(i.languages).includes(item))),
     )
   }
-  if (i?.logo != null) {
+  if (i.phone != null) data.phone = contactNumber(i.phone)
+  if (i.hours != null) data.hours = String(i.hours).trim().slice(0,100)
+  if (i.return_days != null) data.return_days = i.return_days
+  if (i.remove_logo) data.logo_file = null
+  else if (i?.logo != null) {
     data.logo_file = (await privateFile(db, c.who, i.logo, 'brand')).id
   }
   if (nonempty(row)) {
@@ -471,6 +513,8 @@ export async function merchants(c: Context): Promise<any> {
     case 'parcels.shop_page': {
       return await getShopPage(c)
     }
+    case 'parcels.set_courier_page':
+      return setCourierPage(c)
     case 'parcels.set_shop_page': {
       return await setShopPage(c)
     }

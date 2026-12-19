@@ -1,11 +1,12 @@
+import {shopFields,returnWindow} from '../rules/shop.js'
 import {day,hour,after} from '../core/clock.js'
 import {refuse,missing} from '../core/schema.js'
 import {typedNumber,visibleTracking} from '../rules/track.js'
 import {stages} from './stages.js'
 export function branding(page){
   if(!page)return null
-  const {name,address,line,colour,show,languages}=page
-  return {name,address,line,colour,show,languages}
+  const {name,address,line,colour,languages,logo}=page,show=shopFields(page.show)
+  return {name,address,line,colour,languages,logo,show,phone:show.phone?page.phone:null,hours:show.phone?page.hours:null}
 }
 function publicStreet(value){
   const part=String(value??'').split(',').map(s=>s.trim()).find(s=>!/^(?:flat|apt|apartment|unit|house|gate|room|block|plot|floor|suite|no\.)\b/i.test(s))
@@ -27,7 +28,12 @@ export function presentation(ctx,row,mode){
     rider_first_name:rider?.name.split(' ')[0],rider_phone:rider?.phone,photo:row.proof_photo,signature:row.signature}
   const visible=visibleTracking(data,mode)
   if(mode!=='number'){
-    const brand=branding(ctx.state.tables.shop_page?.find(p=>p.merchant===row.merchant&&!p.closed))
+    const page=ctx.state.tables.shop_page?.find(p=>p.merchant===row.merchant&&!p.closed)
+    const brand=branding(page)
+    if(row.status==='delivered'&&brand?.show?.returns!==false){
+      const request=ctx.state.tables.return_ask?.find(r=>r.parcel===row.id&&!r.closed)
+      visible.returns=returnWindow(row.attempted_at??row.created_at,page?.return_days,ctx.at,request)
+    }
     if(brand?.show?.contents)visible.contents=row.contents
     if(brand?.show?.amount===false)delete visible.to_pay
     visible.brand=brand
@@ -99,7 +105,11 @@ function changeTime(ctx){
 function feedback(table){
   return {lookup:customer,run:ctx=>{
     const p=ctx.record
-    if(table==='return_ask'&&(p.status!=='delivered'||after(p.attempted_at??p.created_at,7*day)<ctx.at))invalid('Ask the shop about its return policy.')
+    const page=ctx.state.tables.shop_page?.find(r=>r.merchant===p.merchant&&!r.closed)
+    const show=shopFields(page?.show)
+    if(table==='how_it_went'&&(!show.rating||p.status!=='delivered'))invalid('Rating is unavailable.')
+    const prior=ctx.state.tables.return_ask?.find(r=>r.parcel===p.id&&!r.closed)
+    if(table==='return_ask'&&(!show.returns||p.status!=='delivered'||returnWindow(p.attempted_at??p.created_at,page?.return_days,ctx.at,prior)?.state!=='available'))invalid('Ask the shop about its return policy.')
     ctx.put(table,{...ctx.input,parcel:p.id,merchant:p.merchant,state:'open',at:ctx.at},{internal:true})
     if(table==='return_ask')ctx.put('problem',{parcel:p.id,merchant:p.merchant,state:'open',why:'asked',reason:'Return requested · '+ctx.input.why,at:ctx.at},{internal:true})
     return {saved:true}

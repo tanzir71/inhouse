@@ -1,3 +1,5 @@
+import { returnWindow } from '../../app/rules/shop.js'
+import { publicShop, shopSwitches } from './merchants.js'
 import { phone } from '../access.js'
 import { Context } from '../actions.js'
 import { type Row, bad, decode, denied, encode, equal, fail, fields, missing, now, uid } from '../core.js'
@@ -39,7 +41,7 @@ export async function trackingView(c: Context, p: Row, mode: string): Promise<an
     return result
   }
   const page = await db.row('merchant_page', p.merchant_id, 'merchant_id')
-  const show = decode(page?.show ?? null)
+  const show = shopSwitches(page ?? {})
   result.first_name = String(String(p.recipient ?? '').trim()).split(new RegExp('\\s+', 'u'))[0]
   let street: any = ''
   for (let part of values(String(p.address).split(','))) {
@@ -67,7 +69,7 @@ export async function trackingView(c: Context, p: Row, mode: string): Promise<an
     ? time.toFormat('h:mm a').toLowerCase()
     : (TRACK_SLOTS?.[p?.want_slot ?? ''] ?? (p.eta ? time.toFormat('h:mm a').toLowerCase() : 'Time pending'))
   result.stops_left = 0
-  if ((show?.amount ?? show?.to_pay ?? true) !== false) {
+  if (show.amount) {
     result.to_pay = p.paid_first ? 0 : p.cash
   }
   if (p.status === 'on_run' && !!nonempty(p?.run_id)) {
@@ -89,14 +91,13 @@ export async function trackingView(c: Context, p: Row, mode: string): Promise<an
     result.signature = p?.signature ?? null
   }
   result = fields(result, Rules.tracking_shows({ opened_by: mode }).shows)
-  if (!!nonempty(show?.contents) || !!nonempty(show?.inside)) {
+  if (show.contents) {
     result.contents = p.contents
   }
-  if (page) {
-    result.brand = defaults(fields(page, ['name', 'address', 'line', 'colour']), {
-      languages: decode(page.languages),
-      show: { ...show },
-    })
+  if (page) result.brand = publicShop(page)
+  if (p.status === 'delivered' && show.returns) {
+    const request = await db.one('SELECT answer FROM return_ask WHERE parcel_id=?',[p.id])
+    result.returns = returnWindow(p.done_at,page?.return_days,now(),request)
   }
   return result
 }
@@ -248,7 +249,6 @@ export async function tracking(c: Context): Promise<any> {
   let problem
   let data
   let returnValue
-  let days
   const db = c.db
   const i = c.input
   if (c.name === 'parcels.make_links') {
@@ -325,7 +325,10 @@ export async function tracking(c: Context): Promise<any> {
     await c.update('parcel', id, attributes)
     return fields(i, ['day', 'slot'])
   }
+  const page = await db.row('merchant_page',p.merchant_id,'merchant_id')
+  const visible = shopSwitches(page ?? {})
   if (c.name === 'parcels.say_how') {
+    if (!visible.rating) bad('This shop has turned off delivery ratings.')
     if (p.status !== 'delivered') {
       bad('You can rate the delivery after it arrives.')
     }
@@ -338,14 +341,9 @@ export async function tracking(c: Context): Promise<any> {
   } else {
     returnValue = c.name === 'parcels.ask_to_return'
     if (returnValue) {
-      days = (await db.value('SELECT return_days FROM merchant_page WHERE merchant_id=?', [p.merchant_id]))
-        ? await db.value('SELECT return_days FROM merchant_page WHERE merchant_id=?', [p.merchant_id])
-        : 7
-      if (
-        !p.done_at ||
-        p.done_at < now(-86400 * days) ||
-        (await db.value('SELECT id FROM return_ask WHERE parcel_id=?', [id]))
-      ) {
+      const existing = await db.one('SELECT answer FROM return_ask WHERE parcel_id=?',[id])
+      if (!visible.returns || p.status !== 'delivered' ||
+          returnWindow(p.done_at,page?.return_days,now(),existing)?.state !== 'available') {
         bad('Ask the shop about this return.')
       }
       await c.add('return_ask', { parcel_id: id, why: i.why, at: now() })

@@ -1,3 +1,4 @@
+import {shopFields} from '../rules/shop.js'
 import {custody,safeParcel,invalid,select} from '../tools/parcels/actions.js'
 import {priceOfParcel,answerCost,orderKey} from '../rules/price.js'
 import {areas} from '../tools/parcels/fields.js'
@@ -116,18 +117,34 @@ function shopPage(ctx){
   const data=ctx.rows('shop_page').find(s=>s.merchant===merchant.id)??{name:merchant.name,merchant:merchant.id,colour:'#216955',show:{},messages:{},languages:['English']}
   const people=allows(ctx,'parcels.set_shop_person')?ctx.rows('person').filter(p=>p.merchant===merchant.id).map(p=>select(p,['id','name','phone','last','grants','person_can'])):[]
   const keys=allows(ctx,'parcels.stop_shop_key')?ctx.rows('shop_key').filter(r=>r.merchant===merchant.id).map(k=>select(k,['id','name','kind','note','last','orders','can','a_day','last_at','until'])):[]
-  const news=allows(ctx,'parcels.set_shop_news')?ctx.rows('shop_news').filter(r=>r.merchant===merchant.id).map(r=>select(r,['url','events','on','state'])):[]
+  const news=allows(ctx,'parcels.set_shop_news')?ctx.rows('shop_news').filter(r=>r.merchant===merchant.id).map(r=>select(r,['url','events','on','state','last_ok_at','fails','deliveries'])):[]
   const activity=people.length?ctx.state.log.filter(e=>e.company===ctx.who.company&&e.merchant===merchant.id&&e.changes.length).slice(-15).reverse().map(e=>select(e,['id','author','says','at','result'])):[]
   const requests=Object.values(ctx.state.approvals).filter(r=>r.asked_by===ctx.who.id&&r.merchant===merchant.id&&r.quote&&r.state==='waiting'&&r.until>ctx.at).map(r=>({...select(r,['id','input','quote']),ends_at:r.until}))
-  return {...data,plan:merchant.plan,people,keys,news,activity,requests,can:ctx.who.shop_rules}
+  return {...data,show:shopFields(data.show),plan:merchant.plan,people,keys,news,activity,requests,can:ctx.who.shop_rules}
 }
 const reserved=new Set('api app demo docs m t r o v q c mcp trial data contracts assets admin setup access login track parcels visits plan pay checks guide index server'.split(' '))
+function applyMark(ctx,fields){
+  if(fields.remove_logo)fields.logo=null
+  else if(fields.logo){
+    if(!/^data:image\/(?:webp|png);base64,[\w+/=]+$/.test(ctx.options.mark??''))invalid('Choose a shop or courier logo.')
+    fields.logo=ctx.options.mark
+  }
+  delete fields.remove_logo
+}
+function courierPage(ctx){
+  if(ctx.who.merchant||ctx.who.key||ctx.who.assistant||ctx.options.via!=='page')missing()
+  const fields={...ctx.input}
+  if(!fields.name.trim()||fields.name.length>60||!/^#[a-f0-9]{6}$/i.test(fields.colour))invalid('Choose a name and colour.')
+  applyMark(ctx,fields)
+  return ctx.put('courier_page',{id:ctx.who.company,...fields})
+}
 function setPage(ctx){
   const merchant=shop(ctx),fields={...ctx.input}
+  applyMark(ctx,fields)
   if(fields.colour&&!/^#[0-9a-f]{6}$/i.test(fields.colour))invalid('Choose a six digit colour.')
   if(fields.address!==undefined){
     const slug=fields.address.trim().toLowerCase()
-    if(!/^[a-z][a-z0-9-]{2,39}$/.test(slug)||reserved.has(slug)||ctx.state.tables.shop_page.some(s=>s.merchant!==merchant.id&&s.address===slug))invalid('Choose a different address for your shop.')
+    if(!/^[a-z][a-z0-9-]{2,29}$/.test(slug)||reserved.has(slug)||ctx.state.tables.shop_page.some(s=>s.merchant!==merchant.id&&s.address===slug))invalid('Choose a different address for your shop.')
     fields.address=slug
   }
   if(fields.messages)fields.messages.on_the_way=true
@@ -178,7 +195,15 @@ function news(ctx){
   try{url=new URL(ctx.input.url)}catch{invalid('Enter an HTTPS address.')}
   if(url.protocol!=='https:'||url.username||url.password||!url.hostname.includes('.')||/^(?:\d+\.){3}\d+$|\.local$|\.internal$|\.localhost$/.test(url.hostname))invalid('Enter a public HTTPS address.')
   const merchant=shop(ctx)
-  ctx.put('shop_news',{id:merchant.id,merchant:merchant.id,...ctx.input,state:'Saved',hash:ctx.options.keyHash})
+  const now=Date.parse(ctx.at)
+  const stamp=minutes=>new Date(now+minutes*60000).toISOString()
+  const deliveries=ctx.rows('parcel').filter(p=>p.merchant===merchant.id).slice(0,3).map((p,i)=>({
+    code:p.id,event:ctx.input.events[i%ctx.input.events.length],...[
+      {tries:1,arrived_at:stamp(-2)},{tries:2,next_at:stamp(5)},{tries:15,gave_up_at:stamp(-80)}
+    ][i]
+  }))
+  if(ctx.input.on&&!ctx.input.events.length)invalid('Choose at least one event.')
+  ctx.put('shop_news',{id:merchant.id,merchant:merchant.id,...ctx.input,state:'Saved',deliveries:ctx.input.events.length?deliveries:[],hash:ctx.options.keyHash})
   return {issued:ctx.options.keyHash}
 }
 export function explainShop(ctx){
@@ -205,6 +230,7 @@ export const merchantActions={
   'parcels.answer_problem':{run:answer},'parcels.ask_pickup':{run:askPickup},
   'parcels.hand_over':{lookup:ctx=>ctx.get('pickup',ctx.input.pickup),run:handOver},
   'parcels.message_customers':{run:message},'parcels.shop_page':{run:shopPage},'parcels.set_shop_page':{run:setPage},
+  'parcels.set_courier_page':{run:courierPage},
   'parcels.set_merchant_can':{run:merchantCan},'parcels.invite_merchant':{run:invite},
   'parcels.set_shop_person':{run:person},'parcels.remove_shop_person':{run:remove},
   'parcels.make_shop_key':{run:makeKey},

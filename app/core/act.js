@@ -204,7 +204,7 @@ export function createActions({store,contracts,handlers}){
     const secret=!dry_run&&['parcels.make_shop_key','access.connect_assistant','access.connect_app','parcels.set_shop_news'].includes(name)?
       crypto.randomUUID().replaceAll('-','')+crypto.randomUUID().replaceAll('-',''):null
     const keyHash=secret?Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(secret))),b=>b.toString(16).padStart(2,'0')).join(''):null
-    const reply=await store.transaction(state=>execute(state,name,input,actor,{once,why,dry_run,confirm,via,seen_version,keyHash}),{logOnly:actions.get(name)?.kind==='read'&&!actor?.assistant&&!once,readOnly:dry_run})
+    const reply=await store.transaction(state=>execute(state,name,input,actor,{once,why,dry_run,confirm,via,seen_version,keyHash,mark:options.mark}),{logOnly:actions.get(name)?.kind==='read'&&!actor?.assistant&&!once,readOnly:dry_run})
     if(secret&&reply.ok&&reply.result?.issued===keyHash){
       delete reply.result.issued
       reply.result.secret=secret

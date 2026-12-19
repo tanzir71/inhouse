@@ -222,6 +222,7 @@ async function run(){
     }
     if(!demo&&route.params.token)actor.link=route.params.token
     const firm=app.firms.find(f=>f.id===user?.company)??app.firms[0]
+    if(demo&&['merchant','parcels'].includes(tool))firm.courier=await app.store.transaction(s=>s.tables.courier_page?.find(p=>p.id===firm.id&&!p.closed),{readOnly:true})
     const ctx={config,demo,words,icons,route,firm,tool,contracts,action,user,actor,now:demo?demoTime:new Date().toISOString(),
       shopName:user?.shop_name??(user?.merchant==='pwani'?'Pwani Spices':'Mwezi Cosmetics'),upload:app.upload,readFile:app.readFile,
       directory:app.directory,files:app.files,tools:config.tools,refresh,switchTool,passkey:app.passkey,authenticate:app.authenticate,merchantSample:app.merchantSample,

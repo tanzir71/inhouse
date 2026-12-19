@@ -1,3 +1,4 @@
+import {customerNotice} from '../../rules/shop.js'
 import {refuse,missing} from '../../core/schema.js'
 import {hour,after} from '../../core/clock.js'
 import {priceOfParcel,placeManyOrders,orderKey,orderProblem} from '../../rules/price.js'
@@ -18,6 +19,20 @@ export function safeParcel(ctx,p){
   const {recipient,phone,address,landmark,note,street,detail,...rest}=p
   return {...rest,recipient:'Hidden',phone:'Hidden',address:'Hidden'}
 }
+function parcelEvent(ctx,p,event){
+  const table=name=>(ctx.state.tables[name]??[]).filter(r=>!r.closed&&r.company===p.company)
+  const destination=table('shop_news').find(r=>r.merchant===p.merchant&&r.on&&r.events.includes(event))
+  if(destination){
+    const update={code:p.id,event,tries:1,arrived_at:ctx.at}
+    ctx.put('shop_news',{id:destination.id,deliveries:[update,...destination.deliveries??[]].slice(0,20),last_ok_at:ctx.at},{internal:true})
+  }
+  if(p.hidden)return
+  const step=event==='on_run'?'on_the_way':event
+  const page=table('shop_page').find(row=>row.merchant===p.merchant)
+  const rule=table('message_rule').find(row=>row.step===step)
+  const text=customerNotice(step,rule,page,page?.messages)
+  if(text)ctx.put('message',{parcel:p.id,merchant:p.merchant,text,step,state:'queued',at:ctx.at},{internal:true})
+}
 export function custody(ctx,p,status,holder,changes={},event=''){
   if(status!==p.status&&!ctx.contracts.card.parcel_states[p.status]?.includes(status))invalid('That step does not follow the current parcel status.')
   const updated=ctx.put('parcel',{...changes,id:p.id,status,held_by:holder,info:event})
@@ -32,6 +47,7 @@ export function custody(ctx,p,status,holder,changes={},event=''){
       }
     }
   }
+  if(status!==p.status)parcelEvent(ctx,updated,status)
   ctx.put('custody',{parcel:p.id,status,holder,at:ctx.at,merchant:p.merchant,hub:p.hub,run:p.run,event,person:ctx.who.id},{internal:true})
   return updated
 }
@@ -110,6 +126,7 @@ function add(ctx){
       plan:merchant.plan,merchant_name:merchant.name,held_by:merchant.name,hub,hubs:['Kilimani'],created_at:ctx.at,
       import:batch.id,once:JSON.stringify([merchant.id,accepted.their_number]),lat:-1.289+sequence%23*.00055,lng:36.785+sequence%17*.0006})
     ctx.put('custody',{parcel:id,merchant:p.merchant,hub,at:ctx.at,status:'new',holder:merchant.name,person:ctx.who.id},{internal:true})
+    parcelEvent(ctx,p,'made')
     added.push({id,their_number:p.their_number})
   }
   if(ctx.input.pickup){

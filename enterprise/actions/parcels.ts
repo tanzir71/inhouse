@@ -1,3 +1,4 @@
+import { customerNotice } from '../../app/rules/shop.js'
 import { isAssistant, phone, validate } from '../access.js'
 import { Context } from '../actions.js'
 import {
@@ -85,6 +86,7 @@ export async function parcels(c: Context): Promise<any> {
     case 'list_merchants':
     case 'add_merchant':
     case 'shop_page':
+    case 'set_courier_page':
     case 'set_shop_page':
     case 'set_merchant_can':
     case 'invite_merchant':
@@ -373,10 +375,6 @@ export async function moveParcel(
 ): Promise<any> {
   let o
   let shopValue
-  let step
-  let rule
-  let text
-  let base
   if (p.status !== status && !values(contract('rules')?.parcel_states?.[p.status] ?? []).includes(status)) {
     bad('That step does not follow this parcel status.')
   }
@@ -407,22 +405,23 @@ export async function moveParcel(
         await postMoney(c, o.total, shopValue.name, 'Collections', 'Delivery ' + p.code, o.id)
       }
     }
-    await parcelNews(c, saved, status)
-    step = status === 'on_run' ? 'on_the_way' : status
-    rule = await c.db.row('message_rule', step, 'step')
-    if (rule && rule.is_on && !saved.hidden) {
-      text = rule.text
-      if ((base = await c.db.setting('public_url'))) {
-        text +=
-          ' ' +
-          String(base).replace(/\/+$/, '') +
-          '/#/t/' +
-          (await makeLink(c.db, 'customer', saved.id, null, 604800))
-      }
-      await queueCustomer(c, saved, text, step, rule)
-    }
+    await parcelEvent(c, saved, status)
   }
   return saved
+}
+
+async function parcelEvent(c: Context, saved: Row, event: string) {
+  await parcelNews(c, saved, event)
+  if (saved.hidden) return
+  const step = event === 'on_run' ? 'on_the_way' : event
+  const rule = await c.db.row('message_rule', step, 'step')
+  if (!rule?.is_on) return
+  const page = await c.db.row('merchant_page', saved.merchant_id, 'merchant_id')
+  let text = customerNotice(step,rule,page,decode(page?.messages,{}))
+  if (!text) return
+  const base = await c.db.setting('public_url')
+  if (base) text += ' ' + String(base).replace(/\/+$/, '') + '/#/t/' + (await makeLink(c.db,'customer',saved.id,null,604800))
+  await queueCustomer(c,saved,text,step,rule)
 }
 
 export async function priceOrder(c: Context): Promise<any> {
@@ -696,7 +695,7 @@ export async function addOrders(c: Context): Promise<any> {
       to_id: m.id,
       by: c.who.id,
     })
-    await parcelNews(c, row, 'made')
+    await parcelEvent(c, row, 'made')
     ;(out.added ??= []).push({ id: codeValue, their_number: p.their_number })
   }
   c.says = 'Added ' + count(valid) + ' orders from ' + m.name

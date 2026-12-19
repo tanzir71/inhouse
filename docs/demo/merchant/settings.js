@@ -3,6 +3,7 @@ import {dialog,confirmAction} from '../ui/dialog.js'
 import {grid} from '../ui/table.js'
 import {shell,denied} from '../ui/shell.js'
 import {filters,go} from '../router.js'
+import {identityEditor,courierIdentity,deliveries} from './identity.js'
 import {copy} from './orders.js'
 import {day,timeAt} from '../core/clock.js'
 
@@ -50,7 +51,7 @@ export async function courierSettings(ctx){
     {key:'status',label:'State',render:m=>badge(m.status,m.status==='Active'?'ok':'ho')},
     {key:'open',label:'',sort:false,render:m=>button('Settings',()=>filters({shop:m.id}),'s')}]
   return shell(ctx,{title:'Merchant pages',selected:'/parcels/merchants',hint:'What your shops can do',actions:[
-    ctx.demo?jump('/see/merchant/today','See Mwezi’s page','bt'):nothing,button('Invite '+pending.length+' shops',invite,'p','',!pending.length)],
+    button('Courier identity',()=>courierIdentity(ctx)),ctx.demo?jump('/see/merchant/today','See Mwezi’s page','bt'):nothing,button('Invite '+pending.length+' shops',invite,'p','',!pending.length)],
     body:html`${metrics([['Merchants',all.length],['Waiting',pending.length],['With their own rules',all.filter(m=>m.can).length]])}
     <div class="merchant-scroll"><div class="shop-columns"><div class="shop-stack">
       <div class="shop-actions">${button('All shops',()=>filters({shop:null}),!shop?'p':'')}<span class="mu">Choose a shop to change its rules.</span></div>
@@ -88,24 +89,31 @@ function people(ctx,page){
     </div><aside class="shop-card shop-side"><h2>Recent changes</h2>${page.activity.length?page.activity.map(e=>html`<div class="shop-lane"><p>${e.says}<small>${timeAt(e.at)}</small></p></div>`):html`<p>Your next changes will appear here.</p>`}</aside></div></div>`})
 }
 function tracking(ctx,page){
+  const editor=identityEditor(page)
   async function save(e){
     e.preventDefault()
-    const d=new FormData(e.currentTarget)
+    const form=e.currentTarget,d=new FormData(form)
     const switches=names=>Object.fromEntries(Object.keys(names).map(k=>[k,d.has(k)]))
     const input={name:d.get('name'),colour:d.get('colour'),address:d.get('address'),line:d.get('line'),
+      phone:d.get('phone'),hours:d.get('hours'),return_days:Number(d.get('return_days')),
       show:switches(settingNames),messages:switches(messageNames),languages:d.has('sw')?['English','Swahili']:['English']}
-    const result=await ctx.act('parcels.set_shop_page',input)
-    if(showError(result)){notify('Tracking page saved.');ctx.refresh()}
+    const submit=document.querySelector('button[form="page-settings"]')
+    submit.disabled=true
+    try{
+      const result=await editor.save(ctx,'parcels.set_shop_page',input,form)
+      if(showError(result)){notify('Tracking page saved.');ctx.refresh()}
+    }catch(err){notify(err.message)}finally{submit.disabled=false}
   }
   return shell(ctx,{title:'Tracking page',hint:'What your customers see',actions:html`<a class="bt" href=${address(page)} target="_blank" rel="noopener noreferrer">Open it</a>
     <button form="page-settings" type="submit" class="bt p">Save</button>`,body:html`<div class="merchant-scroll">
     <form id="page-settings" @submit=${save}><div class="shop-columns"><div class="shop-stack">
       <section class="shop-card"><h2>Your shop</h2>
-        <label class="field">Name<input name="name" maxlength="60" .value=${page.name} required></label>
-        <label class="field">Colour of buttons<input type="color" name="colour" .value=${page.colour}></label>
-        <label class="field">Your address<input name="address" .value=${page.address??''} pattern="[a-z][a-z0-9\\-]{2,39}" required></label>
-        <label class="field">A line under your name<input name="line" maxlength="100" .value=${page.line??''}></label>
+        ${editor.fields}
+        <label class="field">Hours for calls<input name="hours" maxlength="100" .value=${page.hours??''}></label>
+        <label class="field">Your address<input name="address" .value=${page.address??''} pattern="[a-z][a-z0-9\\-]{2,29}" required></label>
+        <label class="field">A line under your name<input name="line" @input=${editor.change} maxlength="100" .value=${page.line??''}></label>
       </section><section class="shop-card"><h2>On the page</h2>${Object.entries(settingNames).map(([k,v])=>toggle(k,v,page.show[k]))}
+      <label class="field">Days to request a return after delivery<input type="number" name="return_days" min="1" max="365" required .value=${page.return_days??7}></label>
       <p>Anyone who has the link can read the contents if this is on.</p></section>
     </div><div class="shop-stack"><section class="shop-card"><h2>Messages in your name</h2>
       ${Object.entries(messageNames).map(([k,v])=>toggle(k,v,page.messages[k]))}<p>The courier always sends the time when the parcel is on its way.</p></section>
@@ -113,9 +121,9 @@ function tracking(ctx,page){
       <section class="shop-card"><h2>A tracking box for your own site</h2>
       <p>Paste this where you want the box. The answer opens on the courier’s own page.</p>
       <pre class="shop-code">${sample(page)}</pre>${button('Copy code',()=>copy(sample(page)))}</section>
-    </div><aside class="shop-card shop-side"><div class="shop-person"><span class="shop-logo" style=${'background:'+page.colour}>${page.name[0]}</span><b>${page.name}</b></div>
-      <p>${page.line}</p><div class="shop-hero"><b>Where is your parcel?</b></div>
-      <a class="bt p" href=${address(page)} style=${'background:'+page.colour}>Open your page</a></aside></div></form></div>`})
+    </div><aside class="shop-card shop-side"><h2>Preview</h2>${editor.preview}
+      <p data-caption><span>${page.line}</span><output></output></p><div class="shop-hero"><b>Where is your parcel?</b></div>
+      <a class="bt p" data-swatch href=${address(page)} style=${'background:'+page.colour}>Open your page</a></aside></div></form></div>`})
 }
 async function issueKey(ctx){
   const permissions=ctx.contracts.roles.shop_keys
@@ -189,7 +197,7 @@ ${code}</pre><div class="shop-actions">${button('Copy request',()=>copy(code))}$
     </div><aside class="shop-card shop-side"><h2>How requests work</h2>
       <p>Send the key from your server. Keep it out of customer pages. Start with a preview, then set <code>dry_run</code> to false to place orders.</p>
       <p>Keep the same <code>once</code> value when retrying the same request. Give each order a unique number.</p>
-      ${page.news.map(n=>html`<div class="shop-lane"><p>${n.url}</p>${badge(n.on?'On':'Off')}</div>`)}
+      ${page.news.map(n=>deliveries(ctx,n))}
       ${page.sheet?html`<p>Last sheet read · ${page.sheet.last_at??'Waiting'}</p><p>${page.sheet.last_result}</p>`:nothing}
       ${ctx.demo?html`<p>This example uses made-up data. It does not contact another site.</p>`:nothing}</aside></div></div>`})
 }

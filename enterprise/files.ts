@@ -34,6 +34,7 @@ const permissions: Record<string, string> = {
   delivery: 'parcels.record_try',
   visit: 'visits.save_visit',
   brand: 'parcels.set_shop_page',
+  courier: 'parcels.set_courier_page',
   scan: 'parcels.scan',
   count: 'plan.save_count',
   slip: 'parcels.bank_cash',
@@ -59,12 +60,18 @@ export async function saveUpload(db: Database, auth: Auth, file: File, purpose: 
       m.width * m.height > 16000000
     )
       bad('Choose a photo of up to 16 megapixels.')
+    if (purpose === 'brand' || purpose === 'courier') {
+      bytes = await picture.autoOrient().resize(256, 256, { fit: 'inside', withoutEnlargement: true })
+        .webp({ quality: 90 }).toBuffer().catch(() => bad('Choose a readable logo.'))
+      kind = 'image/webp'
+    } else {
     bytes = await picture
       .autoOrient()
       .jpeg({ quality: 87 })
       .toBuffer()
       .catch(() => bad('The image could not be opened.'))
     kind = 'image/jpeg'
+    }
   }
   const id = uid(),
     path = token(),

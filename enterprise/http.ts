@@ -5,6 +5,7 @@ import { isIP } from 'node:net'
 import { extname, join } from 'node:path'
 import { identity, isAssistant } from './access.js'
 import { act } from './actions.js'
+import { publicShop } from './actions/merchants.js'
 import { appDecision } from './actions/apps.js'
 import {
   ActionError,
@@ -93,10 +94,10 @@ async function pageContext(db: Database, auth: Auth, shop: string | null) {
   if (user) firm.tiles = await db.setting('map_tiles')
   const result: Row = { ok: true, firms: [firm], user, csrf: csrf(db, auth.session ?? '') }
   if (shop) {
-    const page = await db.one('SELECT address,name,line,colour,languages FROM merchant_page WHERE address=?', [
+    const page = await db.one('SELECT address,name,line,colour,languages,show,phone,hours,logo_file FROM merchant_page WHERE address=?', [
       shop,
     ])
-    if (page) result.shop = { ...page, languages: decode(page.languages) }
+    if (page) result.shop = publicShop(page)
   }
   return result
 }
@@ -260,6 +261,20 @@ export async function httpServer(store: Store) {
               check_model: !!process.env.INHOUSE_CHECK_MODEL,
             })),
           )
+        const mark = /^api\/mark\/([0-9A-Z]{26})$/.exec(path)
+        if (mark) {
+          // Only re-encoded marks attached to a published page are public.
+          const data = await store.transaction(async db => {
+            const asset = await db.row('file',mark[1])
+            if (!asset || !/^[A-Za-z0-9_-]{40,50}$/.test(asset.path)) missing()
+            const published = asset.purpose === 'brand'
+              ? await db.value('SELECT 1 FROM merchant_page WHERE logo_file=?',[asset.id])
+              : asset.purpose === 'courier' && (await db.setting('courier_page',{})).logo === path
+            if (!published || !['image/jpeg','image/webp'].includes(asset.kind)) missing()
+            return asset
+          })
+          return reply(await readFile(join(storage,'files',data.path)), 200, data.kind)
+        }
         const file = /^api\/file\/([0-9A-Z]{26})$/.exec(path)
         if (file) {
           const row = await store.transaction(async (db) => privateFile(db, await identity(db, auth), file[1]))

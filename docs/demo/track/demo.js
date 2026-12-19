@@ -19,7 +19,7 @@ export async function trackingDemo(){
   const handlers=trackingActions
   const read=change=>projection.transaction(change,{readOnly:true})
   const view=createActions({store:{transaction:read},contracts,handlers})
-  return {firm,now,
+  return {firm:{...firm,courier:await read(s=>s.tables.courier_page?.find(p=>p.id===firm.id&&!p.closed))},now,
     branding:slug=>read(state=>branding(state.tables.shop_page.find(p=>p.address===slug&&!p.closed))),
     async act(name,input,actor,options){
       if(contracts.actions.find(a=>a.name===name)?.kind==='read')return view(name,input,actor,options)

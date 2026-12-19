@@ -2,6 +2,8 @@
 
 ## In development
 
+- Connect shop and courier logos, public contact details, message choices and return windows to tracking. Show recent delivery attempts for signed updates on Connect your shop. The demo keeps its example events local.
+
 - Move the existing six tools to a TypeScript server and PostgreSQL. Separate the enterprise archive, deployment, worker, migrations and recovery from the optional startup prototype. Keep the browser demo on synthetic data.
 
 - Keep photo counts numeric when a phone reconnects. Exclude rival products and racks when a supervisor counts the marks. Added shop photo annotations to the example, label print checks and tests for the totals shown across all six tools.

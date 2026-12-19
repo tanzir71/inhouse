@@ -37,7 +37,7 @@ async function start(){
     const view=await trackingPage(ctx)
     if(id!==revision)return
     render(view,target)
-    document.title='Track a parcel | '+ctx.firm.name
+    document.title='Track a parcel | '+(ctx.shop?.name??ctx.firm.courier?.name??ctx.firm.name)
     window.scrollTo(0,0)
   }
   window.addEventListener('hashchange',()=>refresh().catch(error))

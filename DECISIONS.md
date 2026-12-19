@@ -12,6 +12,10 @@ Finish the full version 1 feature set across all six tools and shared surfaces f
 
 Keep required permissions, privacy rules, approvals, logging and retry behavior in the feature implementation. Defer dedicated hardening, testing and quality gates until every in-scope feature is implemented. The enterprise pilot, release decision and optional startup build follow separately. Earlier verification results apply to the revisions that were exercised.
 
+## Shop and courier identity
+
+Use the existing shop page permission for shop identity and the courier's merchant management permission for the new `parcels.set_courier_page` action. Display only marks attached to a currently published page. The shop contact is a separate public number. Preserve an independent courier notice when a run leaves. The shop's return period defaults to seven days, measured from delivery. Example callback outcomes stay in the browser.
+
 ## Initial build
 
 - Publish work directly on main in visitor-first increments. At the owner's request, testing and verification gates run after the full implementation, before release. Existing contracts remain in effect.

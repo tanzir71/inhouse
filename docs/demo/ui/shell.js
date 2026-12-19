@@ -34,13 +34,14 @@ function navigation(ctx,tool,selected,counts,compact=false){
       ${menuIcon(ctx.icons,path)}<span>${title}</span>${count!=null?html`<u>${count}</u>`:nothing}</a>`
   })
   const company=ctx.firm
+  const courier=company.courier??company
   return html`<nav aria-label="Workspace" data-tool=${tool} class="side">
-  ${merchant?html`<div class="sw">${brand()}${company.name}</div>`:html`<button class="sw" type="button" title="Switch tool" @click=${e=>{if(compact)e.currentTarget.closest('dialog').close();toolsMenu(ctx)}}>${brand()}<span>${cap(tool)}</span><span class="sp"></span>${glyph('down',11)}</button>`}
+  ${merchant?html`<div class="sw">${courier.logo?html`<img src=${courier.logo} alt="" width="24" height="24" style="object-fit:contain">`:avatar(courier.name)}${courier.name}</div>`:html`<button class="sw" type="button" title="Switch tool" @click=${e=>{if(compact)e.currentTarget.closest('dialog').close();toolsMenu(ctx)}}>${brand()}<span>${cap(tool)}</span><span class="sp"></span>${glyph('down',11)}</button>`}
   <div class="ws"><div><b>${merchant?ctx.shopName:company.name}</b>${company.city}, ${company.currency}</div></div>
   ${list(links)}
   ${merchant?nothing:html`<h6>Shared</h6>${list(ctx.words.nav.shared)}`}
   <div class="sp"></div>
-  ${merchant?html`<div class="ws"><b>Need help?</b><br>${ctx.demo?'Call Tandem · 0800 555 111':ctx.firm.phone}</div>`:nothing}
+  ${merchant?html`<div class="ws"><b>Need help?</b><br>${courier.phone||(ctx.demo?'Call Tandem · 0800 555 111':'Contact your courier')}</div>`:nothing}
   ${ctx.demo?html`<div class="made-up"><a href="../" aria-label="Inhouse website">${brand(12)}<span>Made-up data</span></a></div>`:nothing}
   <button type="button" class="ft" aria-label=${ctx.user.name+', person menu'} @click=${e=>{if(compact)e.currentTarget.closest('dialog').close();peopleMenu(ctx)}}>
   ${avatar(ctx.user.name)}<span>${ctx.user.name}<small>${ctx.roleName(ctx.user.role)}</small></span><span class="sp"></span>${glyph('down',11)}</button></nav>`
@@ -48,7 +49,7 @@ function navigation(ctx,tool,selected,counts,compact=false){
 export function shell(ctx,{title,hint,actions,body,selected,counts={},tool=ctx.tool}){
   const path=selected??ctx.route.path.split('?')[0]
   const drawer=()=>dialog({title:cap(tool),compact:true,body:navigation(ctx,tool,path,counts,true)})
-  return html`<div class="app" data-tool=${tool}>${navigation(ctx,tool,path,counts)}
+  return html`<div class="app" data-tool=${tool} style=${tool==='merchant'&&ctx.firm.courier?.colour?'--deep:'+ctx.firm.courier.colour:nothing}>${navigation(ctx,tool,path,counts)}
   <main class="main" id="main"><div id="assistant"></div>
     ${ctx.examples?html`<div class="assistant-strip"><b>Made-up data in this browser</b><span class="sp"></span>${button(ctx.config.trial?'Clear examples and return':'Back to first day',ctx.endTrial,'s')}</div>`:nothing}
     <div class="offline" ?hidden=${navigator.onLine} role="status">No connection. Work saved on this device will be sent when you reconnect.</div>
