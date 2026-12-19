@@ -35,7 +35,9 @@ export async function requests(c: Context): Promise<any> {
   const who = c.who
   if (c.name === 'access.ask') {
     action = catalog()?.[i.action] ?? missing()
-    if (timestamp(i.until) <= unix() || action.places === 'anyone' || !!nonempty(who?.merchant)) {
+    if (timestamp(i.until) <= unix() || ['anyone','link'].includes(action.places) || who.merchant ||
+        ['access.roles.approve', 'access.system.approve'].includes(action.needs) ||
+        (i.place && action.places === 'all')) {
       bad('Choose an internal action and a future end time.')
     }
     if (i?.place != null && !(await db.row('place', i.place))) {
@@ -121,7 +123,11 @@ export async function grantRequest(c: Context, req: Row, meta: Row): Promise<Row
   const action = catalog()?.[req.action] ?? missing()
   const db = c.db
   const recipient = await personnel(db, req.asked_by)
-  if (recipient?.merchant != null || meta.until <= now()) {
+  if (recipient.merchant || meta.until <= now() || ['anyone', 'link'].includes(action.places) ||
+      ['access.roles.approve', 'access.system.approve'].includes(action.needs) ||
+      (req.place_id && (action.places === 'all' || !(await db.value(
+        'SELECT 1 FROM place WHERE id=? AND company_id=? AND closed_at IS NULL', [req.place_id, recipient.company],
+      ))))) {
     denied()
   }
   const check = can(c.who, action, null, req.place_id)
@@ -131,7 +137,7 @@ export async function grantRequest(c: Context, req: Row, meta: Row): Promise<Row
   }
   const eligible: any[] = []
   for (let g of values(c.who.grants)) {
-    if (!values(g.can).includes(action.needs)) {
+    if (g.until_at || !values(g.can).includes(action.needs)) {
       continue
     }
     if (g.scope !== 'all' && (!req.place_id || g.scope !== 'own' || g.place !== req.place_id)) {
@@ -257,7 +263,7 @@ export async function assistants(c: Context): Promise<any> {
   let key
   const db = c.db
   const i = c.input
-  const all = values(column(c.who.grants ?? [], 'scope')).includes('all')
+  const all = c.scope('NULL')[0] === 'TRUE'
   if (c.name === 'access.connect_assistant') {
     if (isAssistant(c.who, c.via) || c.who.key != null) {
       denied()

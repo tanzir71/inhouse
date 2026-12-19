@@ -58,11 +58,13 @@ async function verified(value: unknown, stored: string | null) {
   return equal(stored, await passwordHash(value, stored.split('.')[0]))
 }
 export async function loginBegin(db: Database, number: string, address: string) {
+  await db.accessLock()
   number = phone(number)
   const reply = { ok: true, say: 'If this phone is on file, a code is on its way.' }
   if (!(await limit(db, 'login-address', address, 12, 3600)) || !(await limit(db, 'login-phone', number, 3, 3600)))
     return reply
-  const p = await db.one("SELECT * FROM person WHERE phone=? AND state IN ('active','invited')", [number])
+  if (!/^\+?\d{8,15}$/.test(number)) return reply
+  const p = await db.one("SELECT * FROM person WHERE phone=? AND state IN ('active','invited') FOR UPDATE", [number])
   if (!p) return reply
   const pin = code()
   await db.sql('UPDATE login_code SET used_at=? WHERE phone=? AND used_at IS NULL', [now(), number])
@@ -89,6 +91,7 @@ export async function sessionFor(db: Database, id: string, shared: boolean, devi
   return { ok: true, session }
 }
 export async function loginFinish(db: Database, input: Row, address: string, device = ''): Promise<Answer> {
+  await db.accessLock()
   const number = phone(String(input.phone ?? ''))
   const refused = { ok: false, code: 'not_allowed', say: 'Check your details or ask for a fresh code.' }
   if (
@@ -111,6 +114,8 @@ export async function loginFinish(db: Database, input: Row, address: string, dev
     )
       return { ok: false, code: 'bad_input', say: 'Choose a different password, 14 to 72 characters long.' }
     await db.set('owner_password', await passwordHash(replacement))
+    await db.sql('UPDATE session SET revocation=? WHERE person_id=? AND revocation IS NULL', [now(), p.id])
+    await db.sql('UPDATE login_code SET used_at=? WHERE phone=? AND used_at IS NULL', [now(), number])
   } else if (input.password) {
     if (
       p.id !== (await db.setting('owner')) ||
@@ -168,6 +173,7 @@ export async function makeLink(
   return value
 }
 export async function revoke(db: Database, person: string) {
+  await db.sql("UPDATE approval SET state='taken_back' WHERE asked_by=? AND state='waiting'", [person])
   for (const [table, field, owner] of [
     ['session', 'revocation', 'person_id'],
     ['link', 'revoked_at', 'person_id'],

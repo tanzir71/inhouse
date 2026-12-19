@@ -160,13 +160,14 @@ export function createActions({store,contracts,handlers}){
   function execute(state,name,raw,actor,options){
     const who=identity(state,actor)
     const action=actions.get(name)
+    let fingerprint
     try{
       if(!action)refuse('not_allowed','There is no rule for that action.')
       const input=validate(action.input,raw)
       const permission=can(policyFor(contracts.roles,state,who.company),who,action,{via:options.via,at:state.now,place:input.place??input.hub})
       if(!permission.ok)deny(permission)
       const key=options.once&&!options.dry_run?canonical([who.company,who.id,actor?.key,actor?.assistant,actor?.link,options.once]):null
-      const fingerprint=key&&canonical([name,input])
+      fingerprint=key&&canonical([name,input,options.via,who.grants,who.person_can,who.shop_rules,who.assistant?.can,who.key?.can])
       const receipt=key&&state.receipts[key]
       if(receipt){
         if(receipt.fingerprint!==fingerprint)refuse('bad_input','This request key was used for different data.')
@@ -193,7 +194,7 @@ export function createActions({store,contracts,handlers}){
         const conflicts=state.tables.edit_conflict??=[]
         conflicts.push({id,company:who.company,who:who.id,action:name,at:state.now,phone:raw,saved:reply.theirs?{version:reply.theirs.version,state:reply.theirs.state??reply.theirs.status}:{note:reply.say}})
         reply={ok:false,code:'conflict',review:id,say:'Both versions saved for review in the Log.'}
-        if(options.once)state.receipts[canonical([who.company,who.id,actor.key,actor.assistant,actor.link,options.once])]={fingerprint:canonical([name,validate(action.input,raw)]),reply}
+        if(options.once&&fingerprint)state.receipts[canonical([who.company,who.id,actor.key,actor.assistant,actor.link,options.once])]={fingerprint,reply}
       }
       return options.dry_run?reply:appendLog(state,who,action??{name},reply,options)
     }

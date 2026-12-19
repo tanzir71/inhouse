@@ -197,7 +197,8 @@ export async function allowedRole(c: Context, role: string, placesValue: Row): P
       for (let place of values(nonempty(placesValue) ? placesValue : [null])) {
         ok = false
         for (let grant of values(c.who.grants)) {
-          if (values(grant.can).includes(permission) && scopeAllows(c.who, grant, null, place)) {
+          if (!grant.until_at && ['all','own'].includes(grant.scope) &&
+              values(grant.can).includes(permission) && scopeAllows(c.who, grant, null, place)) {
             ok = true
           }
         }
@@ -281,12 +282,12 @@ export async function staffScope(c: Context, id: string): Promise<any> {
     [id],
   )
   for (let grant of values(grants)) {
-    if (!grant.place_id && !values(column(c.who.grants ?? [], 'scope')).includes('all')) {
+    if (!grant.place_id && c.scope('NULL')[0] !== 'TRUE') {
       missing()
     }
     c.guard(p, 0, grant.place_id)
   }
-  if (!nonempty(grants) && !values(column(c.who.grants ?? [], 'scope')).includes('all')) {
+  if (!nonempty(grants) && c.scope('NULL')[0] !== 'TRUE') {
     missing()
   }
   return p
@@ -362,7 +363,7 @@ export async function people(c: Context): Promise<any> {
     id = p.id
     c.version(p)
     await protectOwner(db, id)
-    if (id === c.who.id) {
+    if (id === c.who.id || id === c.approver?.id) {
       denied('Ask a different person to change your access.')
     }
     if (c.name === 'access.change_person') {
@@ -400,7 +401,6 @@ export async function people(c: Context): Promise<any> {
     await db.sql('UPDATE route SET person_id=?,version=version+1 WHERE person_id=?', [to.id, id])
     await db.sql("UPDATE visit SET person_id=? WHERE person_id=? AND state='planned'", [to.id, id])
     await db.sql("UPDATE case_ SET owner_id=? WHERE owner_id=? AND state<>'decided'", [to.id, id])
-    await db.sql("UPDATE approval SET state='taken_back' WHERE asked_by=? AND state='waiting'", [id])
     await db.sql("UPDATE run SET rider_id=?,version=version+1 WHERE rider_id=? AND state IN ('draft','planned')", [
       to.id,
       id,

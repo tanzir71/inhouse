@@ -43,6 +43,11 @@ export class Context {
   checked: Row | null = null
   amount = 0
   private thresholds: Row = {}
+  private guarded = new Map<string, string>()
+  private created = new Set<string>()
+  approvalScope() {
+    return digest(encode([...this.guarded].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)))
+  }
   private constructor(
     readonly db: Database,
     readonly who: Actor,
@@ -87,6 +92,10 @@ export class Context {
     insist(d)
     this.amount = Math.max(this.amount, amount)
     if (row) {
+      // Bind batch approvals to every existing versioned record, including
+      // records beyond the first. A preview can also create temporary IDs.
+      if (row.id && row.version != null && !this.created.has(row.id))
+        this.guarded.set(row.id, encode([row.version, row.hub_id ?? row.place_id ?? place, amount]))
       this.checked ??= row
       this.place ??= row.hub_id ?? row.place_id ?? null
     }
@@ -117,6 +126,7 @@ export class Context {
     if (this.action.kind === 'read') denied()
     const id = String(values[pk] ?? uid())
     const after = await this.db.add(table, { ...values, [pk]: id })
+    this.created.add(id)
     this.changes[table + ':' + id] = { table, pk, id, before: null, after }
     return after
   }
@@ -192,6 +202,8 @@ async function lockWork(c: Context) {
     if (who.link) claim(who.link.kind, who.link.about_id)
     if (['parcels.plan_run', 'parcels.undo_plan', 'parcels.assign_rider', 'parcels.send_runs'].includes(name))
       locks.add('dispatch')
+    if (['parcels.set_shop_news','parcels.set_shop_sheet','parcels.set_shop_page'].includes(name))
+      claim('shop settings', who.merchant ?? i.merchant)
     if (name === 'parcels.add_order') claim('intake', who.merchant ?? i.orders?.[0]?.merchant)
     for (const key of ['parcels', 'bags', 'runs']) {
       if (Array.isArray(i[key]) && i[key].length <= 500) for (const value of i[key]) claim(key.slice(0, -1), value)
@@ -229,6 +241,7 @@ async function approval(c: Context): Promise<Answer> {
       via: c.via,
       version: c.checked?.version ?? null,
       record: c.checked?.id ?? null,
+      scope: c.approvalScope(),
     }
   await db.add('approval', {
     id,
@@ -279,6 +292,8 @@ async function answer(c: Context) {
       )
       result = await dispatch(task)
       if (
+        (meta.scope != null && meta.scope !== task.approvalScope()) ||
+        task.place !== req.place_id ||
         (task.checked?.id ?? null) !== meta.record ||
         task.amount !== req.amount ||
         (task.checked?.version ?? null) !== meta.version
@@ -318,6 +333,13 @@ export async function chargeLimit(db: Database, who: Row) {
     }
 }
 class Waiting extends Error {}
+const changesAccess = new Set([
+  'access.invite', 'access.change_person', 'access.remove_person', 'access.review',
+  'access.answer', 'access.undo', 'access.change_role', 'access.set_limits',
+  'access.stop_assistant', 'access.stop_app', 'parcels.stop_shop_key', 'parcels.set_shop_sheet',
+  'parcels.set_shop_person', 'parcels.remove_shop_person', 'parcels.set_merchant_can',
+])
+
 export async function act(
   db: Database,
   name: string,
@@ -333,8 +355,10 @@ export async function act(
       fingerprint = '',
       reply: Answer
     try {
+      const publicAction = contract('roles').links.anyone.includes(name)
+      if (!publicAction && catalog()[name]?.kind !== 'read') await db.accessLock(changesAccess.has(name))
       who = await identity(db, auth)
-      if (contract('roles').links.anyone.includes(name)) {
+      if (publicAction) {
         who = { id: null, name: 'Visitor' }
         options = { ...options, once: undefined }
       }
@@ -356,6 +380,9 @@ export async function act(
           who.assistant?.can,
           who.assistant?.names_and_phones,
         ]
+        // A browser assistant acting for a signed-in person cannot reuse a
+        // page receipt. Keep existing human and offline receipts compatible.
+        if (c.via === 'browser_tool') scope.push('browser_tool')
         fingerprint = digest(encode(canonical([name, c.input, scope])))
         await db.lock('once:' + key)
         const old = await db.row('once', key, 'key')

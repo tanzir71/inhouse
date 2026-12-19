@@ -319,6 +319,7 @@ export async function shopPerson(c: Context): Promise<Row> {
   if (c.name === 'parcels.remove_shop_person') {
     await c.update('merchant_person', id, { left_at: now() }, 'person_id')
     await c.update('person', id, { state: 'left', left_on: dateString('Y-m-d') })
+    await db.sql('UPDATE passkey SET revoked_at=? WHERE person_id=? AND revoked_at IS NULL', [now(),id])
     await revoke(db, id)
     await db.sql('UPDATE grant_ SET ended_at=? WHERE person_id=? AND ended_at IS NULL', [now(), id])
     return { removed: id }
@@ -358,6 +359,7 @@ export async function shopPerson(c: Context): Promise<Row> {
     p = fields(i, ['name', 'phone'])
     if (p?.phone != null) {
       p.phone = phone(p.phone)
+      await db.sql('UPDATE login_code SET used_at=? WHERE phone=(SELECT phone FROM person WHERE id=?) AND used_at IS NULL', [now(),id])
     }
     await c.update('person', id, p)
     await c.update('merchant_person', id, { can: encode(canValue) }, 'person_id')

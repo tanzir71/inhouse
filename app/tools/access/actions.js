@@ -19,8 +19,12 @@ function explain(ctx,user){
   const action=actions.get(input.action)
   return can(policy,user,action,{place:input.place,at})
 }
-function request({state,who,input,actions,at,put}){
-  if(!actions.has(input.action)||Date.parse(input.until)<=Date.parse(at))refuse('bad_input','Choose an action and a future end time.')
+function grantable(action,place){
+  return action&&!['anyone','link'].includes(action.places)&&!(place&&action.places==='all')&&
+    !['access.roles.approve','access.system.approve'].includes(action.needs)
+}
+function request({state,who,input,actions,at}){
+  if(who.merchant||!grantable(actions.get(input.action),input.place)||Date.parse(input.until)<=Date.parse(at))refuse('bad_input','Choose an action and a future end time.')
   const id=crypto.randomUUID()
   const req={id,company:who.company,merchant:who.merchant,asked_by:who.id,action:input.action,kind:'grant',state:'waiting',
     place:input.place,note:input.why,grant_until:input.until,at,until:after(at,3*day)}
@@ -33,7 +37,14 @@ export function decideGrant(ctx,req){
   const action=actions.get(req.action)
   const verdict=can(policy,who,action,{place:req.place,at})
   if(!verdict.ok||verdict.waiting||person.merchant||req.grant_until<=at)refuse('not_allowed','This request cannot be granted here.')
-  const role=put('role',{name:action.title,can:[action.needs],where:req.place?'own':'all',limits:{}})
+  const source=who.grants.find(g=>{
+    const role=policy.roles.find(r=>r.id===g.role)
+    return !g.until&&active(g,at)&&role?.can.includes(action.needs)&&
+      (role.where==='all'||role.where==='own'&&req.place&&g.places.includes(req.place))
+  })
+  if(!source||!grantable(action,req.place)||!active(person,at))refuse('not_allowed','This request cannot be granted here.')
+  const limits=source.limits??policy.roles.find(r=>r.id===source.role)?.limits??{}
+  const role=put('role',{name:action.title,can:[action.needs],where:req.place?'own':'all',limits})
   put('person',{id:person.id,grants:[...person.grants,{role:role.id,places:req.place?[req.place]:[],until:req.grant_until}]})
   return {role:role.id,granted:person.id}
 }

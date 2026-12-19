@@ -110,6 +110,13 @@ export class Database {
   async lock(key: string) {
     await this.client.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [key])
   }
+  // Normal writers may run together. Changes to grants and credentials must
+  // finish before a new writer resolves its identity, including after a retry.
+  async accessLock(exclusive = false) {
+    await this.client.query(exclusive
+      ? 'SELECT pg_advisory_xact_lock(73112, 1)'
+      : 'SELECT pg_advisory_xact_lock_shared(73112, 1)')
+  }
   async atomic<T>(fn: () => Promise<T>, discard = false): Promise<T> {
     const label = 'step_' + ++this.depth
     await this.client.query('SAVEPOINT ' + label)

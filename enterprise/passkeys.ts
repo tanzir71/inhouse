@@ -17,6 +17,7 @@ export async function passkey(
   origin?: string,
   device = '',
 ): Promise<Answer> {
+  await db.accessLock()
   if (!(await passkeyEnabled(db)) || auth.link || auth.bearer) denied()
   const rp = new URL(await db.setting('public_url'))
   if (origin !== rp.origin) denied()

@@ -71,10 +71,11 @@ export async function personnel(db: Database, id: string): Promise<Actor> {
   )
   if (!p) denied('Your access has ended. Ask the owner to review it.')
   const grants = await db.all(
-    'SELECT g.id,g.role_id AS role,g.place_id AS place,r.scope,r.can,r.limits FROM grant_ g JOIN role r ON g.role_id=r.id WHERE g.person_id=? AND g.ended_at IS NULL AND (g.until_at IS NULL OR g.until_at>?) AND r.off_at IS NULL ORDER BY g.given_at,g.id',
+    'SELECT g.id,g.role_id AS role,g.place_id AS place,g.until_at,r.scope,r.can,r.limits FROM grant_ g JOIN role r ON g.role_id=r.id WHERE g.person_id=? AND g.ended_at IS NULL AND (g.until_at IS NULL OR g.until_at>?) AND r.off_at IS NULL ORDER BY g.given_at,g.id',
     [id, now()],
   )
   for (const g of grants) {
+    if (g.until_at == null) delete g.until_at
     g.can = decode(g.can)
     g.limits = decode(g.limits, {})
   }
@@ -222,7 +223,7 @@ export function can(
   if (who.assistant && !who.assistant.can.includes(name)) return no
   if (who.merchant) {
     if (row && (row.merchant_id ?? row.merchant) !== who.merchant) return outside
-    if (who.rules?.[right] === false || (who.person_can && !who.person_can.includes(right))) return no
+    if (who.rules?.[right] === false || who.rules?.[name] === false || (who.person_can && !who.person_can.includes(right))) return no
     if ((assistant || who.key) && rules.shop_keys.never.includes(right)) return no
     if (
       assistant &&

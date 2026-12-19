@@ -32,7 +32,7 @@ function grant(ctx){
     for(const perm of r.can)for(const place of places){
       if(!ctx.who.grants.some(g=>{
         const held=roleBy(ctx,g.role)
-        return active(g,ctx.at)&&held.can.includes(perm)&&(held.where==='all'||g.places.includes(place))
+        return active(g,ctx.at)&&!g.until&&held.can.includes(perm)&&(held.where==='all'||held.where==='own'&&g.places.includes(place))
       }))deny('Give only permissions you hold at these places.')
     }
   }
@@ -54,7 +54,7 @@ function invite(ctx){
 }
 function changePerson(ctx){
   const p=sameTeam(ctx,ctx.record)
-  if(p.id===ctx.who.id)deny('Ask someone else to change your access.')
+  if(p.id===ctx.who.id||p.id===ctx.requester?.id)deny('Ask someone else to change your access.')
   keepOwner(ctx,p)
   if(p.state==='left')bad('This person has left.')
   revoke(ctx,p.id)
