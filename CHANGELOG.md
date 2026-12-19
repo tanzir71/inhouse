@@ -2,6 +2,8 @@
 
 ## In development
 
+- Added a load test with two API processes and two workers, plus an isolated recovery drill. Slow request logs now identify the operation. Saturated queues and expired pool waits return a retry delay.
+- Prevented simultaneous backups from tying up the database pool. Failed copies clean up their new folders. Restore checks the export before loading it and leaves uncertain customer and supplier messages for review.
 - Restored the cash overview in the demo and kept tables, photo review and demand planning usable on narrower screens.
 - Added keyboard access to previews, a skip link, focus return from record details and shortcuts for shops on phones.
 - Added pickup and rider totals, weekly merchant volumes, leave duration, live delivery counts and shop order progress from the current records.

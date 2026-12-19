@@ -68,13 +68,15 @@ Run `node out/enterprise/main.js check --json`. Review failed checks and steps l
 
 Before relying on a specific load, define the peak request rate and concurrency, latency and error limits, recovery time and tolerable data loss. Rehearse representative orders, tracking, uploads and settlements on an isolated deployment with realistic volumes. Record the data size, hardware, throughput, p95/p99, errors, pool waits and recovery results. There is no published capacity rating.
 
+Run `npm run test:scale` in a development checkout for a local rehearsal. See Block 5 in `TESTING.md` for the workload and measurements. It creates its own disposable PostgreSQL servers and synthetic data. Allow two connections for each active snapshot, including the caller. Keep room for normal work during backups. Check pool waits and rejected requests before increasing concurrency.
+
 ## Back up, restore and upgrade
 
 Owners can open **System check → Backups** or go directly to `#/system-check?backups=1`. Create a copy with a note, view counts for the latest 50 copies or turn on nightly backups. The worker runs the first copy on its next pass and then once per company-local day. It uses the scheduling person's current permissions. An unsuccessful action is retried after an hour. Set a storage budget and retention policy. Old copies are kept until an operator removes them. Use `node out/enterprise/main.js backups` for the same list.
 
 For recovery from the page, set `INHOUSE_RESTORE_DATABASE_URL` to a separate, empty PostgreSQL database migrated to the same schema. The action takes a fresh backup first and restores the chosen copy to that database and a new private folder. The original installation remains active. The restored copy has nightly backups disabled. The operator command below also supports recovery when the original installation is unavailable.
 
-`node out/enterprise/main.js backup` saves a consistent encrypted snapshot under `INHOUSE_DATA/backups/<id>`. Copy the complete folder off-site. Keep the original master key separate. Use database-native recovery and coordinated file snapshots where point-in-time recovery is required.
+`node out/enterprise/main.js backup` saves a consistent encrypted snapshot under `INHOUSE_DATA/backups/<id>`. Wait for a successful result before copying the complete folder off-site. Concurrent copies and the backup probe compete for one slot. Retry after the active snapshot finishes. Monitor the age of the last verified off-site copy. Failed jobs, worker downtime and transfer delays can leave more than a day of data exposed. Keep the original master key separate. Use database-native recovery and coordinated file snapshots where point-in-time recovery is required.
 
 For a drill, isolate a new database and empty private directory. Use the same build and master key. Set `DATABASE_URL` to the recovery database's migration role, run `migrate --grants`, then run the following command with private paths. Keep the worker stopped.
 
@@ -82,17 +84,17 @@ For a drill, isolate a new database and empty private directory. Use the same bu
 node out/enterprise/main.js restore --from=/secure/backups/ID --to=/secure/recovery
 ```
 
-Recovery checks integrity, file hashes and counts. It invalidates the copied passwords, sessions, keys and codes, withdraws pending approvals and stops queued deliveries, shared sheet imports, callbacks and nightly copies. Compare balances and activity history. Use the restored directory as `INHOUSE_DATA` and switch to the restricted runtime role.
+Recovery reads the export before writing and verifies it again while loading. If a file is missing, obtain the complete export and check that the target database and directory are still empty before retrying. For failures after writing starts, isolate the failed target and use fresh empty storage. It invalidates the copied passwords, sessions, keys and codes, withdraws pending approvals and stops queued deliveries, shared sheet imports, callbacks and nightly copies. Compare balances and activity history. Use the restored directory as `INHOUSE_DATA` and switch to the restricted runtime role.
 
 The restored installation creates a fresh one-time password in `recovery-starter.txt` inside that private directory. The original owner retains that role if still active. Otherwise the earliest active owner grant determines who can sign in with the new password. Give the password privately to that owner, have them replace it at sign-in and remove the file. Confirm the old credentials are refused before starting the worker or reconnecting integrations. Never publish the recovery directory.
 
-The Access restore action requires a separate migrated empty database configured through `INHOUSE_RESTORE_DATABASE_URL`. It writes to a new private directory and leaves the active database in place.
+Reconcile entries since the snapshot with independent records. Compare per-account balances, cash bags and the activity log with the last verified totals. Check for messages needing review and purchase orders marked as unsent. Confirm receipt with the supplier before resending. Reconnect only the necessary integrations and re-enable the backup schedule after checking the recovery destination.
 
 ### Worker and API diagnostics
 
 Install migration `006_worker_limits.sql` before starting the updated worker. Use the same application revision for all instances. After the upgrade, request fresh codes for any messages still pending from the older version. Resubmit any pending action approval created before the record checks were added. Existing access requests and shop order proposals keep their separate approval rules.
 
-Use `X-Request-Id` to correlate failed or slow requests with the private server log. A busy response uses HTTP 503 with `Retry-After`. Reuse the original request key and inputs when retrying. The worker reports a failed stage, continues independent work and delays its next loop by 30 seconds after a stage error. A failed nightly copy records an hour of backoff. Review failed notifications and supplier orders before resending. A lost acknowledgement can leave external delivery uncertain. Configure HTTP receivers to deduplicate by `X-Inhouse-Event`.
+Use `X-Request-Id` to correlate failed or slow requests with the private server log. Slow requests of at least two seconds include an operation name, elapsed time, status and pool counts. Check the operation and request ID without adding raw paths or request bodies to logs. A full pool queue or an expired wait returns HTTP 503 with `Retry-After`. Reuse the original request key and inputs when retrying. The worker reports a failed stage, continues independent work and delays its next loop by 30 seconds after a stage error. A failed nightly copy records an hour of backoff. Review failed notifications and supplier orders before resending. A lost acknowledgement can leave external delivery uncertain. Configure HTTP receivers to deduplicate by `X-Inhouse-Event`.
 
 ### Upgrades
 

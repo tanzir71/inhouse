@@ -38,6 +38,10 @@ An owner reviews conflicting phone submissions against the original record. Save
 
 Owners can opt into an encrypted copy on the worker's first pass each company day. Use the current permissions of the person scheduling it. Reopen the copy, count the rows and read each file before listing it. Keep old copies for the operator to manage. Before restoring from the page, take a fresh copy, then restore into a separate empty installation. Keep the active service in place. The demo keeps a separate local copy of sample records and excludes uploaded files and credentials.
 
+Each backup needs a writable action and a separate consistent read. Only one snapshot may run at a time in an installation, including the backup probe in System check. A competing request gets an immediate refusal so it can release its connection. Progress checks keep active snapshots alive without extending the timeout for stalled transactions.
+
+Recovery verifies the complete copy before opening the destination for writes, then verifies it again while loading. A late delivery acknowledgement could be lost with the original service. Leave uncertain customer messages for review, stop pending callbacks and mark outstanding supplier sends for reconciliation. Resume external work only after checking what recipients actually received.
+
 ## Initial build
 
 - Publish work directly on main in visitor-first increments. At the owner's request, testing and verification gates run after the full implementation, before release. Existing contracts remain in effect.

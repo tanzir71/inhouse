@@ -1,6 +1,6 @@
 # Verification
 
-**[Block 4 was reviewed locally](#block-4-results).** Scale and recovery are next in the [schedule](BUILD.md#remaining-work-in-24-hour-blocks). Visual differences and physical device checks remain open. Repeat the full plan against the release candidate in block 6.
+**[Block 5 has local measurements](#block-5-results).** Block 6 covers release preparation in the [schedule](BUILD.md#remaining-work-in-24-hour-blocks). Deployment targets, off-site recovery, visual differences, physical device checks and independent Access review remain open. Repeat the full plan on the release candidate.
 
 The public site runs the browser demo with made-up data. The private server is a separate development build. These checks cover a local installation. They do not certify a particular hosting account or device.
 
@@ -19,6 +19,10 @@ Set `CHROME` to an installed Chrome executable if needed. Set `CHECK_CLIENTS=1` 
 
 The enterprise tests use fresh databases with distinct runtime and migration roles. They exercise independent pools, installation and restart, concurrent retries, two-person approval, passkey verification, limited assistant access, stock, payout and file recovery. The packaged browser test signs in, opens all six tools and a separate trial, and saves a visit using a simulated camera.
 
+Run `npm run test:scale` separately. It builds TypeScript, then runs three load profiles and a [disaster rehearsal](tests/enterprise/disaster.mjs). It needs Docker and local disk space. It runs independently of any existing installation. The tests use temporary directories, generated keys, synthetic records, a local message sink and new PostgreSQL containers with disposable volumes. Avoid running other suites at the same time. Expected failure logs from the disaster drill include `POOL_BUSY` and `nightly_backup_failed`.
+
+After `npm run build:server` you can repeat a single profile with `node tests/enterprise/scale.mjs 2` or `node tests/enterprise/scale.mjs 6`. Append `sustained` for the one-minute workload. Use `node --test tests/enterprise/disaster.mjs` for recovery alone. Review the JSON output for latency against your goals even if the correctness checks pass.
+
 ## Coverage
 
 | Area | What the checks exercise |
@@ -31,6 +35,56 @@ The enterprise tests use fresh databases with distinct runtime and migration rol
 | Assistants | Planning, approval and revocation over the server protocol. Browser integration with a test implementation and with the API absent. |
 | Pages | Selected orders, nine runs, 31 rider totals and rates, 28 merchant balances, coverage, purchase selection, case evidence and 64 access reviews. |
 | Print and keyboard | Fourteen labels in two thermal formats and on A4, receipt visibility, keyboard controls, a 320 px phone with CPU throttling and a browser accessibility tree. |
+
+## Block 5 results
+
+On 19 December 2026, [31ac81e](https://github.com/tanzir71/inhouse/commit/31ac81ecb3fc575fb1583b11b6f41b6941e8d808) completed the local [load profiles](tests/enterprise/scale.mjs) and [recovery drill](tests/enterprise/disaster.mjs). There was no operator workload, destination or recovery agreement. The local goals were 12 requests per second in simultaneous bursts of 12, p95 at most one second, p99 at most 2.5 seconds, zero unexpected errors, recovery within two minutes and a snapshot less than one minute old at simulated loss. These are rehearsal targets only.
+
+### Load and tuning
+
+The host ran Windows 11, an AMD Ryzen 5 5600G with six cores and 12 threads, 59.9 GiB usable RAM and Node.js 24.23.0. Docker Desktop exposed 12 threads and 29.3 GiB to Linux containers. Each profile used PostgreSQL 17.6 Alpine on a fresh disk-backed volume. Two API processes and two worker processes shared one database and private directory. Each worker had a pool of two and a five-second polling interval. The HTTP client ran on the same host over loopback. PHP was absent from the process path.
+
+Each burst submitted three shop orders, tracked three parcels, opened two cash lists, changed two distinct cash amounts, uploaded one 66,011-byte CSV and read a private CSV back. The sessions represented one shop and one owner. The client measured completion from the planned burst time, including late starts. The two short runs each began with 100 orders, 20 counted cash bags, public tracking and nine signed-in sessions. The minute run began with 200 orders and 20 bags, with one public tracking request and two staff lookups per burst across 11 signed-in sessions. Each profile started with 100 queued notices. The largest database grew from 13,888,659 to 17,042,579 bytes.
+
+| API pool per process | Seconds | Requests | Completed/s | Errors | p50 / p95 / p99 in ms | Max ms | Peak queued per API | Longest acquisition ms |
+|---|---:|---:|---:|---:|---|---:|---|---:|
+| 2 | 20 | 240 | 11.99 | 0 | 138 / 310 / 534 | 648 | 4 / 4 | 437 |
+| 6 | 20 | 240 | 11.99 | 0 | 95 / 189 / 281 | 336 | 1 / 1 | 33 |
+| 6 | 60 | 720 | 12.00 | 0 | 141 / 464 / 739 | 1,514 | 1 / 1 | 116 |
+
+All API pools reached their configured limit. Each worker peaked at one connection. Both workers completed four passes in each short profile and 12 in the minute run. All 300 notices reached the local sink with no failures or retries. All profiles reconciled order counts, cash sums and physical files. The minute run ended with 380 orders, 19,012,000 in cash amounts in minor units and 61 uploaded files.
+
+| One-minute profile | Requests | p50 ms | p95 ms | p99 ms |
+|---|---:|---:|---:|---:|
+| Order creation | 180 | 241 | 619 | 1,110 |
+| Tracking | 180 | 118 | 367 | 538 |
+| Cash list | 120 | 111 | 333 | 576 |
+| Cash change | 120 | 187 | 489 | 816 |
+| Upload | 60 | 80 | 306 | 422 |
+| Download | 60 | 44 | 144 | 457 |
+
+**Variation matters.** During tuning the smaller pool refused two of 720 requests with HTTP 503 and reached eight queued acquisitions. Both refusals involved uploads. Increasing to six connections produced zero errors and p95 of 535 ms before the final repeat. An earlier short six-connection run reached p95 of 2,248 ms and p99 of 2,581 ms, missing both local latency goals. The longest operation in that run was order creation. The server default remains 12 connections per process. Measure the actual deployment before sizing pools. These brief runs establish neither a maximum rate nor sustained production performance.
+
+### Pressure and recovery
+
+- The [pressure drill](tests/enterprise/pressure.mjs) held both connections, queued eight requests and rejected the ninth immediately. All eight expired waits returned HTTP 503 with a three-second retry delay. The next request returned 200 after release.
+- A Checks upload and import of 10,000 rows took 921 ms. A query read all 10,000 in 63 ms. A table lock held a second query until the ten-second deadline fired at 10,005 ms. The original statement timeout returned and the next query succeeded.
+- Two workers and a simulated sender exercised a failure, a delayed retry and an expired claim. All three attempts used the same event ID. The late failure could not replace a successful acknowledgement. A separate notice stopped after five failures. Switching off a callback during its second attempt stopped further retries. The drill advanced due times in the fixture after checking the recorded delays.
+- The [backup drill](tests/enterprise/snapshots.mjs) denied a scheduler without permission, then refused an enabled schedule after the authorizing grant ended. Removing a private file prevented both manual and scheduled backups, left no partial copy and set a one-hour retry delay for the schedule. After advancing that deadline, two workers produced one daily copy in 943 ms. Competing manual requests produced one copy and one refusal.
+- The final manual snapshot took 793 ms. Its encrypted payload was 7,988,955 bytes. The drill copied the export to separate local storage, retained the master key separately, committed one more order, then removed the entire source database container, volume and private directory. A fresh PostgreSQL installation received the same migrations and a new private directory. An export missing its last file failed before writing to the destination. The complete copy then loaded via the restore CLI in 2,163 ms.
+- Recovery took **9.439 seconds** from simulated loss through provisioning, the failed attempt, successful restore, sign-in, authenticated file access and cash lookup. The snapshot request began **876 ms** before simulated loss. The only subsequent order was absent. The timing bounds this specific snapshot’s age. Nightly scheduling alone can expose a day of changes or more if jobs or off-site transfers fail.
+- All **101 table counts and 10,615 snapshot rows** matched before credential invalidation. The post-restore counts also matched after deleting the pending credential challenge. The 29-entry activity chain and its digest, nine file hashes, 5,000,000 in parcel cash, 1,000,000 in cash bags and the two ledger balances of +10,000 and −10,000 matched in minor units.
+- The restored service rejected the old password, session, link and shop key. The drill inspected revocation of copied passkey, app, assistant, login and tracking credentials. The recovery starter worked once. Both recovery workers ran with no outbound messages. Shared sheets, callbacks and nightly copies stayed off. A previous WhatsApp send required review instead of an automatic SMS fallback, and a pending supplier order was marked unsent.
+
+### Regression and diagnostics
+
+After rebuilding the setup guide and changelog, `npm test` passed **118 tests with no failures or skips** in 335.9 seconds. The run included local TLS client checks, two identical package builds with 252 verified entries, all 19 journeys on each store and the guide checks. The package check had caught a stale guide during editing. Both generated pages were rebuilt before repeating the full suite.
+
+The earlier 15.4-second request had no operation label and its cause remains unknown. Slow request logs now include the fixed route or catalog action, with no inputs or raw paths. The final regression run logged two successful `parcels.add_order` requests at 2,081 and 2,695 ms with no pool waiters at completion. Neither was in the packaged-server test. Monitor order intake on the intended deployment and correlate request IDs with database waits and host utilization.
+
+### Limits and follow-up
+
+No live sender, operator-provided workload, remote backup store, target network or production cutover was involved. The key was available locally, and the PostgreSQL image was already present. Include retrieval, routing, downtime detection, data reconciliation and transfer delays when repeating the drill. Confirm external receiver deduplication with the same event ID. Repeat longer runs under representative data growth, background jobs and peak concurrency before setting a capacity or recovery commitment.
 
 ## Block 4 results
 
@@ -102,7 +156,7 @@ Playwright uses real browser contexts. The tests drive screens for actions such 
 
 Fixtures supply synthetic people, prior work, accounts, elapsed review windows, a camera stream and locations. The demo shows sample callback history. The private worker sends signed events to a local test receiver, with simulated DNS, success, retry, expiry and cancellation. Payout files and transfer states are local. No payments, customer messages or callbacks went to outside recipients.
 
-Some local requests took several seconds during concurrent test runs with high host CPU use. One successful request took 15.9 seconds during targeted reruns. The combined suite logged 11 slow requests, with the longest taking 10.7 seconds. These timings do not establish capacity. Repeat with measured load, latency and resource use in block 5. Missing coordinate pairs contribute no mileage. Check depot and delivery pins before relying on distance-based pay.
+Some local requests took several seconds during concurrent test runs with high host CPU use. One successful request took 15.9 seconds during targeted reruns. The combined suite logged 11 slow requests, with the longest taking 10.7 seconds. These timings do not establish capacity. See [Block 5](#block-5-results) for isolated measurements. Missing coordinate pairs contribute no mileage. Check depot and delivery pins before relying on distance-based pay.
 
 ### Fixes made during the journeys
 
@@ -126,7 +180,7 @@ On 19 December 2026, [d8e9a2c](https://github.com/tanzir71/inhouse/commit/d8e9a2
 | Assistants and clients | MCP and CLI results hid private order details. Checked disallowed and stopped keys. The Node and Python clients passed enforcement, observation and revocation over local TLS. The browser tool test used a simulated registration API, takeover and fallback without the API. |
 | Checks and recovery | Ignored columns before and between visible columns stayed out of evidence. Both stores agreed on labels and amounts. An isolated restore retained balances, file hashes and audit history. Old credentials failed and the fresh owner starter worked once. |
 
-The packaged server logged one successful HTTP request taking 15.4 seconds. The log did not identify the route. Investigate it under the measured workload in block 5 before drawing conclusions about latency.
+The packaged server logged one successful HTTP request taking 15.4 seconds. The log did not identify the route. See [Block 5](#block-5-results) for the follow-up and the limits of attributing this event.
 
 ### Differences fixed since [4466839](https://github.com/tanzir71/inhouse/commit/446683949de30b2bb9a726247867a07892b3a0f6)
 
@@ -141,14 +195,14 @@ The isolated system check evaluated 41 items. Three require deployment evidence 
 |---|---|
 | Journeys | See the [Block 3 results](#block-3-results) for the local checks. Repeat approval, cross-account access and retry checks through deployed clients on the release candidate. |
 | Screens and devices | See [Block 4](#block-4-results). Repeat the review on the release candidate and complete the hardware checks. |
-| Scale and recovery | Measure large Checks imports and the ten-second query limit. Exercise pool pressure, expired worker claims, sender failures, delayed retries, callback shutdown during retry, and scheduled backups. Recover without the original service and confirm the copy cannot send queued work. |
+| Scale and recovery | See the [Block 5 results](#block-5-results). Repeat the workload and recovery checks against the operator’s targets and actual storage, network and sender. |
 | Release review | Repeat the complete plan on the candidate. Check real sender delivery, HTTPS, private storage, package integrity and the independent Access review. |
 
-External delivery can remain uncertain after a lost acknowledgement. Verify receiver deduplication using the same event ID. Measure recovery and capacity against the intended environment in block 5. Keep live sender delivery, physical device checks and independent Access review open until there is evidence.
+External delivery can remain uncertain after a lost acknowledgement. Verify receiver deduplication using the same event ID. Measure recovery and capacity on the intended infrastructure before relying on the results. Keep live sender delivery, physical device checks and independent Access review open until there is evidence.
 
 ## Additional acceptance work for the feature pass
 
-The first four groups passed locally in [Block 3](#block-3-results). Repeat them on the release candidate using synthetic records and separate databases. Local guide checks are recorded in [Block 4](#block-4-results). Two-worker backup and disaster recovery are scheduled for block 5.
+The first four groups passed locally in [Block 3](#block-3-results). Repeat them on the release candidate using synthetic records and separate databases. Local guide checks are recorded in [Block 4](#block-4-results). Two-worker backup and disaster recovery are recorded in [Block 5](#block-5-results).
 
 - Change courier and merchant marks, displayed fields, notices and return periods. Check order references, code-only proof, callback history and all retry states.
 - Collect an advance payment, reschedule to another day, reassign the run, count cash independently and reconcile a difference. Follow a return through receipt, a disputed statement line, a reply and payout of the remainder.
@@ -177,4 +231,5 @@ The accessibility script defaults to reference size and 320 pixels. The same `WI
 - Review the remaining differences in the screen comparisons. Check wrapping, row positions and keyboard focus against each design. Check real screen reader output, phone camera use, weak connections and physical label printers.
 - Repeat the critical journeys and cross-account permission tests on an isolated deployment. The local suite combines browser, action and server checks. It covers both stores using selected screen interactions and direct browser actions. Review fields, layout and physical devices separately.
 - Configure the intended HTTPS address and sender. Run [System check](SYSTEM-CHECK.md), confirm private files stay private, change the starter password, configure a second approver and verify a restore from separate storage.
+- Agree on peak traffic, user concurrency, response times, error budget, maximum data loss and time to restore. Rehearse at representative volumes with the intended backup retention and transfer policy. Include loss of the service and local storage, key retrieval, recovery from off-site media, credential checks and actual routing cutover.
 - Check supported security keys on real devices. Have Access reviewed independently before changing its status. See [decisions](DECISIONS.md) for implementation choices and open issues.
