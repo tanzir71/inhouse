@@ -102,7 +102,7 @@ export function assistantData(value: any, names: boolean, key = ''): any {
       key,
     )
   if (
-    /(?:^|_)(?:password|secret|token|hash|key_hash|signature|link|path|csv|base64|cookie|challenge|backup|private|account_number|starter|credential|raw|signed_url)(?:_|$)/i.test(
+    /(?:^|_)(?:password|secret|token|hash|key_hash|signature|link|path|csv|base64|cookie|challenge|backup|private|account_number|starter|credential|raw|signed_url|csrf|session|passkey|payment_reference|directory|bank_details|mobile_money)(?:_|$)/i.test(
       key,
     )
   )
@@ -119,6 +119,8 @@ export function assistantData(value: any, names: boolean, key = ''): any {
         'preview_rows',
         'messages',
         'input',
+        'evidence',
+        'changeset',
         'before',
         'after',
       ].includes(key)

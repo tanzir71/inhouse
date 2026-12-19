@@ -206,6 +206,13 @@ function makeKey(ctx){
   return {id:key.id,issued:ctx.options.keyHash}
 }
 function news(ctx){
+  if(!ctx.input.on){
+    const merchant=shop(ctx)
+    const saved=ctx.rows('shop_news').find(r=>r.merchant===merchant.id)
+    if(saved)ctx.put('shop_news',{id:saved.id,on:false,deliveries:(saved.deliveries??[]).map(d=>
+      d.next_at?{...d,gave_up_at:ctx.at,next_at:null}:d)})
+    return {on:false}
+  }
   let url
   try{url=new URL(ctx.input.url)}catch{invalid('Enter an HTTPS address.')}
   if(url.protocol!=='https:'||url.username||url.password||!url.hostname.includes('.')||/^(?:\d+\.){3}\d+$|\.local$|\.internal$|\.localhost$/.test(url.hostname))invalid('Enter a public HTTPS address.')

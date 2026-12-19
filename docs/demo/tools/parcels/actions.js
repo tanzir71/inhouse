@@ -149,6 +149,12 @@ function change(ctx){
   }
   if(changes.area!==undefined&&!Object.hasOwn(areas,changes.area))invalid('Choose a delivery area.','area')
   if(changes.phone!==undefined&&!/^\+?\d{8,15}$/.test(changes.phone.replace(/[\s()-]/g,'')))invalid('Enter a valid phone number.','phone')
+  if(changes.phone!==undefined&&changes.phone.replace(/[\s()-]/g,'')!==String(p.phone).replace(/[\s()-]/g,'')){
+    for(const link of ctx.state.tables.links??[])if(link.company===p.company&&link.kind==='customer'&&link.record===p.id)
+      ctx.put('links',{id:link.id,revoked:true},{internal:true})
+    if(ctx.state.tables.track_code?.some(c=>c.id===p.id&&c.company===p.company))
+      ctx.put('track_code',{id:p.id,used:true},{internal:true})
+  }
   const next={...p,...changes}
   if(changes.area)next.zone=areas[changes.area]
   if(changes.weight_g||changes.area)next.price=priceOfParcel(next,ctx.contracts.card).total

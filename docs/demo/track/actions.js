@@ -53,7 +53,7 @@ export function customerTrack(ctx){
 function customer(ctx){
   if(ctx.who.link?.kind!=='customer')missing()
   const row=ctx.get('parcel',ctx.who.link.record)
-  if(row.hidden||after(row.created_at,90*day)<=ctx.at)missing()
+  if(row.hidden||row.closed||after(row.created_at,90*day)<=ctx.at)missing()
   return row
 }
 function referenceMatch(state,shop,reference,at){
@@ -76,6 +76,7 @@ function publicTrack({state,input,at,...ctx}){
   })
 }
 function makeLink(ctx,p,proof=false){
+  if(p.hidden||p.closed||after(p.created_at,90*day)<=ctx.at)missing()
   const link=ctx.put('links',{kind:'customer',person_id:'visitor-'+p.company,record:p.id,merchant:p.merchant,proof,
     until:after(ctx.at,proof?hour/4:7*day)},{internal:true})
   return link.id

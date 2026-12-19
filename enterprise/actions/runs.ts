@@ -368,6 +368,7 @@ export async function sendRuns(c: Context): Promise<any> {
     )
     tokenValue = await makeLink(db, 'rider', r.id, r.rider_id, 43200)
     for (let p of values(stops)) {
+      c.guard(p)
       await readyForDay(db,p,r.day)
       if (p.status !== 'at_hub') {
         bad(p.code + ' is no longer at this hub.')

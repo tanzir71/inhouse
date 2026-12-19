@@ -299,7 +299,7 @@ export async function recordVisit(c: Context): Promise<Row> {
       bad('Take a photo here.')
     }
     file = await privateFile(db, c.who, p.file, 'visit')
-    print = await photoPrint(file.path)
+    print = await photoPrint(file)
     previous = await usedBefore(db, print)
     counted = p?.counted ?? 0
     if (!Number.isSafeInteger(counted) || counted < 0) {

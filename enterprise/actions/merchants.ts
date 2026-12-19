@@ -395,6 +395,12 @@ export async function shopKey(c: Context): Promise<Row> {
   }
   const secret = token()
   if (c.name === 'parcels.set_shop_news') {
+    // An unreachable endpoint must still be switchable off.
+    await db.sql('UPDATE shop_news SET is_on=0 WHERE merchant_id=? AND is_on=1', [m.id])
+    await db.sql(`UPDATE shop_news_sent SET gave_up_at=?,next_at=NULL
+      WHERE shop_news_id IN (SELECT id FROM shop_news WHERE merchant_id=?)
+        AND gave_up_at IS NULL AND arrived_at IS NULL`, [now(), m.id])
+    if (!i.on) return { on: false }
     await externalAddress(i.url)
     events = many(i.events, 20)
     if (
@@ -418,7 +424,6 @@ export async function shopKey(c: Context): Promise<Row> {
     ) {
       bad('Choose the events to send.')
     }
-    await db.sql('UPDATE shop_news SET is_on=0 WHERE merchant_id=?', [m.id])
     row = await c.add('shop_news', {
       merchant_id: m.id,
       url: i.url,

@@ -528,7 +528,7 @@ export async function readOrders(c: Context): Promise<any> {
   const file = await privateFile(c.db, c.who, c.input.file, 'orders')
   const columns = c.input.columns ?? []
   const m = await shop(c, columns?.merchant ?? null)
-  const rows = await sheetRows(file.path)
+  const rows = await sheetRows(file)
   rows.shift()
   const seen: Row = Object.create(null)
   const out: any[] = []
@@ -830,6 +830,11 @@ export async function editOrder(c: Context): Promise<any> {
       }
       if (attributes?.phone != null) {
         attributes.phone = phone(validate({ type: 'string', format: 'phone' }, attributes.phone, 'phone'))
+        if (attributes.phone !== p.phone) {
+          await c.db.lock('tracking-code:' + p.id)
+          await c.db.sql("UPDATE link SET revoked_at=? WHERE kind='customer' AND about_id=? AND revoked_at IS NULL", [now(), p.id])
+          await c.db.sql('UPDATE track_code SET used_at=? WHERE parcel_id=? AND used_at IS NULL', [now(), p.id])
+        }
       }
       for (let key of ['pieces', 'weight_g']) {
         if (attributes?.[key] != null && (!Number.isSafeInteger(attributes[key]) || attributes[key] < 1)) {

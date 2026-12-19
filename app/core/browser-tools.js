@@ -9,7 +9,7 @@ export function leaveTools(){
   controller=null
 }
 function safe(value,key=''){
-  if(/(?:secret|password|hash|link|token|starter|signature|before|after|body|input|file|account|credential)/i.test(key))return 'hidden'
+  if(/(?:secret|password|hash|link|token|starter|signature|before|after|body|input|file|account|credential|csrf|session|passkey|mobile_money|directory|payment_reference|evidence)/i.test(key))return 'hidden'
   if(Array.isArray(value))return value.map(v=>safe(v,key))
   if(value&&typeof value==='object')return Object.fromEntries(Object.entries(value).map(([k,v])=>[k,safe(v,k)]))
   if(typeof value!=='string')return value

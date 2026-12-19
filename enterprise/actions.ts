@@ -45,6 +45,7 @@ export class Context {
   private thresholds: Row = {}
   private guarded = new Map<string, string>()
   private created = new Set<string>()
+  private versions = new Map<string, number>()
   approvalScope() {
     return digest(encode([...this.guarded].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)))
   }
@@ -94,8 +95,10 @@ export class Context {
     if (row) {
       // Bind batch approvals to every existing versioned record, including
       // records beyond the first. A preview can also create temporary IDs.
-      if (row.id && row.version != null && !this.created.has(row.id))
+      if (row.id && row.version != null && !this.created.has(row.id) && !this.guarded.has(row.id)) {
+        this.versions.set(row.id, row.version)
         this.guarded.set(row.id, encode([row.version, row.hub_id ?? row.place_id ?? place, amount]))
+      }
       this.checked ??= row
       this.place ??= row.hub_id ?? row.place_id ?? null
     }
@@ -137,9 +140,8 @@ export class Context {
     if (previous.version != null) {
       if (
         !this.changes[key] &&
-        this.checked?.id === id &&
-        this.checked.version != null &&
-        previous.version !== this.checked.version
+        this.versions.has(id) &&
+        previous.version !== this.versions.get(id)
       )
         fail('conflict', 'This changed while you were working. Reload before saving.')
       values = { ...values, version: previous.version + 1 }

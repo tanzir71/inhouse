@@ -12,7 +12,6 @@ import {
   entries,
   nonempty,
   numeric,
-  omit,
   roundMoney,
   sequential,
   unique,
@@ -92,14 +91,17 @@ export async function checkSources(c: Context): Promise<Row> {
     }
     return out
   }
-  const rows = await sheetRows((await privateFile(db, c.who, i.file, 'checks')).path)
+  const rows = await sheetRows(await privateFile(db, c.who, i.file, 'checks'))
   if (count(rows) < 2 || count(rows) > 10001 || !String(i.name ?? '').trim()) {
     bad('Name the file and include headings and up to 10,000 rows.')
   }
   const headers = values(rows.shift()).map((s: string) => s.toLowerCase())
-  const keys = values(headers).filter((item) =>
+  // Retain physical column positions so an ignored column never shifts
+  // private cells into a visible field farther along the row.
+  const visibleColumns = headers.map((key, index) => ({ key, index })).filter(({ key: item }) =>
     values(['day', 'ref', 'subject', 'amount', 'status', 'place', 'accuracy', 'distance']).includes(item),
   )
+  const keys = visibleColumns.map(c => c.key)
   if (
     nonempty(values(['subject', 'day']).filter((item) => !values(keys).includes(item))) ||
     count(keys) !== count(unique(keys))
@@ -110,18 +112,20 @@ export async function checkSources(c: Context): Promise<Row> {
     name: String(i.name ?? '').trim(),
     kind: 'file',
     columns: encode(values(keys)),
-    hidden: encode(Object.keys(omit(headers, Object.keys(keys)))),
+    hidden: encode(headers.flatMap((key, n) => keys.includes(key) ? [] : [n])),
     rows: count(rows),
     fresh_at: now(),
     refresh: i.refresh,
   })
-  for (let [index, attributes] of values(rows).entries()) {
+  const batch: Row[] = []
+  for (let [index, attributes] of rows.entries()) {
     line = Object.create(null)
-    for (let [n, key] of entries(keys)) {
+    for (const { index: n, key } of visibleColumns) {
       v = attributes?.[n] ?? ''
       if (String(v ?? '').length > 400) {
         bad('Use shorter references and labels.')
       }
+      if (key === 'ref' && !v) v = 'Line ' + (index + 2)
       if (key === 'day') {
         validate({ type: 'string', format: 'date' }, v, 'day')
       }
@@ -139,10 +143,15 @@ export async function checkSources(c: Context): Promise<Row> {
     if (!String(line.subject ?? '').trim()) {
       bad('Enter a subject on line ' + (index + 2) + '.')
     }
-    await db.add(
-      'check_entry',
-      defaults(defaults({ id: uid(), source_id: s.id }, line), { ref: 'Line ' + (index + 2), amount: 0 }),
-    )
+    batch.push({ id: uid(), source_id: s.id, ref: 'Line ' + (index + 2), amount: 0, ...line })
+    if (batch.length === 250 || index === rows.length - 1) {
+      await db.sql(
+        `INSERT INTO check_entry (id,source_id,day,subject,ref,amount,status,place,distance,accuracy)
+         SELECT id,source_id,day,subject,ref,amount,status,place,distance,accuracy
+         FROM jsonb_populate_recordset(NULL::check_entry, ?::jsonb)`, [encode(batch)],
+      )
+      batch.length = 0
+    }
   }
   return fields(s, ['id', 'name', 'rows'])
 }
@@ -375,7 +384,10 @@ export async function checkRules(c: Context): Promise<any> {
       bad('Turn on this check first.')
     }
     owner = await personnel(db, r.opens_for)
-    insist(can(await personnel(db, r.approved_by), catalog()['checks.turn_on']))
+    const approver = await personnel(db, r.approved_by)
+    insist(can(approver, catalog()['checks.turn_on']))
+    if (!approver.grants?.some((g: Row) => g.scope === 'all' && g.can.includes(catalog()['checks.turn_on'].needs)))
+      denied('This check needs a current company-wide approver.')
   }
   const result = await runBoundedQuery(
     db,
@@ -393,15 +405,15 @@ export async function checkRules(c: Context): Promise<any> {
     ms: result.ms,
   })
   const opened: any[] = []
-  for (let m of values(result.matches)) {
-    if (m.person) {
-      m.name = (await db.value('SELECT name FROM person WHERE id=?', [m.person]))
-        ? await db.value('SELECT name FROM person WHERE id=?', [m.person])
-        : m.subject
-    }
-    m.cleared = nonempty(
-      await db.value("SELECT 1 FROM case_ WHERE rule_id=? AND about_id=? AND result='cleared'", [r.id, m.subject]),
-    )
+  const people = new Map((await db.all('SELECT id,name FROM person WHERE id=ANY(?::text[])',
+    [result.matches.flatMap(m => m.person ? [m.person] : [])])).map(p => [p.id, p.name]))
+  const cleared = new Set((await db.all(
+    "SELECT DISTINCT about_id FROM case_ WHERE rule_id=? AND result='cleared' AND about_id=ANY(?::text[])",
+    [r.id, result.matches.map(m => m.subject)],
+  )).map(row => row.about_id))
+  for (let m of result.matches) {
+    if (m.person) m.name = people.get(m.person) ?? m.subject
+    m.cleared = cleared.has(m.subject)
     if (!live || !owner) {
       continue
     }

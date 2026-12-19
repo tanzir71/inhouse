@@ -1,7 +1,8 @@
 import { parse } from 'csv-parse/sync'
 import { isUtf8 } from 'node:buffer'
-import { resolve4 } from 'node:dns/promises'
-import { readFile, stat, unlink, writeFile } from 'node:fs/promises'
+import { Resolver } from 'node:dns/promises'
+import { constants } from 'node:fs'
+import { lstat, open, unlink, writeFile } from 'node:fs/promises'
 import { request } from 'node:https'
 import { basename, join } from 'node:path'
 import sharp from 'sharp'
@@ -43,6 +44,7 @@ const permissions: Record<string, string> = {
 export const fileName = /^[A-Za-z0-9_-]{40,50}$/
 export async function saveUpload(db: Database, auth: Auth, file: File, purpose: string) {
   if (!Object.hasOwn(permissions, purpose)) denied()
+  await db.accessLock()
   const who = await identity(db, auth)
   insist(can(who, catalog()[permissions[purpose]]))
   if (who.key || who.assistant) denied()
@@ -74,6 +76,7 @@ export async function saveUpload(db: Database, auth: Auth, file: File, purpose: 
     kind = 'image/jpeg'
     }
   }
+  if (bytes.length > 32 * 1024 * 1024) bad('Choose a smaller image.')
   const id = uid(),
     path = token(),
     dest = join(storage, 'files', path)
@@ -82,7 +85,7 @@ export async function saveUpload(db: Database, auth: Auth, file: File, purpose: 
     await db.add('file', {
       id,
       kind,
-      name: basename(file.name).slice(0, 150),
+      name: basename(file.name).replace(/[\x00-\x1f\x7f]/g, '').slice(0, 150),
       bytes: bytes.length,
       sha256: digest(bytes),
       path,
@@ -101,18 +104,22 @@ export async function saveUpload(db: Database, auth: Auth, file: File, purpose: 
 }
 export async function privateFile(db: Database, who: Row, id: string, purpose?: string | null) {
   const row = (await db.row('file', id)) ?? missing()
-  if (purpose && row.purpose !== purpose) missing()
+  if (!Object.hasOwn(permissions, row.purpose) || (purpose && row.purpose !== purpose)) missing()
   const link = who.link
   let owner =
     !!who.id && row.added_by === who.id && (who.merchant ?? null) === row.merchant_id && !row.link_hash && !link
-  if (link?.kind === 'customer' && link.proof)
-    owner = !!(await db.value('SELECT 1 FROM try WHERE photo_id=? AND parcel_id=? AND result=?', [
-      id,
-      link.about_id,
-      'delivered',
-    ]))
-  else if (link) owner = row.link_hash === link.token_hash
-  if (!owner && !link && !who.merchant) {
+  if (owner && !can(who, catalog()[permissions[row.purpose]]).ok) owner = false
+  if (link?.kind === 'customer') {
+    owner = !!link.proof && row.purpose === 'delivery' && !!(await db.value(
+      `SELECT 1 FROM parcel p JOIN try t ON t.parcel_id=p.id
+        WHERE p.id=? AND p.hidden=0 AND p.closed_at IS NULL AND p.made_at>?
+          AND p.status='delivered' AND t.result='delivered' AND t.photo_id=?
+          AND t.rowid=(SELECT max(a.rowid) FROM try a WHERE a.parcel_id=p.id)`,
+      [link.about_id, now(-90 * 86400), id],
+    ))
+  } else if (link) owner = !!link.token_hash && row.link_hash === link.token_hash
+  // Sharing for review never grants permission to attach someone else's upload.
+  if (!purpose && !owner && !link && !who.merchant) {
     if (row.purpose === 'visit') owner = await canReadVisitFile(db, who, id)
     if (row.purpose === 'receipt') {
       const order = await db.one('SELECT id,place_id FROM buy_order WHERE photo_id=?', [id])
@@ -125,7 +132,7 @@ export async function privateFile(db: Database, who: Row, id: string, purpose?: 
   }
   if (!owner || who.assistant || who.key || !fileName.test(row.path)) missing()
   row.path = join(storage, 'files', row.path)
-  if (!(await stat(row.path).catch(() => null))?.isFile()) missing()
+  if (!(await lstat(row.path).catch(() => null))?.isFile()) missing()
   return row
 }
 export function csvRows(data: Buffer | string): string[][] {
@@ -145,11 +152,30 @@ export function csvRows(data: Buffer | string): string[][] {
     bad('Check the CSV format and use up to 50,000 rows and 512 columns.')
   }
 }
-export async function sheetRows(path: string) {
-  return csvRows(await readFile(path))
+export async function storedBytes(row: Row) {
+  const name = basename(row.path)
+  if (!fileName.test(name) || !Number.isSafeInteger(row.bytes) || row.bytes < 1 || row.bytes > 33554432)
+    missing()
+  const path = join(storage, 'files', name)
+  const entry = await lstat(path).catch(() => missing())
+  if (!entry.isFile() || entry.size !== row.bytes) missing()
+  const file = await open(path, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0)).catch(() => missing())
+  try {
+    const opened = await file.stat()
+    if (!opened.isFile() || opened.dev !== entry.dev || opened.ino !== entry.ino || opened.size !== row.bytes)
+      missing()
+    const bytes = await file.readFile()
+    if (bytes.length !== row.bytes || digest(bytes) !== row.sha256) missing()
+    return bytes
+  } finally {
+    await file.close()
+  }
 }
-export async function photoPrint(path: string) {
-  const pixels = await sharp(path).resize(9, 8, { fit: 'fill' }).removeAlpha().raw().toBuffer()
+export async function sheetRows(row: Row) {
+  return csvRows(await storedBytes(row))
+}
+export async function photoPrint(row: Row) {
+  const pixels = await sharp(await storedBytes(row)).resize(9, 8, { fit: 'fill' }).removeAlpha().raw().toBuffer()
   const print = Buffer.alloc(8)
   let prev = 0
   for (let i = 0; i < 72; i++) {
@@ -180,7 +206,8 @@ export async function externalAddress(url: string) {
     /\.(?:localhost|internal|local|lan|home|test|invalid)$/.test(host)
   )
     bad('Use an HTTPS address on a public site.')
-  const addresses = await resolve4(host).catch(() => bad('This site could not be reached. Check the address.'))
+  const resolver = new Resolver({ timeout: 2000, tries: 2 })
+  const addresses = await resolver.resolve4(host).catch(() => bad('This site could not be reached. Check the address.'))
   if (!addresses.length) bad('This site could not be reached. Check the address.')
   for (const ip of addresses) {
     const [a, b, c] = ip.split('.').map(Number)

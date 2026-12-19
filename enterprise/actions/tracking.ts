@@ -112,7 +112,6 @@ export async function publicLimit(c: Context, kind: string, units: number = 1): 
   const db = c.db
   const hash = db.hash('visitor', c.options.address ?? 'local')
   await db.lock('public:' + hash)
-  await db.sql('DELETE FROM public_look WHERE at<?', [now(-86400)])
   const row = await db.one(
     'SELECT COALESCE(sum(asked),0) AS n,COALESCE(sum(not_found),0) AS missed,max(at) AS latest FROM public_look WHERE who_hash=? AND kind=? AND at>?',
     [hash, kind, now(-3600)],
@@ -161,7 +160,7 @@ export async function publicParcel(
   return await db.one(
     PARCEL_SELECT +
       PARCEL_FROM +
-      ` WHERE ${field}=? AND p.hidden=0 AND p.made_at>? AND p.closed_at IS NULL ORDER BY p.made_at DESC LIMIT 1`,
+      ` WHERE ${field}=? AND m.off_at IS NULL AND p.hidden=0 AND p.made_at>? AND p.closed_at IS NULL ORDER BY p.made_at DESC LIMIT 1`,
     [number ? number : phone(phoneValue ?? ''), now(-90 * 86400)],
   )
 }
@@ -169,7 +168,7 @@ export async function publicParcel(
 async function shopReference(db:Database, shop:string, reference:string) {
   if(!shop.trim() || typeof reference!=='string' || !reference.trim())return null
   const matches=await db.all(PARCEL_SELECT+PARCEL_FROM+`
-    WHERE p.hidden=0 AND p.closed_at IS NULL AND p.made_at>?
+    WHERE m.off_at IS NULL AND p.hidden=0 AND p.closed_at IS NULL AND p.made_at>?
       AND lower(p.their_number)=lower(?) AND (lower(m.name)=lower(?)
         OR EXISTS(SELECT 1 FROM merchant_page b WHERE b.merchant_id=m.id AND
           (lower(b.address)=lower(?) OR lower(b.name)=lower(?))))
@@ -208,7 +207,16 @@ export async function trackCode(c: Context, request: boolean): Promise<Row> {
   const hash = await publicLimit(c, kind)
   await registerLook(db, hash, kind)
   const p = i.shop ? await shopReference(db,i.shop,i.reference) : await publicParcel(db, i?.parcel ?? null, i?.phone ?? null)
-  if (p) await db.lock('tracking-code:' + p.id)
+  if (p) {
+    await db.lock('tracking-code:' + p.id)
+    const current = await db.one(
+      'SELECT id FROM parcel WHERE id=? AND phone=? AND version=? AND closed_at IS NULL AND hidden=0 FOR SHARE',
+      [p.id, p.phone, p.version],
+    )
+    if (!current) return request
+      ? { say: 'If the number is on a parcel, a code is on its way.' }
+      : { opened: false, say: 'This code did not work. Check the six numbers or request another code.' }
+  }
   const previous = p
     ? await db.one('SELECT * FROM track_code WHERE parcel_id=? ORDER BY rowid DESC LIMIT 1', [p.id])
     : null
@@ -272,7 +280,7 @@ export async function tracking(c: Context): Promise<any> {
     links = []
     for (let number of values(many(i.parcels))) {
       p = await parcel(c, number)
-      if (p.hidden) {
+      if (p.hidden || p.made_at <= now(-90 * 86400)) {
         missing()
       }
       links.push({ parcel: number, link: await makeLink(db, 'customer', p.id, null, 604800) })
@@ -283,7 +291,7 @@ export async function tracking(c: Context): Promise<any> {
     denied('Open the customer page to continue.')
   }
   if (c.name === 'parcels.public_page') {
-    const shop=i.shop?await db.one('SELECT * FROM merchant_page WHERE address=?',[i.shop]):null
+    const shop=i.shop?await db.one('SELECT * FROM merchant_page WHERE address=? AND merchant_id IN (SELECT id FROM merchant WHERE off_at IS NULL)',[i.shop]):null
     const page=await db.setting('courier_page',null)
     return {courier:page?fields(page,['name','colour','phone','logo']):null,shop:shop?publicShop(shop):null}
   }

@@ -107,6 +107,11 @@ export async function identity(db: Database, auth: Auth): Promise<Actor> {
         auth.link,
         now(),
       ])) ?? missing()
+    if (link.kind === 'customer' && !(await db.value(
+      `SELECT 1 FROM parcel p JOIN merchant m ON m.id=p.merchant_id
+       WHERE p.id=? AND p.hidden=0 AND p.closed_at IS NULL AND p.made_at>? AND m.off_at IS NULL`,
+      [link.about_id, now(-90 * 86400)],
+    ))) missing()
     if (
       link.kind === 'rider' &&
       !(await db.value("SELECT 1 FROM run WHERE id=? AND state IN ('sent','out','back') AND rider_id=?", [

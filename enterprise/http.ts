@@ -28,7 +28,7 @@ import {
   token,
 } from './core.js'
 import { company, type Database, type Store } from './database.js'
-import { privateFile, saveUpload } from './files.js'
+import { privateFile, saveUpload, storedBytes } from './files.js'
 import { install, prepareStorage, setupChoices } from './install.js'
 import { assistantResult, assistantTools, rpc } from './mcp.js'
 import { passkey, passkeyEnabled } from './passkeys.js'
@@ -70,11 +70,12 @@ function authFor(req: IncomingMessage): Auth {
   const session = h.cookie?.match(/(?:^|;\s*)inhouse=([a-zA-Z0-9_-]+)(?:;|$)/)?.[1]
   return session ? { session: digest(session) } : {}
 }
-async function payload(req: IncomingMessage) {
+async function payload(req: IncomingMessage, limit = 12582912) {
+  if (Number(req.headers['content-length']) > limit) bad('The request is too large.')
   const chunks: Buffer[] = []
   let size = 0
   for await (const b of req) {
-    if ((size += b.length) > 12582912) bad('The request is too large.')
+    if ((size += b.length) > limit) bad('The request is too large.')
     chunks.push(b)
   }
   return Buffer.concat(chunks)
@@ -95,7 +96,7 @@ async function pageContext(db: Database, auth: Auth, shop: string | null) {
   if (user) firm.tiles = await db.setting('map_tiles')
   const result: Row = { ok: true, firms: [firm], user, csrf: csrf(db, auth.session ?? '') }
   if (shop) {
-    const page = await db.one('SELECT address,name,line,colour,languages,show,phone,hours,logo_file FROM merchant_page WHERE address=?', [
+    const page = await db.one('SELECT address,name,line,colour,languages,show,phone,hours,logo_file FROM merchant_page WHERE address=? AND merchant_id IN (SELECT id FROM merchant WHERE off_at IS NULL)', [
       shop,
     ])
     if (page) result.shop = publicShop(page)
@@ -114,6 +115,8 @@ async function action(db: Database, auth: Auth, body: Row, address: string) {
     bad('Choose an action and its named inputs.')
   for (const key of ['confirm', 'dry_run'])
     if (body[key] !== undefined && typeof body[key] !== 'boolean') bad('Use true or false for ' + key + '.')
+  if (body.seen_version != null && (!Number.isSafeInteger(body.seen_version) || body.seen_version < 0))
+    bad('Check the version of this record.')
   if (body.why != null && (typeof body.why !== 'string' || body.why.length > 2000)) bad('Use a short reason.')
   const options: Options = {
     ...fields(body, ['once', 'dry_run', 'why', 'confirm', 'seen_version']),
@@ -232,7 +235,7 @@ export async function httpServer(store: Store) {
         if (!['', 'install'].includes(path)) missing()
         if (method === 'GET' || method === 'HEAD') return reply(await setupPage(), 200, types['.html'])
         if (method !== 'POST' || !h['content-type']?.startsWith('application/x-www-form-urlencoded')) denied()
-        const data = new URLSearchParams((await payload(req)).toString())
+        const data = new URLSearchParams((await payload(req, 32768)).toString())
         const code = (await readFile(setupPath, 'utf8')).trim()
         if (!code || !equal(code, (data.get('code') ?? '').trim()))
           denied('Use the setup code in the private data folder.')
@@ -269,23 +272,23 @@ export async function httpServer(store: Store) {
             const asset = await db.row('file',mark[1])
             if (!asset || !/^[A-Za-z0-9_-]{40,50}$/.test(asset.path)) missing()
             const published = asset.purpose === 'brand'
-              ? await db.value('SELECT 1 FROM merchant_page WHERE logo_file=?',[asset.id])
+              ? await db.value('SELECT 1 FROM merchant_page WHERE logo_file=? AND merchant_id=? AND merchant_id IN (SELECT id FROM merchant WHERE off_at IS NULL)',[asset.id,asset.merchant_id])
               : asset.purpose === 'courier' && (await db.setting('courier_page',{})).logo === path
             if (!published || !['image/jpeg','image/webp'].includes(asset.kind)) missing()
             return asset
           })
-          return reply(await readFile(join(storage,'files',data.path)), 200, data.kind)
+          return reply(await storedBytes(data), 200, data.kind)
         }
         const file = /^api\/file\/([0-9A-Z]{26})$/.exec(path)
         if (file) {
           const row = await store.transaction(async (db) => privateFile(db, await identity(db, auth), file[1]))
           if (row.kind === 'text/csv') res.setHeader('Content-Disposition', 'attachment; filename="records.csv"')
-          return reply(await readFile(row.path), 200, row.kind)
+          return reply(await storedBytes(row), 200, row.kind)
         }
         const shop = /^([a-z][a-z0-9-]{2,29})(\/agent\.json)?$/.exec(path)
         if (
           shop &&
-          (await store.transaction((db) => db.value('SELECT 1 FROM merchant_page WHERE address=?', [shop[1]])))
+          (await store.transaction((db) => db.value('SELECT 1 FROM merchant_page WHERE address=? AND merchant_id IN (SELECT id FROM merchant WHERE off_at IS NULL)', [shop[1]])))
         ) {
           if (shop[2])
             return reply({
@@ -306,7 +309,8 @@ export async function httpServer(store: Store) {
         return reply(data, 200, types[extname(path) || '.html'])
       }
       if (method !== 'POST') return reply({ ok: false, code: 'not_allowed', say: 'Use POST.' }, 405)
-      const bytes = await payload(req)
+      const small = path.startsWith('api/passkey/') || ['api/send','api/sign-in','api/sign-out','api/can'].includes(path)
+      const bytes = await payload(req, small ? 65536 : 12582912)
       let body: Row = {},
         form: FormData | undefined
       const content = h['content-type'] ?? ''

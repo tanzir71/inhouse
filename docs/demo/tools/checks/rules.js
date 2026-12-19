@@ -60,7 +60,8 @@ export function sheetData(cells){
   const columns=header.filter(k=>['subject','day','amount','ref','place','status','distance','accuracy'].includes(k))
   if(!columns.includes('day')||!columns.includes('subject')||columns.length!==new Set(columns).size)fail('Include a day and a subject column. Use each heading once.')
   const rows=cells.slice(1).map((line,i)=>{
-    const row=Object.fromEntries(columns.map(k=>[k,String(line[header.indexOf(k)]??'').trim().slice(0,100)]))
+    const row=Object.fromEntries(columns.map(k=>[k,String(line[header.indexOf(k)]??'').trim()]))
+    if(Object.values(row).some(v=>v.length>400))fail('Use shorter references and labels.')
     if(!row.subject||!/^\d{4}-\d\d-\d\d$/.test(row.day)||!Number.isFinite(Date.parse(row.day))||new Date(row.day).toISOString().slice(0,10)!==row.day)fail('Check the subject and date on row '+(i+2)+'.')
     row.ref||='Line '+(i+2)
     row.amount=cents(row.amount||0)

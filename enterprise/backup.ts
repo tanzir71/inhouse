@@ -5,7 +5,7 @@ import type { Context } from './actions.js'
 import { intact } from './audit.js'
 import { bad, decode, digest, encode, equal, missing, now, storage, uid } from './core.js'
 import { type Database, type Store, connect, identifier } from './database.js'
-import { fileName } from './files.js'
+import { fileName, storedBytes } from './files.js'
 import { prepareStorage } from './install.js'
 
 async function tables(db: Database) {
@@ -47,7 +47,7 @@ export async function snapshot(db: Database, folder: string, id: string) {
           for (const row of rows) {
             if (!row.path) continue
             if (!fileName.test(row.path)) bad('Invalid stored file.')
-            const data = await readFile(join(storage, 'files', row.path))
+            const data = await storedBytes(row)
             if (!equal(digest(data), row.sha256)) bad('Check the stored file hashes.')
             const sealed = db.seal(data.toString('base64'))
             await writeFile(join(folder, 'files', row.path), sealed, { flag: 'wx', mode: 0o600 })

@@ -35,7 +35,7 @@ export async function moneySheet(c: Context, type: string): Promise<any> {
   let weight
   let data
   const file = await privateFile(c.db, c.who, c.input[type], 'statement')
-  const sheet = await sheetRows(file.path)
+  const sheet = await sheetRows(file)
   const options = c.input.columns ?? []
   const map = options?.[type] ?? []
   const start = map?.start ?? 0

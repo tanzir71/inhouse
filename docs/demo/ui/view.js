@@ -35,7 +35,7 @@ export function notify(text){
 export function csv(rows){
   return rows.map(row=>row.map(value=>{
     let cell=String(value??'')
-    if(/^[\x00-\x20]*[=+\-@]/.test(cell))cell="'"+cell
+    if(/^[\s\p{Cc}\p{Cf}]*[=+\-@\uFF1D\uFF0B\uFF0D\uFF20]/u.test(cell))cell="'"+cell
     return '"'+cell.replaceAll('"','""')+'"'
   }).join(',')).join('\r\n')
 }

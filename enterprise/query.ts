@@ -95,7 +95,11 @@ export async function runBoundedQuery(db: Database, spec: Row, from: string, to:
   )
   const rows = await db
     .atomic(async () => {
-      await db.sql("SET LOCAL statement_timeout = '10s'")
+      deadline()
+      await db.sql("SET LOCAL work_mem = '4MB'")
+      await db.sql("SELECT set_config('statement_timeout', ?, true)", [
+        String(Math.max(1, Math.floor(10000 - (performance.now() - start)))),
+      ])
       return db.all(sql, params)
     }, true)
     .catch((e) => {
@@ -107,6 +111,7 @@ export async function runBoundedQuery(db: Database, spec: Row, from: string, to:
   for (const row of rows) {
     const key = row[cfg.group]
     if (!row.matched || key == null || key === '') continue
+    if (!Number.isSafeInteger(row.amount)) bad('Check the amounts in the source.')
     delete row.matched
     if (!groups.has(key)) groups.set(key, [])
     groups.get(key)!.push(row)
@@ -115,7 +120,7 @@ export async function runBoundedQuery(db: Database, spec: Row, from: string, to:
     freq: number[] = []
   for (const [subject, items] of groups) {
     deadline()
-    items.sort((a, b) => a.day.localeCompare(b.day))
+    items.sort((a, b) => a.day.localeCompare(b.day) || String(a.ref).localeCompare(String(b.ref)))
     let first = 0,
       left = 0,
       times = 0
