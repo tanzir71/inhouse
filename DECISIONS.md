@@ -10,6 +10,14 @@ The migration is complete. Preserve approvals, action names, the company boundar
 
 Build the full version 1 scope before hardening and testing. The [feature handover](BUILD.md) records the current implementation. Prior verification results apply to the revisions on which they ran. Keep pilot and release decisions separate.
 
+## Block 1 hardening
+
+Recheck staff and delegated permissions when changing data. A temporary grant cannot be passed on. Keep approval scope tied to the versions of all reviewed records. Replacing a recipient phone number ends prior customer links and proof codes. Keep review access to evidence separate from permission to attach it elsewhere.
+
+A phone retains the original request and uploaded photo references until the server acknowledges the job or saves it for conflict review. A worker checks that a code is current before sending it. A superseded or expired code is retired. HTTP delivery uses a stable event ID so a receiver can recognise repeated events after uncertain network outcomes.
+
+Restore to an isolated destination with prior credentials invalidated, a new one-time owner password in private storage and outbound work stopped. Keep the worker off until the operator reviews the restored installation. See [operator instructions](SETUP.md#worker-and-api-diagnostics) and [pending verification](TESTING.md#block-1-handoff).
+
 ## Shop and courier identity
 
 Use the existing shop page permission for shop identity and the courier's merchant management permission for the new `parcels.set_courier_page` action. Display only marks attached to a currently published page. The shop contact is a separate public number. Preserve an independent courier notice when a run leaves. The shop's return period defaults to seven days, measured from delivery. Example callback outcomes stay in the browser.

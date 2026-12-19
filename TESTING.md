@@ -1,6 +1,6 @@
 # Verification
 
-**Follow the [six 24-hour blocks](BUILD.md#remaining-work-in-24-hour-blocks).** Finish any missing features first. Block 1 covers hardening. Use blocks 2–5 for the foundations, journeys, screens, devices, load and recovery. Repeat the full plan against the release candidate in block 6. Record the revision, environment, results, fixes and pending checks for each block.
+**Follow the [six 24-hour blocks](BUILD.md#remaining-work-in-24-hour-blocks).** Finish any missing features first. Block 1 hardening is implemented and awaits acceptance. Use blocks 2–5 for the foundations, journeys, screens, devices, load and recovery. Repeat the full plan against the release candidate in block 6. Record the revision, environment, results, fixes and pending checks for each block.
 
 The public site runs the browser demo with made-up data. The private server is a separate development build. These checks cover a local installation. They do not certify a particular hosting account or device.
 
@@ -32,11 +32,26 @@ The enterprise tests use fresh databases with distinct runtime and migration rol
 | Pages | Selected orders, nine runs, 31 rider totals and rates, 28 merchant balances, coverage, purchase selection, case evidence and 64 access reviews. |
 | Print and keyboard | Fourteen labels in two thermal formats and on A4, receipt visibility, keyboard controls, a 320 px phone with CPU throttling and a browser accessibility tree. |
 
+## Block 1 handoff
+
+The hardening changes through `0976708` compiled. Runtime behavior remains unverified. Use a new isolated installation and a separate synthetic upgrade fixture. Start with the checks below in block 2 and repeat the device, load and recovery work in their scheduled blocks. Record findings against the exact build.
+
+| Area | Changes on main | Evidence still needed |
+|---|---|---|
+| Permissions and sign-in | `08e51d2` coordinates writes with access changes, narrows delegation, retires pending requests and limits reuse of saved replies. | Check concurrent revocation and active sessions, staff and shop departures, limited grants, changed phone numbers, old and superseded codes, shared devices and allowed versus refused records. |
+| Approvals and assistants | `08e51d2` and `85d8ff3` bind approvals to reviewed records and restrict assistant responses. | Verify changes to a later record in a batch require a fresh review. Check separate people, stopped keys, private fields, takeover, stale requests and the approval log across the API, CLI, browser and MCP. |
+| Public and private data | `85d8ff3` checks tracking eligibility and stored file integrity, retires old customer access after contact changes and limits callbacks and spreadsheet exports. | Compare visible fields on every tracking path. Check proof access after edits, closed shops, reviewer versus uploader access, changed files, CSV quoting and callback shutdown during a retry. |
+| Checks | `85d8ff3` preserves original column positions on import, batches writes and limits query work. | Place ignored columns before and between visible ones. Compare both stores for labels, amounts and counts. Verify hidden values never enter results or evidence. Repeat on large inputs and check the ten-second limit. |
+| Replay and concurrent changes | `0976708` acknowledges offline work and cached photos together, checks versions and serializes competing decisions. | Interrupt upload and acknowledgement separately, then repeat from two tabs and independent pools. Confirm one entry or one review, correct cash and stock, and a consistent audit chain after restart. |
+| Operations | `0976708` adds migration 006, worker claim checks, bounded cleanup, incident identifiers and separate recovery credentials. | Apply all six migrations twice and upgrade from 001 and 005. Exercise two workers, expired claims, sender failures, delayed retries and pool pressure. Confirm recovered credentials replace the old ones and that copies cannot deliver queued work. |
+
+External delivery can remain uncertain after a lost acknowledgement. Verify receiver deduplication using the same event ID. Measure recovery and capacity against the intended environment in block 5. Keep live sender delivery, physical device checks and independent Access review open until there is evidence.
+
 ## Additional acceptance work for the feature pass
 
 These scenarios still need coverage and execution. Use synthetic records and separate databases.
 
-- Apply migrations 002–005 on an existing installation and migrate an empty database. Exercise the new actions in the browser and server permission matrices.
+- Apply migrations 002–006 on an existing installation and migrate an empty database. Exercise the new actions in the browser and server permission matrices.
 - Change courier and merchant marks, displayed fields, notices and return periods. Check order references, code-only proof, callback history and all retry states.
 - Collect an advance payment, reschedule to another day, reassign the run, count cash independently and reconcile a difference. Follow a return through receipt, a disputed statement line, a reply and payout of the remainder.
 - Publish steps while a visit is offline, review conflicting submissions and complete a blind recount. Receive a short supplier delivery with damage, a photo and a rejected line. Follow a shop order through dispatch, delivery, cancellation and undelivered return in separate runs.
