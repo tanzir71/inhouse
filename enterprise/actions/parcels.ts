@@ -340,7 +340,7 @@ export async function findOrders(c: Context): Promise<any> {
           ` WHERE (${scope}) AND p.closed_at IS NULL AND ${sql} ORDER BY p.made_at DESC LIMIT 100`,
         [...args, arg],
       )
-      if (records) {
+      if (records.length) {
         matches = values(records).map((p: any) => parcelView(c, p))
         break
       }

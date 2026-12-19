@@ -132,7 +132,7 @@ function attempt(ctx){
   const tries=p.tries+Number(!marked)
   put('try',{...input,run:run.id,merchant:p.merchant,metres_away:Math.round(away),marked,counted:!marked,rider:run.rider})
   const next=custody(ctx,p,input.result,delivered?'Customer':run.rider_name,
-    {tries,marked,tried_run:run.id,result:input.result,paid_by:input.paid_by??'none',attempted_at:input.at},
+    {tries,marked,tried_run:run.id,result:input.result,paid_by:delivered?(p.paid?'prepaid':input.paid_by??'none'):'none',proof_photo:delivered?input.photo:null,attempted_at:input.at},
     delivered?'Delivered':input.reason?.replaceAll('_',' ')??'Could not deliver')
   if(!delivered)put('problem',{parcel:p.id,merchant:p.merchant,run:run.id,at:ctx.at,due:answerDeadline(ctx.at,ctx.state.firms?.find(f=>f.id===p.company)?.zone),reason:input.reason,state:'open'},{internal:true})
   const complete=stops(ctx,run).every(s=>s.tried_run===run.id)

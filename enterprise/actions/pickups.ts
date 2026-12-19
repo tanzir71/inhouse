@@ -161,7 +161,8 @@ export async function pickups(c: Context): Promise<any> {
   ) {
     bad('Choose only the parcels that were left behind.')
   }
-  const remaining = values(values(codes).filter((item) => !values(scans).includes(item)))
+  const accounted = new Set([...values(scans), ...values(left)])
+  const remaining = values(codes).filter((item) => !accounted.has(item))
   const done = !nonempty(remaining) && count(scans) === i.count && count(items) > 0
   if (done) {
     for (let p of values(items)) {

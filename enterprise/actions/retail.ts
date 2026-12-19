@@ -54,10 +54,11 @@ export async function earlierOrders(c: Context): Promise<Row> {
     if (date > (await payDate(db)) || !Number.isSafeInteger(qty) || qty < 0 || qty > 10000 || !p.price) {
       bad('Check the dates, prices and quantities.')
     }
-    if (orders?.[date]?.[p.id] != null) {
+    const lines = (orders[date] ??= Object.create(null))
+    if (lines[p.id] != null) {
       bad('Use one line per item per day.')
     }
-    orders[date][p.id] = { item_id: p.id, suggested: qty, took: qty, price: p.price, why: 'Earlier purchase' }
+    lines[p.id] = { item_id: p.id, suggested: qty, took: qty, price: p.price, why: 'Earlier purchase' }
   }
   for (let [day, lines] of entries(orders)) {
     if (await db.value('SELECT 1 FROM shop_order WHERE shop_id=? AND day=?', [shopValue.id, day])) {
@@ -114,14 +115,14 @@ export async function retailSuggestions(c: Context): Promise<any> {
         AND credit_limit>owes ORDER BY s.id`,
     [...args, i?.area ?? null, i?.area ?? null, i.day],
   )
-  const wanted: any[] = []
+  const wanted: Row = Object.create(null)
   const byShop: Row = Object.create(null)
   for (let s of values(shops)) {
     historyValue = await db.all(
       "SELECT id,state FROM shop_order WHERE shop_id=? AND day<? AND state IN ('accepted','changed','confirmed','on_the_way','delivered','said_no') ORDER BY day DESC,id DESC LIMIT 8",
       [s.id, i.day],
     )
-    if (!historyValue) {
+    if (!historyValue.length) {
       continue
     }
     byShop[s.id] = s
@@ -152,7 +153,9 @@ export async function retailSuggestions(c: Context): Promise<any> {
         continue
       }
       credit -= q * p.price
-      wanted[s.place_id][id][s.id] = {
+      const products = (wanted[s.place_id] ??= Object.create(null))
+      const requests = (products[id] ??= Object.create(null))
+      requests[s.id] = {
         item: id,
         name: p.name,
         usual,
@@ -175,7 +178,7 @@ export async function retailSuggestions(c: Context): Promise<any> {
         ) || 0,
       )
       open = Object.keys(requestsValue)
-      while (open && available > 0) {
+      while (open.length && available > 0) {
         weight = values(values(open).map((k: any) => requestsValue[k].usual)).reduce(
           (sum: number, item) => sum + Number(item),
           0,

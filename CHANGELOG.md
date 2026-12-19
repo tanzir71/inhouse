@@ -2,6 +2,8 @@
 
 ## In development
 
+- Fixed tracking by courier number, handovers with named exceptions and opening private links from a staff tab. The demo keeps proof photos for customers with a code and excludes prepaid orders from rider cash.
+- Fixed shop order history and stock allocation on PostgreSQL. Dispatch now measures distance only between known locations. In the demo, transferring work updates both routes and planned visits, and each private case question accepts one reply.
 - Verified installation, upgrades, rollback, rules and access in an isolated environment. The demo now requires fresh approval when a delivery stop changes. Fixed the example rider assignment and currency display.
 - Complete the Block 1 source changes for permissions, sign-in, approval scope, file integrity, tracking and Checks imports.
 - Preserve offline photo references through acknowledgement. Add migration 006 for worker processing, private diagnostics and recovery with fresh owner credentials. Follow the [upgrade and recovery notes](SETUP.md) before using this revision.

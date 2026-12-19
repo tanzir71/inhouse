@@ -13,7 +13,8 @@
     "start": "node out/enterprise/main.js serve",
     "inhouse": "node out/enterprise/main.js",
     "worker": "node out/enterprise/main.js worker",
-    "test": "npm run build:server && node --test --test-concurrency=1 tests/enterprise/index.mjs tests/enterprise/core.mjs tests/enterprise/package.mjs",
+    "test": "npm run build:server && node --test --test-concurrency=1 tests/enterprise/index.mjs tests/enterprise/core.mjs tests/enterprise/package.mjs tests/pages/journeys.mjs",
+    "test:journeys": "npm run build && node --test tests/pages/journeys.mjs",
     "test:startup": "node --test tests/"
   },
   "devDependencies": {

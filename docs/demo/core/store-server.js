@@ -13,8 +13,8 @@ export async function serverClient(config,contracts,tracking=false){
   const files=new Map()
   const anonymous=tracking||/^#\/(?:r|v|q|o|c)\//.test(location.hash)
   const credentials=anonymous?'omit':'same-origin'
-  const context=async(query='')=>{
-    const response=await fetch('api/context'+query,{credentials,cache:'no-store'})
+  const context=async(query='',mode=credentials)=>{
+    const response=await fetch('api/context'+query,{credentials:mode,cache:'no-store'})
     const data=await response.json()
     if(!data.ok)throw Error(data.say)
     return data
@@ -31,19 +31,28 @@ export async function serverClient(config,contracts,tracking=false){
   const client={...init,files,directory:[],act,authenticate,signOut,upload,passkey:(step,data={})=>post('passkey/'+step,data),
     branding:async slug=>(await act('parcels.public_page',{shop:slug},{})).result?.shop,
     readFile:async(id,link)=>{
-      const response=await fetch('api/file/'+encodeURIComponent(id),{credentials,headers:link?{'X-Inhouse-Link':link}:{}})
+      const response=await fetch('api/file/'+encodeURIComponent(id),{credentials:link?'omit':credentials,headers:link?{'X-Inhouse-Link':link}:{}})
       if(!response.ok)throw Error('The file is no longer available.')
       return response.blob()
     }}
+  // A link opened from a staff tab has its own anonymous CSRF binding.
+  // Keep the staff session intact when following the link or returning.
+  let linkCsrf
   async function post(path,body,link,retry=true){
-    if(!client.csrf)client.csrf=(await context()).csrf
+    const separate=link&&!anonymous
+    if(separate)linkCsrf??=(await context('','omit')).csrf
+    else client.csrf??=(await context()).csrf
     const form=body instanceof FormData
-    const headers={'X-Inhouse-CSRF':client.csrf}
+    const headers={'X-Inhouse-CSRF':separate?linkCsrf:client.csrf}
     if(link)headers['X-Inhouse-Link']=link
     if(!form)headers['Content-Type']='application/json'
-    const res=await fetch('api/'+path,{method:'POST',headers,body:form?body:JSON.stringify(body),credentials,cache:'no-store'})
+    const res=await fetch('api/'+path,{method:'POST',headers,body:form?body:JSON.stringify(body),credentials:link?'omit':credentials,cache:'no-store'})
     const answer=await res.json()
     if(retry&&res.status===403&&answer.say==='Open the page again before sending.'){
+      if(separate){
+        linkCsrf=null
+        return post(path,body,link,false)
+      }
       const current=await context()
       if((current.user?.id??null)===(client.user?.id??null)){
         client.csrf=current.csrf

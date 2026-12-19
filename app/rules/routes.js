@@ -4,6 +4,9 @@ export function distance(a,b){
   const h=sinSq(b.lat-a.lat)+Math.cos(radians(a.lat))*Math.cos(radians(b.lat))*sinSq(b.lng-a.lng)
   return 12742000*Math.asin(Math.sqrt(Math.min(1,h)))
 }
+// A missing pin cannot contribute measured distance or establish proximity.
+const pinned=p=>Number.isFinite(p.lat)&&Number.isFinite(p.lng)
+const measured=(a,b)=>pinned(a)&&pinned(b)?distance(a,b):0
 export function orderStops(start,stops,metric=distance){
   const left=[...stops].sort((a,b)=>String(a.id).localeCompare(String(b.id)))
   const route=[start]
@@ -27,13 +30,13 @@ export function orderStops(start,stops,metric=distance){
   return route.slice(1)
 }
 export function trip(hub,stops,{speed=18,minutes=6,factor=1.35}={}){
-  const sorted=orderStops(hub,stops)
+  const sorted=orderStops(hub,stops,measured)
   let last=hub,metres=0,cash=0
   for(const stop of sorted){
-    metres+=distance(last,stop);last=stop
+    metres+=measured(last,stop);last=stop
     cash+=stop.paid?0:stop.cash??0
   }
-  if(sorted.length)metres+=distance(last,hub)
+  if(sorted.length)metres+=measured(last,hub)
   const km=metres*factor/1000
   return {stops:sorted,cash,km,minutes:Math.ceil(km/speed*60+minutes*sorted.length)}
 }
@@ -50,7 +53,7 @@ export function planRuns(hub,parcels,riders,settings={}){
       const next=trip(hub,[...current,stop],settings)
       if(next.cash+(rider.cash_held??0)>(rider.cash_limit??cashLimit)||next.minutes>(rider.available_minutes??maxMinutes))continue
       const same=current.some(p=>p.area===stop.area)
-      const nearby=current.some(p=>distance(p,stop)<(settings.neighbour_m??1800))
+      const nearby=pinned(stop)&&current.some(p=>pinned(p)&&distance(p,stop)<(settings.neighbour_m??1800))
       choices.push({run,next,rider:rider.id,priority:same?0:nearby?1:current.length?3:2,extra:next.km-(run?.km??0)})
     }
     const chosen=choices.sort((a,b)=>a.priority-b.priority||a.extra-b.extra)[0]

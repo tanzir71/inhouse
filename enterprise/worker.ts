@@ -138,7 +138,7 @@ async function finishNotice(db: Database, job: Row, ok: boolean, failed: boolean
     await db.sql("UPDATE buy_order SET state=?,sent_at=?,version=version+1 WHERE id=? AND state='asked'",
       [ok ? 'sent' : 'not_sent', ok ? now() : null, job.buy_order_id])
 }
-async function sendNews(store: Store) {
+export async function sendNews(store: Store, send = transfer) {
   for (let i = 0; i < 30; i++) {
     const job = await store.transaction(async (db) => {
       const r = await db.one(
@@ -163,7 +163,7 @@ async function sendNews(store: Store) {
     let ok = false
     try {
       const mac = createHmac('sha256', store.keys.open(job.secret)).update(job.body).digest('hex')
-      const r = await transfer(
+      const r = await send(
         job.url,
         job.body,
         ['X-Inhouse-Signature: sha256=' + mac, 'X-Inhouse-Event: ' + job.id],

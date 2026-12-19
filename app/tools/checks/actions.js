@@ -116,8 +116,10 @@ function question(ctx){
 function respond(ctx){
   const c=question(ctx)
   open(c)
+  if(ctx.who.link.used_at)fail('This question has already been answered.')
   if(!ctx.input.text.trim())fail('Enter your answer.')
   const prev=ctx.get('check_case',c.id)
+  ctx.put('links',{id:ctx.who.link.id,used_at:ctx.at},{internal:true})
   ctx.put('check_case',{id:c.id,reply:ctx.input.text,reason:ctx.input.reason,photo:ctx.input.photo,reply_at:ctx.at,history:[...prev.history??[],{text:ctx.input.text,at:ctx.at,person:ctx.who.name}]})
   return {id:c.id}
 }
