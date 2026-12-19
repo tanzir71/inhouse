@@ -84,7 +84,7 @@ function people(ctx,page){
       <section class="shop-card"><h2>Who can open your shop</h2>${page.people.map(p=>html`<div class="shop-lane">
         <div class="shop-person">${avatar(p.name)}<span><b>${p.name}</b><small>${ctx.roleName(p.grants[0]?.role)}</small></span></div>
         <p>${p.phone}</p><span>${p.last}</span>${p.id!==ctx.user.id?html`${button('Edit',()=>editPerson(ctx,p),'s')}${button('Remove',()=>removePerson(ctx,p),'s n')}`:badge('You')}</div>`)}</section>
-      <section class="shop-card"><h2>What each person can do</h2><div style="overflow:auto"><table><thead><tr><th>Permission</th>${roles.map(r=>html`<th>${r.name.split(', ').at(-1)}</th>`)}</tr></thead>
+      <section class="shop-card"><h2>What each person can do</h2><div style="overflow:auto" tabindex="0" role="region" aria-label="Shop permissions"><table><thead><tr><th>Permission</th>${roles.map(r=>html`<th>${r.name.split(', ').at(-1)}</th>`)}</tr></thead>
         <tbody>${Object.keys(labels).filter(k=>roles.some(r=>r.can.includes(k))).map(k=>html`<tr><td>${labels[k]}</td>${roles.map(r=>html`<td>${r.can.includes(k)&&page.can?.[k]!==false?'Yes':'No'}</td>`)}</tr>`)}</tbody></table></div></section>
     </div><aside class="shop-card shop-side"><h2>Recent changes</h2>${page.activity.length?page.activity.map(e=>html`<div class="shop-lane"><p>${e.says}<small>${timeAt(e.at)}</small></p></div>`):html`<p>Your next changes will appear here.</p>`}</aside></div></div>`})
 }

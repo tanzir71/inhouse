@@ -28,6 +28,9 @@ button:not(:disabled):hover,.bt:not(:disabled):hover{filter:brightness(.96)}
 :focus-visible{outline:2px solid var(--deep,#1d4f91);outline-offset:2px}
 [hidden]{display:none!important}
 .app{width:100%;height:100vh;height:100dvh}
+.skip-link{position:fixed;top:6px;left:6px;z-index:20;padding:8px 12px;background:white;color:var(--ink);transform:translateY(-160%)}
+.skip-link:focus{transform:none}
+.main:focus{outline:none}
 .side{overflow-y:auto;width:var(--side-w);min-height:0}
 .side a,.side .sw,.side .ft{flex-shrink:0;text-align:left}
 .side a:hover{background:var(--on)}
@@ -71,6 +74,7 @@ button:not(:disabled):hover,.bt:not(:disabled):hover{filter:brightness(.96)}
 .log-totals strong{font:600 20px/24px var(--font)}
 .log-view .interactive{table-layout:fixed}
 .log-view td,.log-view th{overflow:hidden;text-overflow:ellipsis}
+.log-view td .person{white-space:normal;overflow-wrap:anywhere}
 .log-view th:first-child{width:88px}
 .log-view th:nth-child(2){width:165px}
 .log-view th:nth-child(n+4){width:105px}
@@ -139,7 +143,7 @@ dialog::backdrop{background:rgb(15 18 21 / 34%)}
 }
 @media(max-width:1199px){
   .interactive [data-priority="3"]{display:none}
-  .detail{position:absolute;top:44px;bottom:0;right:0;width:min(360px,100vw);z-index:3}
+  .detail[data-dismissible]{position:absolute;top:44px;bottom:0;right:0;width:min(360px,100vw);z-index:3}
 }
 @media(max-width:899px){
   .app>.side,.login-art{display:none}
@@ -149,9 +153,21 @@ dialog::backdrop{background:rgb(15 18 21 / 34%)}
   .bar .mu{order:5;flex-basis:100%}
   .bar .mu:empty{display:none}
   .workspace{flex-direction:column;position:relative}
-  .detail{top:0;width:100%}
-  .interactive thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(100%)}
-  .interactive,.interactive tbody{display:block}
+  .detail[data-dismissible]{top:0;width:100%}
+  .workspace:has(>.detail:not([data-dismissible])),.workspace:has(>.column+.column){display:block;overflow:auto}
+  .workspace>.detail:not([data-dismissible]){width:100%;border:0;border-top:1px solid var(--line)}
+  .workspace>.column+.column{border-top:1px solid var(--line)}
+  .workspace:has(>.column+.column)>.column>.records{flex:none;max-height:55dvh}
+  .workspace:has(>.column+.column)>.column>.records>.scroll{min-height:160px}
+  .workspace:has(>.column+.column) .geo-view{flex:none}
+  .main:has(>.parcel-stages){overflow:auto}
+  .parcel-stages~.records{flex:1 0 350px}
+  .interactive thead:not(:focus-within){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(100%)}
+  .interactive,.interactive tbody,.interactive thead:focus-within{display:block}
+  .interactive thead:focus-within th{height:auto;padding:0;position:static;border:none}
+  .interactive thead:focus-within tr{background:var(--head)}
+  .interactive thead:focus-within button{min-height:32px}
+  .interactive td{max-width:100%}
   .interactive tr{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;padding:10px 16px;min-height:44px;border-bottom:1px solid var(--line)}
   .interactive td,.t2.interactive td{border:none;padding:0;white-space:normal;overflow-wrap:anywhere;height:auto}
   .interactive td:nth-child(2){font-weight:600}
@@ -220,7 +236,7 @@ dialog::backdrop{background:rgb(15 18 21 / 34%)}
 .bars i{display:block;background:var(--deep);width:100%;border-radius:1px 1px 0 0}
 .bars .quiet i{background:color-mix(in srgb,var(--deep) 62%,white)}
 .bars .negative i,.amount-bar .negative{background:var(--bad-ink)}
-.bar-names span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;font-size:11.5px;color:var(--ink-2);margin-top:5px}
+.bar-names span{flex:1;min-width:0;overflow-wrap:anywhere;white-space:normal;text-align:center;font-size:11.5px;color:var(--ink-2);margin-top:5px}
 .amount-bar{display:inline-grid;grid-template-columns:64px 58px;align-items:center;gap:6px;font-weight:600}
 .amount-bar i{display:block;height:6px;background:var(--deep)}
 .flow-series>div{height:22px}

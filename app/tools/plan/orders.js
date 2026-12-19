@@ -70,11 +70,11 @@ export async function reorder(ctx){
   const make='Make '+count+(count===1?' order, ':' orders, ')+units(ctx,total)
   const days=n=>n==null?'No sales':n+' days'
   const columns=[col('name','Item'),col('supplier_name','Supplier'),num('in_stock','In stock',number),num('coming','Coming',number),num('a_day','A day',number),
-    num('days','Lasts',n=>n<=5?badge(days(n),'ho'):days(n)),num('days_to_arrive','Arrives in',days,2),col('history','12 weeks',r=>bars(r.history),2),
-    num('buy','Buy',(n,r)=>button(number(n),()=>filters({item:r.id}),'s')),num('cost','Cost, '+ctx.firm.currency,value),col('why','Why',null,2)]
+    num('days','Lasts',n=>n<=5?badge(days(n),'ho'):days(n)),num('days_to_arrive','Arrives in',days,4),col('history','12 weeks',r=>bars(r.history),4),
+    num('buy','Buy',(n,r)=>button(number(n),()=>filters({item:r.id}),'s')),num('cost','Cost, '+ctx.firm.currency,value),col('why','Why',null,4)]
   return shell(ctx,{title:'What to buy this week',hint:ctx.demo?'Mandaue warehouse':ctx.firm.name,actions:[...actions,button(make,()=>draft(ctx,picked,budget),'p','',!picked.length)],body:html`
     ${tools(search(q,'Item or supplier'),jump('/plan/orders/all','Purchase orders','bt s'),html`<span class="sp"></span>`,picked.length+' items',badge(units(ctx,budget-total)+' left',budget>=total?'ok':'ho'))}
-    <div class="workspace"><div class="column">${grid({rows:data,columns,query:q,caption:'Reorder',selected:row?.id,open:r=>filters({item:r.id}),select:change,checked:[...checked],roomy:true})}</div>${explanation}</div>`})
+    <div class="workspace ordering"><div class="column">${grid({rows:data,columns,query:q,caption:'Reorder',selected:row?.id,open:r=>filters({item:r.id}),select:change,checked:[...checked],roomy:true})}</div>${explanation}</div>`})
 }
 function amend(ctx,l){
   return ask(ctx,'Change '+l.name,html`${line('Suggested',l.suggested+' cases')}${input('cases','How many to order',l.cases,'number',true,{min:0,step:1})}${note()}`,'Change order','plan.change_line',d=>({line:l.id,cases:+d.get('cases'),why:d.get('why')}))
@@ -152,6 +152,19 @@ export async function purchase(ctx){
     </article></section></div>`})
 }
 function receiving(ctx,r){
+  const counts=r.lines.map((l,i)=>({...l,received:l.received??(r.preview&&i===0?228:l.cases),damaged:l.damaged??(r.preview&&i===1?8:0)}))
+  const summary=()=>{
+    if(counts.some(l=>!Number.isSafeInteger(l.received)||!Number.isSafeInteger(l.damaged)||l.damaged<0||l.damaged>l.received))return 'Check the counts. Damaged cases must be part of the delivery.'
+    const goods=receivingLines(counts)
+    const total=key=>number(goods.reduce((n,l)=>n+l[key],0))
+    return `${total('cases')} ordered · ${total('accepted')} good · ${total('damaged')} damaged · ${total('short')} short · ${total('extra')} extra`
+  }
+  const update=e=>{
+    const match=/^(qty|damage)(\d+)$/.exec(e.target.name)
+    if(!match)return
+    counts[+match[2]][match[1]==='qty'?'received':'damaged']=e.target.valueAsNumber
+    e.currentTarget.querySelector('output').textContent=summary()
+  }
   const save=async take=>{
     const form=document.getElementById('receive')
     if(!form.reportValidity())return
@@ -173,8 +186,8 @@ function receiving(ctx,r){
     await ctx.refresh()
   }
   return shell(ctx,{title:'Receive '+r.id,hint:r.supplier_name+' · '+r.due,selected:root,actions:[jump(root,'Back','bt'),button('Finish later',()=>save(false)),button('Take it in',()=>save(true),'p')],body:html`
-    <form id="receive" class="scroll"><label class="field">${r.photo?'Replace delivery photo':'Delivery photo (optional)'}<input name="photo" type="file" accept="image/jpeg,image/png,image/webp" capture="environment"></label>
+    <form id="receive" class="scroll" @input=${update}><output class="receiving-totals" aria-live="polite">${summary()}</output><label class="field">${r.photo?'Replace delivery photo':'Delivery photo (optional)'}<input name="photo" type="file" accept="image/jpeg,image/png,image/webp" capture="environment"></label>
     ${r.photo?button('View saved photo',()=>showEvidence(ctx,r.photo),'s'):nothing}${r.lines.map((l,i)=>html`<div class="bh"><b>${l.name}</b><span class="sp"></span>${l.cases} ordered</div><div class="field-grid">
-      ${input('qty'+i,'Counted',l.received??(r.preview&&i===0?228:l.cases),'number',true,{min:0,step:1})}${input('damage'+i,'Damaged',l.damaged??(r.preview&&i===1?8:0),'number',true,{min:0,step:1})}
+      ${input('qty'+i,'Counted',counts[i].received,'number',true,{min:0,step:1})}${input('damage'+i,'Damaged',counts[i].damaged,'number',true,{min:0,step:1})}
       ${input('date'+i,'Best before',l.best_before,'date',false)}${input('note'+i,'What we saw',l.notes,'text',false)}</div>`)}</form>`})
 }

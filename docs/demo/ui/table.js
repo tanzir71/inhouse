@@ -25,9 +25,9 @@ export function grid({columns,rows,caption,open,selected,query=new URLSearchPara
   return html`<div class="records"><div class="scroll">
   <table class=${roomy?'t2 interactive':'interactive'} aria-label=${caption}><thead><tr>
   ${select?html`<th class="pick"><input type="checkbox" aria-label="Select this page" .checked=${!!visible.length&&visible.every(r=>checked.includes(r.id))} @change=${e=>select(visible.map(r=>r.id),e.target.checked)}></th>`:nothing}
-  ${columns.map(c=>html`<th scope="col" class=${c.numeric?'r':''} data-priority=${c.priority??1} aria-sort=${col===c?(direction===1?'ascending':'descending'):'none'}>
-  ${sort&&c.label&&c.sort!==false?html`<button @click=${()=>sortBy(c)}>${c.label} ${col===c?glyph(direction===1?'up':'down',11):nothing}</button>`:c.label}</th>`)}
-  </tr></thead><tbody>${visible.map((r,i)=>html`<tr data-record=${r.id} tabindex=${i===0?0:-1} class=${r.id===selected||checked.includes(r.id)?'sel':''}
+  ${columns.map(c=>html`<th scope="col" class=${c.numeric?'r':''} data-priority=${c.priority??1} aria-sort=${col===c?(direction===1?'ascending':'descending'):nothing}>
+  ${sort&&c.label&&c.sort!==false?html`<button data-sort=${c.key} @click=${()=>sortBy(c)}>${c.label} ${col===c?glyph(direction===1?'up':'down',11):nothing}</button>`:c.label}</th>`)}
+  </tr></thead><tbody>${visible.map((r,i)=>html`<tr data-record=${r.id} aria-current=${r.id===selected?'true':nothing} tabindex=${i===0?0:-1} class=${r.id===selected||checked.includes(r.id)?'sel':''}
   @keydown=${e=>move(e,r)} @click=${e=>{if(open&&!e.target.closest('button,a,input,select,label,textarea'))open(r)}} data-opens=${!!open}>
   ${select?html`<td class="pick"><input type="checkbox" aria-label=${'Select '+r.id} .checked=${checked.includes(r.id)} @change=${e=>select([r.id],e.target.checked)}></td>`:nothing}
   ${columns.map(c=>html`<td class=${c.numeric?'r':''} data-priority=${c.priority??1}>${c.render?c.render(r):read(c,r)}</td>`)}

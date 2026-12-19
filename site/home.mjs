@@ -41,6 +41,7 @@ function assistantSetup(){
 export function home(){
   const facts = [['Open source','Apache 2.0, no paid edition'],['Your server',features.postgres?'TypeScript and PostgreSQL':'Private installation'],['No fee per person','Riders and shops are free to add'],...features.offline?[['Works with no signal','On any phone with a browser']]:[],['Any AI model, or none','The one you already pay for']]
   const team = data.team.map(row=>[...row])
+  team[0][0]='Setup'
   if (!features.postgres) team[2][2]='In development'
   if (!features.company_sign_in) team[3][2]='Not yet. People sign in with a phone code.'
   if (!status.help_for_hire) team.pop()
@@ -54,7 +55,7 @@ ${panels()}<dl class="facts">${each(facts,([name,text])=>`<div><dt>${name}</dt><
 ${fullFrame('shared','parcels/runs-assistant',486,24)}
 <div class="columns">${each(data.assistants,([name,label,text],i)=>`<div class="rule"><h3 class="small-heading">${name} <span class="tag">${[true,features.browser_tools,features.mcp][i]?label:'Planned'}</span></h3><p class="muted sm">${text}</p></div>`)}</div></section>
 <section>${title('Made for couriers. Works for a lot more.',link('use-cases/','All use cases','more'))}
-${table([['If you are','What usually goes wrong','Tools to start with',''],...words.use_cases.map(row=>[row[0],row[1],row[2].map(cap).join(', '),link(caseLink(row),'See the day','more')])],'cases')}</section>
+${table([['If you are','What usually goes wrong','Tools to start with','Walkthrough'],...words.use_cases.map(row=>[row[0],row[1],row[2].map(cap).join(', '),link(caseLink(row),'See the day','more')])],'cases')}</section>
 ${assistantSetup()}
 <section>${title('What your IT team will ask')}<div class="columns">${each(data.questions,([name,answer,note],i)=>{
     if(i===4){if(!features.company_sign_in) answer='Not yet. People sign in with a phone code.'

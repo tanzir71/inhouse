@@ -1,4 +1,5 @@
 import {ask,note} from '../../ui/forms.js'
+import {stages} from './fields.js'
 import {movement} from '../../ui/charts.js'
 import {html,nothing,button,notify,badge,line,jump,download,csv} from '../../ui/view.js'
 import {shell,denied} from '../../ui/shell.js'
@@ -47,7 +48,7 @@ export async function cashPage(ctx){
   const response=await ctx.act('parcels.list_cash')
   if(!response.ok)return denied(ctx,'parcels.list_cash',response.say)
   const {runs,bags,gaps}=response.result
-  const runId=ctx.route.params.run
+  const runId=ctx.route.key==='parcels/cash'?null:ctx.route.params.run
   if(runId){
     const run=runs.find(r=>r.id===runId)
     if(!run)return denied(ctx,'parcels.list_cash','The run was closed or is not at this hub.')
@@ -70,7 +71,7 @@ export async function cashPage(ctx){
       body:html`<div class="workspace cash-count"><section class="scroll">
       <div class="bh"><b>What came back</b></div>
       <table><thead><tr><th>Stop</th><th>Customer</th><th>Collect</th><th>Paid by</th></tr></thead><tbody>
-      ${run.stops.map(s=>html`<tr><td>${s.street??s.address}</td><td>${s.recipient}</td><td>${money(s.cash)}</td><td>${s.paid_by??s.status}</td></tr>`)}</tbody></table>
+      ${run.stops.map(s=>html`<tr><td>${s.street??s.address}</td><td>${s.recipient}</td><td>${money(s.cash)}</td><td>${s.paid_by?.replaceAll('_',' ')??stages[s.status]??s.status}</td></tr>`)}</tbody></table>
       <div class="pad">${line('Cash due',ctx.firm.currency+' '+money(run.cash_due))}${line('Mobile and card',money(run.mobile))}${line('Returned',money(run.came_back))}</div>
       </section><form class="detail pad" @submit=${save}>
       ${run.hub_count==null?noteFields(run.cash_due):html`${line('Hub counted',money(run.hub_count))}<label class="field">Why the counts differ<textarea name="why_short"></textarea></label>`}
@@ -93,7 +94,7 @@ export async function cashPage(ctx){
       ['With riders',sum(runs.filter(r=>r.state==='out'),r=>r.cash_due??0)],
       ['At the hub',sum(bags.filter(b=>b.state!=='in_bank'),'counted')],
       ['In the bank',sum(bags.filter(b=>b.state==='in_bank'),'counted')]
-    ])}<div class="workspace"><div class="column">${grid({columns,rows:bags,query:ctx.route.query,caption:'Cash handed in'})}</div>
-      <div class="run-stops scroll"><div class="bh"><b>On the road</b></div><div class="pad">${runs.map(r=>line(r.id+' · '+r.rider_name,money(r.cash_due)))}</div>
+    ])}<div class="workspace cash-overview"><div class="column">${grid({columns,rows:bags,query:ctx.route.query,caption:'Cash handed in'})}</div>
+      <div class="run-stops scroll"><div class="bh"><b>Cash due by run</b></div><div class="pad">${runs.map(r=>line(r.id+' · '+r.rider_name,money(r.cash_due)))}</div>
       <div class="bh"><b>Gaps</b></div><div class="pad">${gaps.map(g=>line(g.run+' · '+g.person,button(money(g.amount)+' · Resolve',()=>settle(g),'s')))}</div></div></div>`})
 }

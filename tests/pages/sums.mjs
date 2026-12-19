@@ -103,3 +103,36 @@ export async function evidenceSums(page){
   const amount=(await page.locator('body').innerText()).match(/In question\s+([\d,]+)/)
   assert.equal(sum(rows,3),value(amount[1]))
 }
+
+export async function pickupSums(page){
+  const rows=await pages(page)
+  const missing=rows.filter(row=>row[4]==='Nobody yet').length
+  assert.deepEqual(await totals(page),[rows.length,sum(rows,1),rows.length-missing,missing])
+}
+export async function riderSums(page){
+  const rows=await pages(page)
+  assert.deepEqual((await totals(page)).slice(0,3),[new Set(rows.map(r=>r[1])).size,rows.length,sum(rows,4)])
+}
+export async function merchantSums(page){
+  const rows=await pages(page)
+  const caption=await page.locator('.directory-summary figcaption').innerText()
+  const summary=caption.match(/[\d,]+/g).map(value)
+  assert.deepEqual(summary,[sum(rows,2),rows.filter(r=>value(r[2])>0).length])
+}
+export async function decisionSums(page){
+  const rows=await pages(page)
+  const [confirmed,cleared,partly]=['confirmed','cleared','partly'].map(state=>rows.filter(r=>r[7]===state).length)
+  assert.equal(confirmed+cleared+partly,rows.length)
+  assert.deepEqual(await totals(page),[confirmed,cleared,partly,Math.round(100*confirmed/(confirmed+cleared))])
+}
+export async function accuracySums(page){
+  const rows=await pages(page)
+  const ratios=await page.locator('table .ratio-bar').evaluateAll(bars=>bars.map(bar=>bar.title.match(/\d+/g).map(Number)))
+  assert.equal(ratios.length,rows.length)
+  for(const [i,[confirmed,cleared]] of ratios.entries()){
+    const row=rows[i],total=confirmed+cleared
+    assert.equal(value(row[1]),total,row[0])
+    if(total)assert.equal(value(row[2]),Math.round(100*confirmed/total),row[0])
+  }
+  assert.deepEqual((await totals(page)).slice(0,3),[0,1].map(i=>ratios.reduce((n,pair)=>n+pair[i],0)).concat(sum(rows,4)))
+}

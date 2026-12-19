@@ -14,6 +14,8 @@
     "inhouse": "node out/enterprise/main.js",
     "worker": "node out/enterprise/main.js worker",
     "test": "npm run build:server && node --test --test-concurrency=1 tests/enterprise/index.mjs tests/enterprise/core.mjs tests/enterprise/package.mjs tests/pages/journeys.mjs",
+    "test:screens": "node tools/build.mjs && node tests/pages/screens.mjs",
+    "test:accessibility": "node tools/build.mjs && node tests/pages/accessibility.mjs",
     "test:journeys": "npm run build && node --test tests/pages/journeys.mjs",
     "test:startup": "node --test tests/"
   },
@@ -22,6 +24,7 @@
     "@types/node": "24.19.5",
     "@types/nodemailer": "8.0.2",
     "@types/pg": "8.23.1",
+    "axe-core": "4.14.1",
     "playwright": "^1.66.1",
     "prettier": "3.10.3",
     "typescript": "5.9.3"

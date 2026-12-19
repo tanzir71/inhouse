@@ -111,6 +111,10 @@ test('Enterprise deployment on a clean PostgreSQL server', { timeout: 300000 }, 
   await t.test('Passkey origin, verification, signature, counter, replay and revocation', () =>
     credentials(store, owner),
   )
+  const { authenticator } = await import('./authenticator.mjs')
+  await t.test('Chrome virtual security key registers, signs in and can be removed', () =>
+    authenticator(store, owner),
+  )
   await t.test('Restore encrypted files and ledger, verify log and reject copied credentials', () =>
     recovery({ store, owner, dir, database, originalStarter: (a.changed ? a : b).starter_password }),
   )

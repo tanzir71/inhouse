@@ -21,12 +21,12 @@ export function comparison(amount,max,format=money){
   const value=Math.min(100,Math.abs(amount)*100/Math.max(1,max))
   return html`<span class="amount-bar"><i aria-hidden="true" style=${'width:'+value+'%'} class=${amount<0?'negative':''}></i><span>${format(amount)}</span></span>`
 }
-export function movement(title,segments){
+export function movement(title,segments,format=money){
   const parts=segments.filter(s=>s[1]>0)
   if(!parts.length)return nothing
   return html`<figure class="flow-series">
-    <figcaption>${title}</figcaption><div aria-hidden="true">${parts.map(([key,value])=>html`<i title=${key+' · '+money(value)} style=${'flex:'+value}></i>`)}</div>
-    <dl>${parts.map(([key,value])=>html`<div><dt>${key}</dt><dd>${money(value)}</dd></div>`)}</dl></figure>`
+    <figcaption>${title}</figcaption><div aria-hidden="true">${parts.map(([key,value])=>html`<i title=${key+' · '+format(value)} style=${'flex:'+value}></i>`)}</div>
+    <dl>${parts.map(([key,value])=>html`<div><dt>${key}</dt><dd>${format(value)}</dd></div>`)}</dl></figure>`
 }
 export function activity(records){
   const byHour=new Map()

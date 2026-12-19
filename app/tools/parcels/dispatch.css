@@ -41,12 +41,13 @@
 }
 @media(max-width:1199px){
   .dispatch{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(300px,1fr) auto;overflow:auto}
-  .run-list,.run-stops{width:100%}
+  .dispatch .run-list,.dispatch .run-stops{width:100%}
   .dispatch .run-stops{grid-column:span 2}
   .cash-count .detail{position:static}
 }
 @media(max-width:899px){
-  .dispatch,.cash-count{display:block;overflow:auto}
+  .dispatch,.cash-count,.cash-overview{display:block;overflow:auto}
+  .cash-overview .run-stops{border:0;width:100%}
   .run-list,.run-stops,.map-pane,.cash-count .detail{width:100%;max-width:none;border:0}
   .map-view{height:360px;flex:auto}
   .cash-count .scroll{overflow:auto}

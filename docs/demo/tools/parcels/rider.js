@@ -68,7 +68,10 @@ export async function riderPage(ctx){
     else go(base)
   }
   if(paths.endsWith('add-to-home'))return phone('Keep your run on this phone',null,html`${status}<h2>Open your run without a signal</h2>
-    <p>Open your browser menu. Choose Add to Home Screen or Install app. Open the saved page once before you leave the hub.</p>`,jump(base,'Continue in the browser','cta'))
+    <p>Save this link on your own phone. Anyone who opens it can see your stops.</p>
+    <h3>Android</h3><p>Open the browser menu. Choose Add to Home screen, then Install or Create shortcut.</p>
+    <h3>iPhone</h3><p>In Safari, tap Share, then Add to Home Screen. Tap Add.</p>
+    <p>Open the saved page once while connected at the hub. Check that your stops are there before you set out.</p>`,jump(base,'Continue in the browser','cta'))
   if(paths.endsWith('hand-in-cash')||(!next&&run.state!=='planned')){
     const {cash_due,mobile,came_back}=totals(run.stops)
     const delivered=run.stops.filter(s=>s.status==='delivered').length

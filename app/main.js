@@ -171,7 +171,38 @@ async function run(){
   const app=demo?await demoClient(config,contracts):await (await import('./core/store-server.js')).serverClient(config,contracts)
   const routing=router(paths,demo)
   const action=name=>catalog.actions.find(a=>a.name===name)
-  let revision=0
+  let revision=0,previousPath,returnRow
+  const narrow=matchMedia('(max-width:1199px)')
+  function focusPage(path=previousPath){
+    const changed=previousPath&&previousPath!==path
+    previousPath=path
+    const detail=target.querySelector('.detail')
+    const close=detail?.querySelector('button[aria-label=Close]')
+    const active=document.activeElement
+    for(const el of target.querySelectorAll('[data-covered]')){
+      el.inert=false
+      delete el.dataset.covered
+    }
+    if(close&&narrow.matches&&getComputedStyle(detail).position==='absolute'){
+      if(!detail.contains(active)){
+        returnRow=active.closest('[data-record]')?.dataset.record
+        close.focus()
+      }
+      for(let node=detail;node!==target;node=node.parentElement){
+        for(const el of node.parentElement.children){
+          if(el!==node&&!el.inert){el.inert=true;el.dataset.covered=''}
+        }
+      }
+    }else if(changed){
+      returnRow=null
+      const heading=target.querySelector('h1')
+      if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true})}
+    }else if(!detail&&returnRow){
+      target.querySelector(`[data-record="${CSS.escape(returnRow)}"]`)?.focus()
+      returnRow=null
+    }
+  }
+  narrow.addEventListener('change',()=>focusPage())
   const pinned=()=>sessionStorage.getItem('inhouse-person')
   function switchTool(id){
     if(demo)sessionStorage.removeItem('inhouse-person')
@@ -264,6 +295,7 @@ async function run(){
     else body=html`<main class="empty-page"><h1>That page isn’t here</h1><a href="#/log">Go to the log</a></main>`
     if(revision!==generation)return
     render(body,target)
+    focusPage(location.hash.split('?')[0])
     ctx.afterShow?.()
     document.title=(target.querySelector('h1')?.textContent.trim()||'Tools')+' | '+words.brand
     if(extra)toolsMenu(ctx)

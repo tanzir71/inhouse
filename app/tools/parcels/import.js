@@ -92,7 +92,7 @@ export async function importPage(ctx){
       ${paid>=0&&!ctx.files.get(file+':paid')?html`<div class="decision"><div>“${headers[paid]}” has Y and N. Does N mean we should collect the cash?</div>
       ${button('No, it’s something else',()=>set(paid,''),'s')}${button('Yes, collect it',()=>{ctx.files.set(file+':paid',true);ctx.refresh()},'s p')}</div>`:nothing}
       <div class="bh"><b>How they read</b><small>${few.length} of ${count}</small></div>
-      <div class="preview-table"><table><thead><tr>${['Number','Recipient','Phone','Area','Inside','Collect'].map(k=>html`<th>${k}</th>`)}</tr></thead><tbody>
+      <div class="preview-table" tabindex="0" role="region" aria-label="Imported parcels"><table><thead><tr>${['Number','Recipient','Phone','Area','Inside','Collect'].map(k=>html`<th>${k}</th>`)}</tr></thead><tbody>
       ${few.map(r=>html`<tr><td>${r.their_number}</td><td>${r.recipient}</td><td>${r.phone}</td><td>${r.area}</td><td>${r.contents}</td><td>${money(r.cash)}</td></tr>`)}</tbody></table></div>
     </div>
     <div class="review column"><div class="scroll">

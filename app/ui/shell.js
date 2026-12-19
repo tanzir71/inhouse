@@ -30,9 +30,9 @@ function navigation(ctx,tool,selected,counts,compact=false){
   const merchant=tool==='merchant'
   const list=items=>items.map(([path,title])=>{
     const count=counts[path]
-    return html`<a href=${'#'+(!ctx.demo&&path==='/access/people/farah'?'/access/people':path)} class=${path===selected?'on':''} title=${title} aria-label=${title}
+    return html`<a href=${'#'+(!ctx.demo&&path==='/access/people/farah'?'/access/people':path)} class=${path===selected?'on':''} title=${title} aria-label=${title+(count==null?'':' '+count)}
       aria-current=${path===selected?'page':nothing} @click=${e=>{if(compact)e.currentTarget.closest('dialog')?.close()}}>
-      ${menuIcon(ctx.icons,path)}<span>${title}</span>${count!=null?html`<u>${count}</u>`:nothing}</a>`
+      ${menuIcon(ctx.icons,path)}<span>${title}</span>${count!=null?html`<u> ${count}</u>`:nothing}</a>`
   })
   const company=ctx.firm
   const courier=company.courier??company
@@ -43,21 +43,23 @@ function navigation(ctx,tool,selected,counts,compact=false){
   ${merchant?nothing:html`<h6>Shared</h6>${list(ctx.words.nav.shared)}`}
   <div class="sp"></div>
   ${merchant?html`<div class="ws"><b>Need help?</b><br>${courier.phone||(ctx.demo?'Call Tandem · 0800 555 111':'Contact your courier')}</div>`:nothing}
-  ${ctx.demo?html`<div class="made-up"><a href="../" aria-label="Inhouse website">${brand(12)}<span>Made-up data</span></a></div>`:nothing}
-  <button type="button" class="ft" aria-label=${ctx.user.name+', person menu'} @click=${e=>{if(compact)e.currentTarget.closest('dialog').close();peopleMenu(ctx)}}>
+  ${ctx.demo?html`<div class="made-up"><a href="../" aria-label="Made-up data · Inhouse website">${brand(12)}<span>Made-up data</span></a></div>`:nothing}
+  <button type="button" class="ft" title=${ctx.user.name+', person menu'} @click=${e=>{if(compact)e.currentTarget.closest('dialog').close();peopleMenu(ctx)}}>
   ${avatar(ctx.user.name)}<span>${ctx.user.name}<small>${ctx.roleName(ctx.user.role)}</small></span><span class="sp"></span>${glyph('down',11)}</button></nav>`
 }
 export function shell(ctx,{title,hint,actions,body,selected,counts={},tool=ctx.tool}){
   const path=selected??ctx.route.path.split('?')[0]
   const drawer=()=>dialog({title:cap(tool),compact:true,body:navigation(ctx,tool,path,counts,true)})
-  return html`<div class="app" data-tool=${tool} style=${tool==='merchant'&&ctx.firm.courier?.colour?'--deep:'+ctx.firm.courier.colour:nothing}>${navigation(ctx,tool,path,counts)}
-  <main class="main" id="main"><div id="assistant"></div>
+  return html`<div class="app" data-tool=${tool} style=${tool==='merchant'&&ctx.firm.courier?.colour?'--deep:'+ctx.firm.courier.colour:nothing}><a class="skip-link" href="#main" @click=${e=>{e.preventDefault();document.getElementById("main").focus()}}>Skip to content</a>${navigation(ctx,tool,path,counts)}
+  <main class="main" id="main" tabindex="-1"><div id="assistant"></div>
     ${ctx.examples?html`<div class="assistant-strip"><b>Made-up data in this browser</b><span class="sp"></span>${button(ctx.config.trial?'Clear examples and return':'Back to first day',ctx.endTrial,'s')}</div>`:nothing}
     <div class="offline" ?hidden=${navigator.onLine} role="status">No connection. Work saved on this device will be sent when you reconnect.</div>
     <div class="bar"><button type="button" aria-label="Open menu" class="open-menu" @click=${drawer}>${brand(16)}</button>
     <h1>${title}</h1>${hint?html`<span class="mu">${hint}</span>`:nothing}<span class="sp"></span>${actions??nothing}</div>
     ${body}
-  </main></div>`
+  </main>${tool==='merchant'?html`<nav class="shop-shortcuts" aria-label="Shop">
+      ${ctx.words.nav.merchant.slice(0,4).map(([url,label])=>html`<a href=${'#'+url} aria-current=${path===url?'page':nothing}>${menuIcon(ctx.icons,url)}${label}</a>`)}
+    </nav>`:nothing}</div>`
 }
 export const denied=(ctx,action,reason)=>shell(ctx,{title:'Access',body:accessDenied(ctx,action,reason)})
 export function offline(){

@@ -1,9 +1,10 @@
-import {html,button,jump,notify,badge,nothing,panel,line,avatar,cap} from '../../ui/view.js'
+import {html,button,jump,notify,badge,nothing,panel,line,avatar,cap,metrics} from '../../ui/view.js'
 import {grid} from '../../ui/table.js'
 import {shell,denied} from '../../ui/shell.js'
 import {dialog} from '../../ui/dialog.js'
 import {filters,go} from '../../router.js'
-import {money} from '../../core/money.js'
+import {bars,comparison} from '../../ui/charts.js'
+import {money,number,sum} from '../../core/money.js'
 import {actionForm} from '../../core/form.js'
 
 const specs={
@@ -21,6 +22,28 @@ async function pause(ctx,row){
     yes:row.paused?'Resume rider':'Pause rider',submit:d=>ctx.act('parcels.pause_rider',{rider:row.id,paused:!row.paused,why:d.get('why')})})
   if(result)ctx.refresh()
 }
+function volume(key,rows,currency){
+  if(!rows.length)return nothing
+  if(key==='pickups'){
+    const unassigned=rows.filter(r=>!r.rider||r.rider==='Nobody yet')
+    return metrics([
+      ['Pickups',number(rows.length)],
+      ['Parcels',number(sum(rows,r=>r.parcels??0))],
+      ['With a rider',number(rows.length-unassigned.length)],
+      ['Need a rider',number(unassigned.length)]
+    ])
+  }
+  if(key==='riders')return metrics([
+    ['Hubs',new Set(rows.map(r=>r.hub).filter(Boolean)).size],
+    ['Riders',number(rows.length)],
+    ['Cash held',currency+' '+money(sum(rows,r=>r.cash_held??0))],
+    ['Over the limit',rows.filter(r=>r.cash_limit!=null&&r.cash_held>r.cash_limit).length]
+  ])
+  const merchants=rows.filter(r=>r.weekly>0).sort((a,b)=>b.weekly-a.weekly)
+  const total=sum(merchants,'weekly')
+  return bars(number(total)+' parcels this week · '+number(merchants.length)+' merchants with parcels',
+    merchants.map((r,i)=>({label:r.name,value:r.weekly,muted:i>=8})),number)
+}
 export async function directoryPage(ctx){
   const key=ctx.route.key.split('/')[1],spec=specs[key],q=ctx.route.query
   const reply=await ctx.act(spec.action)
@@ -32,8 +55,10 @@ export async function directoryPage(ctx){
     numeric:['weekly','parcels','cash_held'].includes(field),
     render:row=>{
       if(field==='name')return html`<span class="person">${key==='riders'?avatar(row.name):nothing}<b>${row.name}</b></span>`
-      if(field==='cash_held')return money(row[field])
-      if(field==='hub')return cap(row[field])
+      if(field==='cash_held')return comparison(row.cash_held??0,row.cash_limit??0)
+      if(field==='from_time'&&!row.from_time)return row.slot?.replaceAll('_',' ')??'Not set'
+      if(field==='rider'&&!row.rider)return 'Nobody yet'
+      if(field==='hub')return row.hub?cap(row.hub):'Unassigned'
       if(['state','status','note'].includes(field))return badge(row[field]??row.state,row.paused?'ho':'ok')
       return row[field]??'None'
     }}))
@@ -47,9 +72,9 @@ export async function directoryPage(ctx){
     body:html`<form class="fl" @submit=${e=>{e.preventDefault();filters({q:e.currentTarget.elements.q.value,page:null})}}>
     <input type="search" name="q" aria-label=${'Find '+key} .value=${q.get('q')??''} placeholder=${'Find '+key}>
     <button class="bt" type="submit">Find</button>${term?button('Clear',()=>filters({q:null,page:null}),'n'):nothing}</form>
-    <div class="workspace"><div class="column">${grid({caption:spec.title,rows,columns,selected:selected?.id,query:q,open:row=>filters({row:row.id}),size:20})}</div>
+    <div class="workspace"><div class="column"><div class="directory-summary">${volume(key,rows,ctx.firm.currency)}</div>${grid({caption:spec.title,rows,columns,selected:selected?.id,query:q,open:row=>filters({row:row.id}),size:20})}</div>
     ${selected&&(q.has('row')||innerWidth>=1200)?panel(selected.name,html`
-      ${spec.fields.slice(1).map(([field,label])=>line(label,field==='cash_held'?money(selected[field]):selected[field]??selected.state??'None'))}
+      ${spec.fields.slice(1).map(([field,label])=>line(label,field==='cash_held'?money(selected[field]??0):selected[field]??selected.state??'None'))}
       ${selected.phone?line('Phone',selected.phone):nothing}
       ${key==='riders'?html`${line('Cash limit','KES '+money(selected.cash_limit))}${button(selected.paused?'Resume rider':'Pause rider',()=>pause(ctx,selected),'bad')}`:nothing}
       ${key==='merchants'?html`${line('Rate plan',selected.plan.replaceAll('_',' '))}${jump('/parcels/orders?merchant='+selected.id,'Show orders','bt')}${selected.id==='mwezi'?jump('/m/today','See what they see','bt'):nothing}`:nothing}

@@ -62,8 +62,25 @@ export async function shopPhone(ctx){
   const res=await ctx.act('plan.open_shop_order').catch(()=>null)
   if(!res?.ok)return phone('Order unavailable',res?.say||'Reconnect to open this private order.')
   const r=res.result,status=ctx.route.key.endsWith('coming'),locked=!['sent','no_answer'].includes(r.state)
-  const summary=html`<h2>${r.name}</h2>${line('Day',r.day)}${r.lines.map(l=>line(l.qty+' × '+l.name,show(l.qty*l.price)))}${r.discount?line('Discount','−'+show(r.discount)):nothing}${line('Total',show(r.total))}${r.parcel?line('Delivery',r.parcel):nothing}`
-  if(status||locked)return phone(r.state==='said_no'?'Order declined':locked?({confirmed:'Delivery planned',on_the_way:'On the way',delivered:'Delivered',returned:'Returned to the depot',cancelled:'Order cancelled'}[r.state]||'Order received'):'Waiting for your answer',html`${summary}<p>${flag(r.state)}</p>`,!locked?button('Check order',()=>go(base),'p'):nothing,status?base:null)
+  if(status||locked){
+    const items=r.lines.filter(l=>l.qty)
+    const steps=['Order received','Delivery planned','On the way','Delivered']
+    const index=({accepted:0,changed:0,confirmed:1,on_the_way:2,delivered:3})[r.state]
+    const title=steps[index]??({said_no:'Order declined',returned:'Returned to the depot',cancelled:'Order cancelled'}[r.state]??'Waiting for your answer')
+    return phone(title,html`
+      <h2>${r.id}</h2><p>${r.name} · ${r.day}</p>
+      ${index!=null?html`<ol class="shop-progress" aria-label="Delivery progress">
+        ${steps.map((text,i)=>html`<li aria-current=${i===index?'step':nothing} class=${i<index?'done':''}>${text}</li>`)}
+      </ol>`:nothing}
+      <div class="order-summary">
+        ${line(items.length+(items.length===1?' item':' items'),show(r.total+(r.discount??0)))}
+        ${r.discount?line('Discount','−'+show(r.discount)):nothing}
+        ${line('Total',ctx.firm.currency+' '+show(r.total))}
+        ${r.parcel?line('Delivery',r.parcel):nothing}
+      </div>
+      <details class="shop-lines"><summary>View items</summary>${items.map(l=>line(l.qty+' × '+l.name,show(l.qty*l.price)))}</details>`,
+      !locked?button('Check order',()=>go(base),'p'):index!=null&&index<3?button('Refresh delivery status',()=>ctx.refresh(),'p'):nothing,status?base:null)
+  }
   function current(){
     const form=document.getElementById('order-shop'),data=new FormData(form)
     const lines=r.lines.map((l,i)=>({...l,qty:Number(data.get('l'+i))}))

@@ -91,6 +91,8 @@ A visit records the count typed by the worker. If a reviewer replaces that count
 
 The demo keeps working controls, current totals and permission checks even when the reference picture shows a different number or a different role. It leaves out simulated phone status bars. Screen comparisons still flag differences in spacing, row content, mobile controls and page length. Several website sections depend on which features are verified. Keep the site at demo status while these differences and the [remaining checks](TESTING.md) are open.
 
+A shop order can show progress without inventing a delivery time or assigning a driver. Use sheet and photo data from the demo for the website. Keep the supplied design captures private. On a narrow screen, stack persistent details below the list and move keyboard focus into a dismissible panel while it covers the list.
+
 Local PHP verification uses SQLite and a file sender. Testing has covered locally generated passkey assertions, a simulated camera, browser print output and throttled Chrome. Real phone, reader, printer and authenticator checks, an independent Access review, an HTTPS host and a real messaging service remain outstanding. A private development archive is built locally. No production release has been published.
 
 ## Enterprise implementation

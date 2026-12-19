@@ -80,3 +80,16 @@ table.merchant-sheet td.r{padding-right:7px}
 .shop-events .shop-lane{justify-content:space-between;gap:6px}
 .shop-events .shop-lane span{font-size:12px;font-weight:600}
 [data-identity]{padding-block:8px}
+
+.shop-shortcuts{display:none}
+@media(max-width:479px){
+  .app[data-tool=merchant]{flex-direction:column}
+  .app[data-tool=merchant] .main{min-height:0}
+  .shop-shortcuts{display:flex;flex:none;border-top:1px solid var(--line);background:white;padding-bottom:env(safe-area-inset-bottom)}
+  .shop-shortcuts a{display:flex;flex:1;min-height:50px;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;text-align:center}
+  .shop-shortcuts a[aria-current]{background:var(--tint);color:var(--deep);font-weight:600}
+  .shop-shortcuts a:focus-visible{outline-offset:-3px}
+  .merchant-scroll>.kp{display:grid;grid-template-columns:repeat(3,1fr)}
+  .merchant-scroll>.kp>div{padding:8px;min-width:0}
+}
+@media print{.shop-shortcuts{display:none}}

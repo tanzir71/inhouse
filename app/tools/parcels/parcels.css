@@ -39,7 +39,7 @@
 .records:has(.hub-chain) th:nth-child(7){width:16%}
 .records:has(.hub-chain) th:nth-child(8),.records:has(.hub-chain) th:nth-child(9){width:74px}
 .records:has(.hub-chain) th:nth-child(10){width:15%}
-.records:has(.hub-chain) th:last-child{width:40px}
+.records:has(.hub-chain) th:last-child{width:52px}
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
 .form-grid .field{margin-block:5px}
 fieldset{padding:10px;border:1px solid var(--line);margin-bottom:12px}
@@ -50,7 +50,7 @@ fieldset label{display:block;margin:5px 0}
 .review h2,.order-detail h2{font-size:17px;line-height:22px;font-weight:600}
 .mapping{padding:8px 16px}
 .mapping label{display:grid;grid-template-columns:1fr 1.4fr 1fr 1.5fr;align-items:center;gap:6px;height:33px}
-.mapping small{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.mapping small{white-space:normal;overflow-wrap:anywhere}
 .mapping select{min-width:0;border:1px solid var(--edge);border-radius:4px;padding:3px 6px}
 .mapping i{height:1px;background:#94b2ce}
 .decision{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 16px;background:var(--soft)}
@@ -85,4 +85,13 @@ fieldset label{display:block;margin:5px 0}
   .issue{grid-template-columns:40px 1fr 1fr 1fr auto}
   .steps-bar{gap:10px}
   .interactive tr:has(td.pick) td:not(.pick){max-width:100%}
+}
+
+.directory-summary .bar-series{padding-block:10px}
+.directory-summary .bars{height:56px;gap:2px}
+.directory-summary .bars .quiet i{background:var(--edge)}
+.directory-summary .kp dd{margin:0}
+@media(max-width:899px){
+  .directory-summary .bar-series{display:none}
+  .directory-summary .kp>div{flex:1 0 45%}
 }

@@ -61,7 +61,7 @@ class ShopMap extends HTMLElement{
           const group=[...new Set(points.map(p=>p.person))].indexOf(s.person)
           b.style.background=['var(--deep)','#89602b','#615398'][group%3]
         }
-        b.title=s.name??s.address??'Stop '+(i+1);b.setAttribute('aria-label',b.title)
+        b.title=s.name??s.address??'Stop '+(i+1);b.setAttribute('aria-label',b.textContent+(b.textContent.includes(b.title)?'':' · '+b.title))
         b.style.left=px*scale()-left+'px';b.style.top=py*scale()-top+'px'
         b.onclick=()=>open?.(s)
         frame.append(b)

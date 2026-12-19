@@ -19,7 +19,7 @@ try{
     page.on('requestfailed',r=>failures.push(r.url()))
     try{
       await page.goto(new URL('#/see/'+row[0],root).href)
-      await page.locator('#app main, #app .phone, #app h1').first().waitFor({timeout:12000})
+      await page.locator('#app main, #app .phone, #app h1').first().waitFor({timeout:45000})
       await page.waitForLoadState('networkidle')
       await page.evaluate(()=>document.fonts.ready)
       if(failures.length)throw Error(row[0]+' failed to load '+failures.join(', '))

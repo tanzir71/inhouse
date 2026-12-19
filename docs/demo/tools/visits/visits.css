@@ -66,4 +66,11 @@
 .geo-view .geo-controls{position:absolute;right:10px;top:10px;display:grid;gap:4px}
 .geo-view small{background:#fffffff0;position:absolute;right:0;bottom:0;padding:3px 6px}
 @media(max-width:1050px){.coverage-map{display:none}.visit-list{width:150px}.visit-list img{width:42px;height:42px}}
-@media(max-width:760px){.visit-list{width:75px}.visit-list a span{display:none}.visit-review{padding:4px}.v-step{flex-wrap:wrap}.v-step .field{min-width:140px}}
+@media(max-width:760px){.visit-list{width:75px}.visit-list a>span{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}.visit-review{padding:4px}.v-step{flex-wrap:wrap}.v-step .field{min-width:140px}}
+
+@media(max-width:899px){
+  .workspace>.visit-list.proofs{width:100%;display:flex;max-height:104px;border:0}
+  .workspace>.visit-list.proofs a{position:relative;flex:none;width:auto;max-width:180px;min-height:58px}
+  .workspace>.visit-review{overflow:visible}
+  .workspace>.visit-review .bh{height:auto;gap:4px}
+}

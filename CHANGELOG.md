@@ -2,6 +2,10 @@
 
 ## In development
 
+- Restored the cash overview in the demo and kept tables, photo review and demand planning usable on narrower screens.
+- Added keyboard access to previews, a skip link, focus return from record details and shortcuts for shops on phones.
+- Show pickup and rider totals, weekly merchant volumes, leave duration, live delivery counts and shop order progress from the current records.
+
 - Fixed tracking by courier number, handovers with named exceptions and opening private links from a staff tab. The demo keeps proof photos for customers with a code and excludes prepaid orders from rider cash.
 - Fixed shop order history and stock allocation on PostgreSQL. Dispatch now measures distance only between known locations. In the demo, transferring work updates both routes and planned visits, and each private case question accepts one reply.
 - Verified installation, upgrades, rollback, rules and access in an isolated environment. The demo now requires fresh approval when a delivery stop changes. Fixed the example rider assignment and currency display.

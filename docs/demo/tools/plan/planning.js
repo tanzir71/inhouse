@@ -58,10 +58,10 @@ export async function demand(ctx){
   const max=Math.max(1,...r.forecast.map(w=>w.high),...r.history.map(w=>w.cases))
   return shell(ctx,{title:'Demand',hint:r.name,actions:[button('Add weekly sales',()=>opening(ctx,true)),button('Add an event',event),button('Use these numbers',use,'p')],body:html`
     <div class="workspace"><div class="visit-list">${rows.map(t=>html`<a class=${t.id===id?'on':''} href=${'#/plan/demand?item='+encodeURIComponent(t.id)}>${t.name}</a>`)}</div>
-    <section class="scroll"><div class="bh"><h2 class="h">Cases a week</h2><span class="sp"></span>Last 12 weeks · Next 4 weeks</div>
+    <section class="scroll" aria-label="Demand history and forecast" tabindex="0"><div class="bh"><h2 class="h">Cases a week</h2><span class="sp"></span>Last 12 weeks · Next 4 weeks</div>
     <div class="forecast">${[...r.history.slice(-12),...r.forecast].map(w=>html`<div title=${w.week} class=${w.base!=null?'future':''}><b>${w.cases}</b>
       <div style=${'height:'+Math.max(1,w.cases*100/max)+'%'}></div>${w.high?html`<span style=${'bottom:'+w.low*100/max+'%;height:'+(w.high-w.low)*100/max+'%'}></span>`:nothing}<small>${w.week.slice(5)}</small></div>`)}</div>
     <form id="forecast"><table><thead><tr>${['Week of','Last four weeks','Last year','Events','Likely range','Your cases'].map(h=>html`<th>${h}</th>`)}</tr></thead><tbody>
-    ${r.forecast.map(w=>html`<tr><td>${w.week}</td><td>${w.base}</td><td>${w.season}</td><td>${w.adjustment}</td><td>${w.low} to ${w.high}</td><td><input type="number" min="0" step="1" name=${w.week} aria-label=${'Cases for '+w.week} .value=${String(w.cases)}></td></tr>`)}</tbody></table></form>
+    ${r.forecast.map(w=>html`<tr><td data-label="Week of">${w.week}</td><td data-label="Last four weeks">${w.base}</td><td data-label="Last year">${w.season}</td><td data-label="Events">${w.adjustment}</td><td data-label="Likely range">${w.low} to ${w.high}</td><td data-label="Your cases"><input type="number" min="0" step="1" name=${w.week} aria-label=${'Cases for '+w.week} .value=${String(w.cases)}></td></tr>`)}</tbody></table></form>
     <div class="pad">${r.events.map(e=>line(e.name,e.from+' to '+e.to+' · '+e.effect_percent+'%'))}${r.why?line('Last change',r.why):nothing}</div></section></div>`})
 }

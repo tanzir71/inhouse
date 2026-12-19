@@ -1,4 +1,5 @@
 import {html,nothing,button,notify,jump,line,panel,badge} from '../../ui/view.js'
+import {stages} from './fields.js'
 import {grid} from '../../ui/table.js'
 import {shell,denied} from '../../ui/shell.js'
 import {dialog} from '../../ui/dialog.js'
@@ -55,7 +56,7 @@ export async function hubs(ctx){
     ${panel(selected?.name??'Hubs',html`${selected?html`${line('Here',selected.here)}${line('Over a day',selected.late)}${line('Riders',selected.riders)}
       ${line('Manager',selected.manager)}${line('Cash held','KES '+money(selected.held))}`:nothing}
       <h3 class="h">Bags</h3>${bags.filter(b=>b.hub===selected?.id).map(b=>line(jump('/parcels/hubs/'+b.hub+'/bags/'+b.id,b.id+' from '+b.from),badge(b.state)))}
-      <h3 class="h">Latest scans</h3>${events.filter(e=>e.hub===selected?.id).map(e=>line(jump('/parcels/orders/'+e.parcel,e.parcel),e.event||e.status))}`,()=>filters({hub:null}))}
+      <h3 class="h">Latest scans</h3>${events.filter(e=>e.hub===selected?.id).map(e=>line(jump('/parcels/orders/'+e.parcel,e.parcel),e.event?.replaceAll('_',' ')||stages[e.status]||e.status))}`,()=>filters({hub:null}))}
     </div>`})
 }
 export async function bagPage(ctx){

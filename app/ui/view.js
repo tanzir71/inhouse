@@ -24,7 +24,7 @@ export const line=(label,value)=>html`<div class="kv"><span>${label}</span><span
 export const tag=(value,tone='')=>html`<span class=${'tag '+tone}>${value}</span>`
 export const badge=(value,tone='id')=>html`<span class=${'st '+tone}>${value}</span>`
 export const metrics=items=>html`<dl class="kp">${items.map(([label,value,note])=>html`<div><dt>${label}</dt><dd><b>${value}</b>${note?html`<span>${note}</span>`:nothing}</dd></div>`)}</dl>`
-export const panel=(name,content,close)=>html`<aside class="detail" aria-label=${name}><div class="bh"><h2 class="h">${name}</h2><span class="sp"></span>${close?iconButton('x','Close',close):nothing}</div><div class="detail-body">${content}</div></aside>`
+export const panel=(name,content,close)=>html`<aside class="detail" ?data-dismissible=${!!close} aria-label=${name}><div class="bh"><h2 class="h">${name}</h2><span class="sp"></span>${close?iconButton('x','Close',close):nothing}</div><div class="detail-body">${content}</div></aside>`
 let timer
 export function notify(text){
   const node=document.getElementById('notice')

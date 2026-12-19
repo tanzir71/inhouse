@@ -16,7 +16,7 @@ function view(ctx,title,hint,actions,body){
   return shell(ctx,{title,selected:path,hint,actions,body})
 }
 function preview(rows,start=0){
-  return html`<div class="sheet-preview scroll"><table><thead><tr><th></th>${rows[start].map((_,i)=>html`<th>${i<26?String.fromCharCode(65+i):i+1}</th>`)}</tr></thead><tbody>
+  return html`<div class="sheet-preview scroll" tabindex="0" role="region" aria-label="Spreadsheet preview"><table><thead><tr><th></th>${rows[start].map((_,i)=>html`<th>${i<26?String.fromCharCode(65+i):i+1}</th>`)}</tr></thead><tbody>
     ${rows.slice(start,start+7).map((r,i)=>html`<tr><td>${i+start+1}</td>${r.map(v=>html`<td>${v}</td>`)}</tr>`)}</tbody></table></div>`
 }
 async function collection(ctx){
@@ -86,8 +86,8 @@ async function mapColumns(ctx){
     const rows=ctx.files.get(refs[k]),n=Math.max(0,Math.min(Number(start(k))||0,rows.length-2))
     const guess=suggestColumns(k,[rows[n]])
     const options=[['','Leave out'],...rows[n].map((h,j)=>[j,(h||'Column '+(j+1))+' · '+(rows[n+1][j]??'')])]
-    return html`<section class="pay-sheet"><div class="bh"><b>${i?'Their statement':'Your orders'}</b><span class="sp"></span>Names in row
-      <select @change=${e=>filters({[k]:e.target.value})}>${rows.slice(0,15).map((_,j)=>html`<option value=${j} ?selected=${j===n}>${j+1}</option>`)}</select></div>
+    return html`<section class="pay-sheet"><div class="bh"><b>${i?'Their statement':'Your orders'}</b><span class="sp"></span><label>Names in row
+      <select @change=${e=>filters({[k]:e.target.value})}>${rows.slice(0,15).map((_,j)=>html`<option value=${j} ?selected=${j===n}>${j+1}</option>`)}</select></label></div>
       <div class="field-grid">${Object.entries(fields[k]).map(([key,[label]])=>select(k+'-'+key,label,options,guess[key]??last[k]?.[key]??''))}</div>${preview(rows,n)}</section>`
   })
   async function submit(e){

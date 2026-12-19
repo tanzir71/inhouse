@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {test,before,after} from 'node:test'
 import {staticServer,launch} from './screens.mjs'
-import {orderSums,coverageSums,dispatchSums,purchaseSums,paySums,payableSums,reviewSums,evidenceSums} from './sums.mjs'
+import {pickupSums,riderSums,merchantSums,decisionSums,accuracySums,orderSums,coverageSums,dispatchSums,purchaseSums,paySums,payableSums,reviewSums,evidenceSums} from './sums.mjs'
 
 let server,browser
 before(async()=>{server=await staticServer();browser=await launch()})
@@ -70,7 +70,9 @@ task('Print 14 labels on A4 and both thermal sizes',async({page,visit,button})=>
     const box=await print.locator('.sticker').first().boundingBox()
     assert.ok(Math.abs(box.width*25.4/96-w)<0.3,format+' width')
     assert.ok(Math.abs(box.height*25.4/96-h)<0.3,format+' height')
-    const pdf=await page.pdf({preferCSSPageSize:true})
+    const clipped=await print.locator('.sticker').evaluateAll(labels=>labels.filter(el=>el.scrollWidth>el.clientWidth+1||el.scrollHeight>el.clientHeight+1).map(el=>el.querySelector('.label-id').textContent))
+    assert.deepEqual(clipped,[],format+' clipped labels')
+    const pdf=await page.pdf({preferCSSPageSize:true,path:process.env.LABEL_PDFS?process.env.LABEL_PDFS+'/'+format+'.pdf':undefined})
     assert.equal(pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)?.length,count,format)
     await page.evaluate(()=>{window.printRequested=false;dispatchEvent(new Event('afterprint'))})
     await page.emulateMedia({media:'screen'})
@@ -143,6 +145,8 @@ task('WebMCP filter, execute, abort and fallback',async({page,visit,button})=>{
   await page.waitForFunction(()=>registered.has('parcels_list_orders')&&!registered.has('parcels_list_runs'))
 })
 for(const [path,check] of Object.entries({
+  'parcels/pickups':pickupSums,'parcels/riders':riderSums,'parcels/merchants':merchantSums,
+  'checks/closed':decisionSums,'checks/results':accuracySums,
   'parcels/runs':dispatchSums,'plan/reorder':purchaseSums,'pay/run':paySums,
   'pay/merchant-payables':payableSums,'access/reviews':reviewSums,'checks/case':evidenceSums
 })){
@@ -261,4 +265,64 @@ task('First day examples can be opened and closed in each tool',async({page,visi
     await button('Back to first day').click()
     await cta.waitFor()
   }
+})
+
+task('Keyboard navigation reaches the list, keeps the sort and returns to the selected rider',async({page,visit})=>{
+  await page.setViewportSize({width:390,height:844})
+  await visit('see/parcels/riders')
+  const first=page.locator('.interactive tbody tr').first()
+  await first.waitFor()
+  const press=key=>page.keyboard.press(key)
+  await press('Tab')
+  assert.equal(await page.locator('.skip-link:focus').count(),1)
+  await press('Enter')
+  await page.waitForSelector('#main:focus')
+  const header=page.locator('button[data-sort=name]')
+  await header.focus()
+  await press('Enter')
+  await page.waitForSelector('th[aria-sort=ascending] button:focus')
+  await first.focus()
+  await press('ArrowDown')
+  const selected=await page.locator('tr:focus').getAttribute('data-record')
+  await press('Enter')
+  await page.waitForSelector('.detail [aria-label=Close]:focus')
+  assert.equal(await page.locator('[inert] table').count(),1)
+  const session=await page.context().newCDPSession(page)
+  const tree=async()=> (await session.send('Accessibility.getFullAXTree')).nodes.filter(n=>!n.ignored).map(n=>n.role.value)
+  assert.ok(!(await tree()).includes('table'))
+  assert.match(await page.locator('body').ariaSnapshot(),/button "Close"/)
+  await press('Escape')
+  await page.waitForSelector('tr:focus')
+  assert.equal(await page.locator('tr:focus').getAttribute('data-record'),selected)
+  assert.ok((await tree()).includes('table'))
+})
+task('Delivery summary updates from the same line counts as the confirmation',async({page,visit})=>{
+  await visit('see/plan/receive')
+  const summary=page.locator('#receive output')
+  await summary.waitFor()
+  const expected=async()=>{
+    const data=await page.locator('#receive .bh').evaluateAll(list=>list.map((row,i)=>{
+      const {elements}=row.closest('form')
+      return [Number(row.textContent.match(/(\d+) ordered/)[1]),+elements['qty'+i].value,+elements['damage'+i].value]
+    }))
+    const totals=data.reduce(([o,g,d,s,e],[ordered,qty,damage])=>[o+ordered,g+qty-damage,d+damage,s+Math.max(0,ordered-qty),e+Math.max(0,qty-ordered)],[0,0,0,0,0])
+    assert.deepEqual((await summary.textContent()).replaceAll(',','').match(/\d+/g).map(Number),totals)
+  }
+  await expected()
+  await page.locator('[name=qty0]').fill('17')
+  await page.locator('[name=damage0]').fill('2')
+  await expected()
+  await page.locator('[name=damage0]').fill('18')
+  assert.match(await summary.textContent(),/Check the counts/)
+})
+task('Cash opens the overview and adds up the recorded deposits',async({page,visit})=>{
+  await visit('see/parcels/cash')
+  const heading=page.getByRole('heading',{name:'Cash',exact:true})
+  await heading.waitFor()
+  const values=await page.locator('table tbody tr').evaluateAll(rows=>rows.map(row=>Number(row.cells[4].innerText.replaceAll(',',''))))
+  assert.ok(values.length)
+  const atHub=await page.locator('.flow-series dl div').filter({hasText:'At the hub'}).locator('dd').textContent()
+  const amount=values.reduce((a,b)=>a+b,0).toLocaleString('en-US')
+  assert.equal(atHub,amount)
+  assert.ok((await page.locator('.bar .mu').innerText()).includes(amount))
 })

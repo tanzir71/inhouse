@@ -1,5 +1,6 @@
 import {html,button,notify,badge,metrics,jump,line,panel,nothing} from '../../ui/view.js'
 import {shell,denied} from '../../ui/shell.js'
+import {movement} from '../../ui/charts.js'
 import {grid} from '../../ui/table.js'
 import {dialog} from '../../ui/dialog.js'
 import {tools,ask,col,num,flag,select,input,note,check,search,tabs,datePlus,includes} from '../../ui/forms.js'
@@ -77,8 +78,14 @@ export async function leave(ctx){
   const {people,rows}=reply.result,staff=new Map(people.map(p=>[p.id,p.name]))
   const add=()=>ask(ctx,'Ask for leave',html`${select('kind','Reason',['holiday','family','sick','other'])}${input('from','From',datePlus(ctx,1),'date')}${input('to','Through',datePlus(ctx,1),'date')}${note('Note','note','',false)}`,'Send request','visits.ask_leave',d=>Object.fromEntries(d))
   const decide=(r,yes)=>ask(ctx,(yes?'Approve leave for ':'Say no to ')+r.name,html`${line(r.from,r.to)}${yes?select('cover','Who covers',[['','No cover'],...people.filter(p=>p.id!==r.person_id).map(p=>[p.id,p.name])],r.cover):nothing}${note('Your note','note','',false)}`,yes?'Approve':'Say no','visits.approve_leave',d=>({request:r.id,yes,note:d.get('note'),...d.get('cover')?{cover:d.get('cover')}:{}}))
-  const columns=[col('name','Person'),col('from','From'),col('to','Through'),col('kind','Why'),col('note','Note'),col('cover','Who covers',r=>staff.get(r.cover)||'Unassigned'),col('state','Decision',r=>r.state==='asked'?html`${button('Say no',()=>decide(r,false),'s')} ${button('Approve',()=>decide(r,true),'s p')}`:badge(r.state==='yes'?'Approved':'Declined'))]
-  return shell(ctx,{title:'Leave',hint:rows.filter(r=>r.state==='asked').length+' waiting for you',actions:[jump('/visits/routes','Move shops','bt'),button('Ask for leave',add,'p')],body:grid({rows,columns,query:ctx.route.query,caption:'Leave requests',roomy:true})})
+  const columns=[col('name','Person'),col('from','From'),{key:'days',label:'Days',numeric:true,value:r=>1+(Date.parse(r.to)-Date.parse(r.from))/86400000},col('to','Through'),col('kind','Why'),col('note','Note'),col('cover','Who covers',r=>staff.get(r.cover)||'Unassigned'),col('state','Decision',r=>r.state==='asked'?html`${button('Say no',()=>decide(r,false),'s')} ${button('Approve',()=>decide(r,true),'s p')}`:badge(r.state==='yes'?'Approved':'Declined'))]
+  return shell(ctx,{title:'Leave',hint:rows.filter(r=>r.state==='asked').length+' waiting for you',actions:[jump('/visits/routes','Move shops','bt'),button('Ask for leave',add,'p')],body:html`
+    ${movement('Leave requests',[
+      ['Waiting',rows.filter(r=>r.state==='asked').length],
+      ['Approved',rows.filter(r=>r.state==='yes').length],
+      ['Declined',rows.filter(r=>r.state==='no').length]
+    ],number)}
+    ${grid({rows,columns,query:ctx.route.query,caption:'Leave requests',roomy:true})}`})
 }
 export async function tickets(ctx){
   const q=ctx.route.query,res=await ctx.act('visits.list_tickets',q.has('state')?{state:q.get('state')}:{})
