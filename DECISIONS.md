@@ -4,7 +4,13 @@
 
 TypeScript on Node.js LTS and PostgreSQL are the primary server stack. Some organizations exclude PHP from their environments. Keep the main server, jobs, CLI, packaging, recovery and verification independent of PHP. The original PHP/SQLite development build is a separate option for small startups at a later date. Its verification results do not establish readiness for enterprise deployments.
 
-Preserve the current features, approvals, action names, company boundary, operator tasks and static demo. Keep new product work for the next milestone. Document measured capacity and remaining limitations before making deployment claims.
+The migration is complete. Preserve approvals, action names, the company boundary, operator tasks and static demo. Document measured capacity and remaining limitations before making deployment claims.
+
+## Delivery order
+
+Finish the full version 1 feature set across all six tools and shared surfaces first. The [build plan](BUILD.md) starts with shop and customer features. Carry unfinished implementation forward across as many blocks as needed. Record implemented work separately from verified work.
+
+Keep required permissions, privacy rules, approvals, logging and retry behavior in the feature implementation. Defer dedicated hardening, testing and quality gates until every in-scope feature is implemented. The enterprise pilot, release decision and optional startup build follow separately. Earlier verification results apply to the revisions that were exercised.
 
 ## Initial build
 
