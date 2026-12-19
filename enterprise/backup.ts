@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { mkdir, open, readdir, readFile, writeFile } from 'node:fs/promises'
+import { mkdir, open, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { basename, join, resolve } from 'node:path'
 import type { Context } from './actions.js'
 import { intact } from './audit.js'
@@ -24,19 +24,34 @@ async function counts(db: Database) {
   for (const t of await tables(db)) result[t] = await db.value('SELECT count(*) FROM ' + identifier(t))
   return result
 }
-export async function snapshot(db: Database, folder: string, id: string) {
+// File I/O and a separate MVCC reader can leave the caller idle for
+// longer than PostgreSQL's transaction timeout. Check progress without
+// relaxing the timeout for stalled operations.
+function heartbeat(...connections: Database[]) {
+  let last = performance.now()
+  return async () => {
+    if (performance.now() - last < 10000) return
+    for (const db of connections) await db.value('SELECT 1')
+    last = performance.now()
+  }
+}
+
+export async function snapshot(db: Database, folder: string, id: string, caller?: Database) {
+  const progress = caller ? heartbeat(caller, db) : heartbeat(db)
   const files: Record<string, string> = {},
     totals: Record<string, number> = {}
-  if (!(await intact(db))) bad('Check the activity log before making a backup.')
+  if (!(await intact(db, progress))) bad('Check the activity log before making a backup.')
   await mkdir(join(folder, 'files'), { mode: 0o700, recursive: true })
   const hash = createHash('sha256')
   const handle = await open(join(folder, 'rows.enc'), 'wx', 0o600)
   let bytes = 0
   try {
     for (const table of await tables(db)) {
+      await progress()
       totals[table] = 0
       await db.sql('DECLARE batches NO SCROLL CURSOR FOR SELECT * FROM ' + identifier(table))
       for (;;) {
+        await progress()
         const rows = await db.all('FETCH 128 FROM batches')
         if (!rows.length) break
         const line = db.seal(encode({ table, rows })) + '\n'
@@ -47,6 +62,7 @@ export async function snapshot(db: Database, folder: string, id: string) {
         if (table === 'file')
           for (const row of rows) {
             if (!row.path) continue
+            await progress()
             if (!fileName.test(row.path)) bad('Invalid stored file.')
             const data = await storedBytes(row)
             if (!equal(digest(data), row.sha256)) bad('Check the stored file hashes.')
@@ -76,28 +92,43 @@ export async function snapshot(db: Database, folder: string, id: string) {
   })
   return { backup: id, counts: totals, bytes }
 }
+// The caller already holds a connection. Avoid a queue of simultaneous
+// exports each holding the last connection needed for its read snapshot.
+export async function snapshotSlot(db: Database) {
+  if (!(await db.tryLock('backup snapshot'))) bad('Another backup is in progress. Try again when it finishes.')
+}
+
 export async function backup(db: Database, _insideAction = false, note = '') {
   const id = uid(),
     folder = join(storage, 'backups', id)
-  // A separate MVCC snapshot keeps the action transaction writable.
-  const result = await db.store.transaction((reader) => snapshot(reader, folder, id), {
-    readOnly: true,
-    retries: 0,
-  })
-  const copy = await readSnapshot(db,folder)
-  if (copy.restored !== id || encode(copy.counts) !== encode(result.counts)) bad('The backup did not match the saved counts.')
-  await db.add('backup', {
-    note,
-    id,
-    at: now(),
-    path: id,
-    bytes: result.bytes,
-    opened: 1,
-    counted: encode(result.counts),
-  })
-  return result
+  await snapshotSlot(db)
+  await mkdir(join(storage, 'backups'), { mode: 0o700, recursive: true })
+  await mkdir(folder, { mode: 0o700 })
+  try {
+    // A separate MVCC snapshot keeps the action transaction writable.
+    const result = await db.store.transaction((reader) => snapshot(reader, folder, id, db), {
+      readOnly: true,
+      retries: 0,
+    })
+    const copy = await readSnapshot(db, folder)
+    if (copy.restored !== id || encode(copy.counts) !== encode(result.counts)) bad('The backup did not match the saved counts.')
+    await db.add('backup', {
+      note,
+      id,
+      at: now(),
+      path: id,
+      bytes: result.bytes,
+      opened: 1,
+      counted: encode(result.counts),
+    })
+    return result
+  } catch (error) {
+    // Only remove the new directory created exclusively by this attempt.
+    await rm(folder, { recursive: true, force: true })
+    throw error
+  }
 }
-export async function readSnapshot(db: Database, from: string, target?: string) {
+export async function readSnapshot(db: Database, from: string, target?: string, progress = heartbeat(db)) {
   const { body, mac } = decode(await readFile(join(from, 'manifest.json'), 'utf8'))
   if (!equal(db.hash('backup', body), mac)) bad('The backup does not match these keys.')
   const manifest = decode(body)
@@ -107,6 +138,7 @@ export async function readSnapshot(db: Database, from: string, target?: string) 
     hash = createHash('sha256')
   try {
     for await (const line of file.readLines()) {
+      await progress()
       hash.update(line + '\n')
       const { table, rows } = decode(db.open(line))
       if (!Object.hasOwn(totals, table)) bad('Unknown table in backup.')
@@ -134,6 +166,7 @@ export async function readSnapshot(db: Database, from: string, target?: string) 
   if (!equal(hash.digest('hex'), manifest.database) || encode(totals) !== encode(manifest.counts))
     bad('The database has changed since the backup.')
   for (const [filename, sum] of Object.entries(manifest.files)) {
+    await progress()
     if (!fileName.test(filename)) bad('Invalid backup file.')
     const data = Buffer.from(db.open(await readFile(join(from, 'files', filename), 'utf8')), 'base64')
     if (digest(data) !== sum) bad('One of the files did not match the backup.')
@@ -141,7 +174,7 @@ export async function readSnapshot(db: Database, from: string, target?: string) 
   }
   return { restored: manifest.id, counts: totals }
 }
-export async function restore(store: Store, from: string, target: string) {
+export async function restore(store: Store, from: string, target: string, caller?: Database) {
   target = resolve(target)
   if (
     (
@@ -154,14 +187,18 @@ export async function restore(store: Store, from: string, target: string) {
     bad('Restore into an empty private folder.')
   return store.transaction(
     async (db) => {
+      const progress = caller ? heartbeat(caller, db) : heartbeat(db)
       await db.lock('install')
       if (Object.values(await counts(db)).some((n) => n !== 0))
         bad('Restore into an empty, migrated PostgreSQL database.')
+      // Reject incomplete exports before writing anything to the empty
+      // destination. Revalidate while loading in case the source changes.
+      await readSnapshot(db, from, undefined, progress)
       await prepareStorage(target)
       await db.sql('SET CONSTRAINTS ALL DEFERRED')
-      const data = await readSnapshot(db, from, target)
+      const data = await readSnapshot(db, from, target, progress)
       await db.sql('SET CONSTRAINTS ALL IMMEDIATE')
-      if (!(await intact(db)) || encode(await counts(db)) !== encode(data.counts))
+      if (!(await intact(db, progress)) || encode(await counts(db)) !== encode(data.counts))
         bad('The restored database did not match the backup.')
       for (const r of await db.all(
         "SELECT table_name,column_name FROM information_schema.columns WHERE table_schema='public' AND is_identity='YES'",
@@ -202,6 +239,13 @@ export async function restore(store: Store, from: string, target: string) {
       await writeFile(join(target, 'recovery-starter.txt'), starter + '\n', { mode: 0o600, flag: 'wx' })
       await db.set('nightly_backup',{enabled:false})
       await db.sql('UPDATE shop_news SET is_on=0')
+      await db.sql('UPDATE shop_news_sent SET gave_up_at=?,next_at=NULL WHERE arrived_at IS NULL AND gave_up_at IS NULL', [now()])
+      // A previously sent WhatsApp message would otherwise enqueue new SMS
+      // work at the first follow-up tick, bypassing the cancelled queue.
+      await db.sql(`UPDATE message SET state='needs_person' WHERE way='out'
+        AND (state='waiting' OR (channel='WhatsApp' AND state='sent'))`)
+      await db.sql(`UPDATE buy_order SET state='not_sent',version=version+1 WHERE state='asked'
+        AND id IN (SELECT buy_order_id FROM delivery_queue WHERE sent_at IS NULL)`)
       await db.sql('UPDATE delivery_queue SET tries=5,failed_at=?,body=? WHERE sent_at IS NULL', [now(),db.seal('')])
       await db.sql("UPDATE approval SET state='taken_back' WHERE state='waiting'")
       await db.sql("UPDATE shop_batch_review SET decision='declined' WHERE decision IS NULL")
@@ -223,6 +267,7 @@ export async function restoreBackup(c: Context) {
       store,
       join(storage, 'backups', b.id),
       join(storage, 'restored-' + uid()),
+      c.db,
     )
     return { counts, restored, directory: basename(destination),before:before.backup }
   } finally {

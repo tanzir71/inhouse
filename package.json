@@ -14,6 +14,7 @@
     "inhouse": "node out/enterprise/main.js",
     "worker": "node out/enterprise/main.js worker",
     "test": "npm run build:server && node --test --test-concurrency=1 tests/enterprise/index.mjs tests/enterprise/core.mjs tests/enterprise/package.mjs tests/pages/journeys.mjs",
+    "test:scale": "npm run build:server && node tests/enterprise/scale.mjs 2 && node tests/enterprise/scale.mjs 6 && node tests/enterprise/scale.mjs 6 sustained && node --test tests/enterprise/disaster.mjs",
     "test:screens": "node tools/build.mjs && node tests/pages/screens.mjs",
     "test:accessibility": "node tools/build.mjs && node tests/pages/accessibility.mjs",
     "test:journeys": "npm run build && node --test tests/pages/journeys.mjs",

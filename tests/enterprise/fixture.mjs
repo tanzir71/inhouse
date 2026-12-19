@@ -16,7 +16,7 @@ const docker = (args, input, env = process.env) =>
     stdio: ['pipe', 'pipe', 'pipe'],
     timeout: 120000,
   }).trim()
-export async function fixture(t) {
+export async function fixture(t, { disk = false } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'inhouse-postgres-'))
   const name = 'inhouse-test-' + randomBytes(8).toString('hex')
   const env = {
@@ -32,8 +32,7 @@ export async function fixture(t) {
       '-d',
       '--name',
       name,
-      '--tmpfs',
-      '/var/lib/postgresql/data:rw',
+      ...(disk ? [] : ['--tmpfs', '/var/lib/postgresql/data:rw']),
       '-p',
       '127.0.0.1::5432',
       '-e',

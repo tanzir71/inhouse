@@ -80,7 +80,7 @@ async function stillCurrent(db: Database, job: Row, to: Row, text: string) {
   return true
 }
 
-export async function sendDue(store: Store, n = 100) {
+export async function sendDue(store: Store, n = 100, send = deliver) {
   for (let i = 0; i < n; i++) {
     const job = await store.transaction(async db => {
       const row = await db.one(
@@ -114,7 +114,7 @@ export async function sendDue(store: Store, n = 100) {
     if (job.skipped) continue
     let ok = false
     try {
-      ok = await deliver(job.to, job.text, job.row.id)
+      ok = await send(job.to, job.text, job.row.id)
     } catch {
       console.error('The sender could not deliver a queued message.')
     }

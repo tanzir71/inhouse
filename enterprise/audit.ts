@@ -22,10 +22,11 @@ import type { Database } from './database.js'
 function chainHash(db: Database, { undone_by, hash, ...entry }: Row) {
   return db.hash('chain', encode(canonical(entry)))
 }
-export async function intact(db: Database) {
+export async function intact(db: Database, progress?: () => Promise<void>) {
   let prev = '',
     n = 0
   for (;;) {
+    await progress?.()
     const rows = await db.all('SELECT * FROM log WHERE n>? ORDER BY n LIMIT 256', [n])
     for (const r of rows) {
       if (r.n !== ++n || prev !== r.prev_hash || !equal(chainHash(db, r), r.hash)) return false

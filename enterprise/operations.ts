@@ -7,7 +7,7 @@ import { can, personnel } from './access.js'
 import { act } from './actions.js'
 import { protectOwner } from './actions/access.js'
 import { intact } from './audit.js'
-import { readSnapshot, snapshot } from './backup.js'
+import { readSnapshot, snapshot, snapshotSlot } from './backup.js'
 import { type Row, ActionError, catalog, contract, digest, encode, now, storage, token, uid } from './core.js'
 import { type Database, company } from './database.js'
 import { transfer } from './files.js'
@@ -105,7 +105,8 @@ async function probe(db: Database, part: string | null, scratch: string) {
   )
   let saved: Row | undefined
   await check('backup', 'A backup can be created', async () => {
-    saved = await db.store.transaction((reader) => snapshot(reader, scratch, uid()), {
+    await snapshotSlot(db)
+    saved = await db.store.transaction((reader) => snapshot(reader, scratch, uid(), db), {
       readOnly: true,
       retries: 0,
     })

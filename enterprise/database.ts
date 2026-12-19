@@ -44,7 +44,11 @@ export class Store {
     for (let attempt = 0; ; attempt++) {
       if (this.pool.waitingCount >= this.pool.options.max * 4)
         throw Object.assign(new Error('Database queue is full.'), { code: 'POOL_BUSY' })
-      const client = await this.pool.connect()
+      const client = await this.pool.connect().catch(error => {
+        // pg-pool reports an expired queue wait without a PostgreSQL error code.
+        if (error.message === 'timeout exceeded when trying to connect') error.code = 'POOL_BUSY'
+        throw error
+      })
       let broken = false
       try {
         await client.query(options.readOnly ? 'BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY' : 'BEGIN')

@@ -214,10 +214,11 @@ export async function httpServer(store: Store) {
     const requestId = uid()
     res.setHeader('X-Request-Id', requestId)
     const started = performance.now()
+    let operation = 'other'
     res.once('finish', () => {
       const ms = Math.round(performance.now() - started)
       if (ms >= 2000) console.warn(JSON.stringify({
-        event: 'slow_request', requestId, ms, status: res.statusCode,
+        event: 'slow_request', operation, requestId, ms, status: res.statusCode,
         connections: store.pool.totalCount, waiting: store.pool.waitingCount,
       }))
     })
@@ -234,6 +235,12 @@ export async function httpServer(store: Store) {
         host = h.host ?? '',
         url = new URL(req.url ?? '/', 'http://localhost'),
         path = url.pathname.slice(1)
+      // Log fixed routes and catalog names only. Paths, links and inputs can carry private data.
+      if (['healthz', 'api/context', 'api/upload', 'api/send', 'api/sign-in', 'api/sign-out', 'api/can', 'api/act', 'mcp'].includes(path))
+        operation = path
+      else if (path.startsWith('api/file/')) operation = 'api/file'
+      else if (path.startsWith('api/passkey/')) operation = 'api/passkey'
+      else if (method === 'GET' || method === 'HEAD') operation = 'page'
       if (path === 'healthz' && method === 'GET')
         return reply({ ok: (await store.transaction((db) => db.value('SELECT 1'))) === 1 })
       if (origin ? host !== new URL(origin).host : !/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(host))
@@ -340,6 +347,8 @@ export async function httpServer(store: Store) {
         }
         if (!body || typeof body !== 'object' || Array.isArray(body)) bad('Send named fields.')
       }
+      if (path === 'api/act' && typeof body.action === 'string' && Object.hasOwn(catalog(), body.action))
+        operation = body.action
       if (path === 'mcp') {
         const [status, result] = await store.transaction((db) => rpc(db, auth, body, h))
         if (status === 401) res.setHeader('WWW-Authenticate', 'Bearer realm="Inhouse"')
@@ -376,7 +385,7 @@ export async function httpServer(store: Store) {
       if (e instanceof ActionError)
         return reply(e.answer, e.answer.code === 'not_found' ? 404 : e.answer.code === 'not_allowed' ? 403 : 400)
       const code = typeof e.code === 'string' && /^[A-Z0-9_]{2,32}$/.test(e.code) ? e.code : 'UNEXPECTED'
-      console.error(JSON.stringify({ event: 'request_failed', requestId, code, waiting: store.pool.waitingCount }))
+      console.error(JSON.stringify({ event: 'request_failed', operation, requestId, code, waiting: store.pool.waitingCount }))
       if (['POOL_BUSY','55P03','57014','40001','40P01','53300'].includes(code)) {
         res.setHeader('Retry-After', '3')
         return reply({ ok: false, code: 'busy', requestId, say: 'The server is busy. Try the same request again shortly.' }, 503)
