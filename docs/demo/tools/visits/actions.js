@@ -110,7 +110,7 @@ function shops(ctx){
   const rows=ctx.rows('shop').filter(s=>byArea(ctx,s))
   const count=new Map()
   for(const row of rows){const key=normalized(row.name);count.set(key,(count.get(key)||0)+1)}
-  const matches=rows.filter(s=>(!i.text||normalized([s.name,s.address,s.owner,s.phone].join(' ')).includes(normalized(i.text)))&&
+  const matches=rows.filter(s=>(!i.text||normalized([s.id,s.name,s.address,s.owner,s.phone].join(' ')).includes(normalized(i.text)))&&
     (!i.doubles||count.get(normalized(s.name))>1)&&(!i.not_seen_days||(visits.get(s.id)?.day??'')<date(ctx,-i.not_seen_days)))
   return {total:matches.length,rows:matches.slice((i.page-1)*100,i.page*100).map(s=>({...s,last:s.last??visits.get(s.id)?.day,similar:count.get(normalized(s.name))>1}))}
 }
@@ -135,21 +135,24 @@ function join(ctx){
 }
 function visit(ctx){
   const r=ctx.rows('visit').find(v=>v.shop===ctx.input.shop&&v.person_id===me(ctx)&&v.state==='planned'&&row(ctx,'route',v.route).day===v.day)
+  if(!r&&ctx.who.link&&ctx.rows('visit').some(v=>v.shop===ctx.input.shop&&v.route===ctx.who.link.record))refuse('conflict','This visit has already changed.')
   if(!r)missing()
   return r
 }
 function arrive(ctx){
   const {place,at,open}=ctx.input,r=ctx.record,s=row(ctx,'shop',r.shop)
-  if(r.started)bad('You already checked in here.')
+  if(r.started)refuse('conflict','You already checked in here.',{theirs:r})
   const known=[s.lat,s.lng,place.lat,place.lng].every(Number.isFinite)
   const metres=known?Math.round(distance(s,place)):null
   const flags=checkIn({metres:metres??0,accuracy:place.accuracy_m??9999})
-  const version=newest(ctx,r.kind)
+  const version=newest(ctx,r.kind,ctx.input.version)
+  if(version.state==='draft'||!version.from||version.from>date(ctx))bad('Choose published steps.')
   const saved=ctx.put('visit',{id:r.id,metres,flags,started:at,step_version:version.number,why:place.why??'',open,state:open==='open'?'planned':'missed'})
   return {id:saved.id,metres,flags,number:version.number}
 }
 function save(ctx){
   const r=ctx.record,i=ctx.input
+  if(r.started&&(i.started!==r.started||i.version!==r.step_version))refuse('conflict','This visit started with different steps or a different time.',{theirs:r})
   if(r.kind!==i.kind||r.step_version!==i.version||!r.started||i.started!==r.started||Date.parse(i.ended)<Date.parse(i.started))bad('Use the steps and time from check-in.')
   const version=newest(ctx,i.kind,i.version),photos=i.photos??[]
   for(const step of version.steps){

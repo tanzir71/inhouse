@@ -1,6 +1,6 @@
 import {unique,stock,move,bad} from './buy.js'
 import {after,day} from '../../core/clock.js'
-import {missing} from '../../core/schema.js'
+import {missing,refuse} from '../../core/schema.js'
 const named=(ctx,table,id)=>ctx.state.tables[table].find(s=>s.id===id&&s.company===ctx.who.company&&!s.closed)??missing()
 const countRows=(ctx,id)=>ctx.rows('count_line').filter(l=>l.count===id)
 function balances(ctx){
@@ -53,12 +53,13 @@ function update(ctx,r){
 }
 function save(ctx){
   const {count,shelf,lines}=ctx.input,r=ctx.get('stock_count',count)
-  if(!r.who.includes(ctx.who.id)||r.state==='settled')missing()
+  if(!r.who.includes(ctx.who.id))missing()
+  if(r.state==='settled')refuse('conflict','This count has closed.',{theirs:r})
   unique(lines.map(l=>l.id))
   for(const l of lines){
     const line=ctx.get('count_line',l.id)
-    if(line.count!==count||line.shelf!==shelf||line.second!=null||line.how||line.first!=null&&!line.gap)missing()
-    if(line.first!=null&&line.by===ctx.who.id)bad('Someone else must count this shelf again.')
+    if(line.count!==count||line.shelf!==shelf)missing()
+    if(line.second!=null||line.how||line.first!=null&&(!line.gap||line.by===ctx.who.id))refuse('conflict','A count for this shelf was already saved.',{theirs:r})
     if(!Number.isSafeInteger(l.cases)||l.cases<0||!Number.isSafeInteger(l.loose??0)||l.loose<0||l.loose>=line.per_case)bad('Enter whole cases and fewer loose pieces than a full case.')
     const qty=l.cases+(l.loose??0)/line.per_case
     const gap=qty-line.books-(line.book_loose??0)/line.per_case

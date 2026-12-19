@@ -1,3 +1,4 @@
+import {ask,input,check} from '../../ui/forms.js'
 import {exampleLocation} from '../../ui/location.js'
 import {html,nothing,notify,button,jump,line,badge} from '../../ui/view.js'
 import {shell,denied} from '../../ui/shell.js'
@@ -80,6 +81,10 @@ export async function orderPage(ctx){
   const reply=await ctx.act('parcels.track',{parcel:id,show:'history'})
   if(!reply.ok)return denied(ctx,'parcels.track',reply.say)
   const {parcel:p,history}=reply.result
+  const markPaid=()=>ask(ctx,'Confirm advance payment',html`${line('Parcel',p.id)}${line('Payment',ctx.firm.currency+' '+money(p.cash,true))}
+    <p>The rider will collect nothing after their phone syncs. If the rider is already out, tell them to refresh before delivery.</p>
+    ${input('reference','Payment reference')}${check('received','I checked that the full amount arrived.',false,true)}`,'Confirm receipt','parcels.mark_paid',
+    d=>({parcel:p.id,amount:p.cash,reference:d.get('reference')}),null,{seen_version:p.version})
   const msg=await ctx.act('parcels.list_messages',{parcel:id})
   const messages=msg.result?.messages??[]
   const save=async event=>{
@@ -106,7 +111,8 @@ export async function orderPage(ctx){
       ${line('From',p.merchant_name)}${line('Shop number',p.their_number)}${line('Tries used',p.tries+' of 3')}${button('Trace parcel',()=>trace(ctx,p),'s')}</div>
       ${p.receipt?line('Return',p.receipt.received_at?'Received':p.receipt.answer==='yes'?'Shop approved':p.receipt.answer==='no'?'Declined':'Waiting for shop'):nothing}
       ${p.issue?line('Last decision',p.issue.answer.replaceAll('_',' ')+' · '+money(p.issue.cost??0)):nothing}
-      <div class="bh"><b>Cash to collect</b><span class="sp"></span><b>KES ${money(p.cash)}</b></div>
+      <div class="bh"><b>Cash to collect</b><span class="sp"></span><b>${ctx.firm.currency} ${money(p.paid?0:p.cash)}</b></div>
+      ${p.paid?line('Paid in advance',money(p.cash)):p.cash&&!['cancelled','returned','returning','delivered'].includes(p.status)?button('Record advance payment',markPaid,'s'):nothing}
       <div class="pad">${line('To '+p.merchant_name,money(p.cash-p.price))}${line('Delivery, weight and cash fee',money(p.price,true))}${line('Return fee','KES 140')}</div></section>
     <section><div class="bh"><b>To the customer</b></div>
     ${exampleLocation(ctx)}<form id="order-edit" class="pad" @submit=${save}>${['recipient','phone','address','area','note','contents','weight_g'].map(k=>field(k,p))}</form>

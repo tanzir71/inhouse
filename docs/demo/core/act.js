@@ -188,7 +188,7 @@ export function createActions({store,contracts,handlers}){
       if(error instanceof ActionError)reply=error.reply
       else if(error instanceof RangeError)reply={ok:false,code:'bad_input',say:error.message}
       else {console.error(error);reply={ok:false,code:'failed',say:'Nothing changed. Try again.'}}
-      if(!options.dry_run&&actor?.link&&reply.code==='conflict'&&['parcels.record_try','visits.save_visit','plan.save_count'].includes(name)){
+      if(!options.dry_run&&actor?.link&&reply.code==='conflict'&&['parcels.record_try','visits.check_in','visits.save_visit','plan.save_count'].includes(name)){
         const id=randomId()
         const conflicts=state.tables.edit_conflict??=[]
         conflicts.push({id,company:who.company,who:who.id,action:name,at:state.now,phone:raw,saved:reply.theirs?{version:reply.theirs.version,state:reply.theirs.state??reply.theirs.status}:{note:reply.say}})

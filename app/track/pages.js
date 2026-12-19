@@ -128,7 +128,11 @@ function one(ctx,row,base){
     </div>
     <ol class="progress-steps">${['Picked up','At the hub','Out for delivery','Delivered'].map((label,i)=>html`<li class=${i<step?'reached':''}>${label}</li>`)}</ol>
     <div class="track-grid">
-      <section class="track-receipt"><h2>${delivered?'Receipt':'Have ready'}</h2>${row.to_pay!=null?html`<strong>${ctx.firm.currency??'KES'} ${money(row.to_pay)}</strong>`:nothing}<p>${delivered?'Recorded at the door.':'Cash or mobile money, at the door.'}</p>
+      <section class="track-receipt"><h2>${delivered?'Receipt':'Have ready'}</h2>${row.to_pay!=null?html`<strong>${ctx.firm.currency??'KES'} ${money(row.to_pay)}</strong>`:nothing}<p>${row.paid_before?'Payment confirmed before delivery. Nothing to collect.':delivered?'Recorded at the door.':row.to_pay===0?'Nothing to collect.':'Cash or mobile money, at the door.'}</p>
+        ${!delivered&&row.mobile_money&&row.to_pay>0?html`<h3>Pay the courier before delivery</h3>
+          ${line('Mobile money',row.mobile_money)}${line('Reference',row.number)}
+          <p>${ctx.demo?'Made-up details. Do not send money.':'Use the reference above in your mobile money app. The amount due changes once the courier confirms receipt.'}</p>
+          ${button('Check payment',ctx.refresh,'s')}`:nothing}
         ${row.contents?line('Inside',row.contents):nothing}
         ${row.signature?line('Signed by',row.signature):nothing}
         ${row.photo&&ctx.readFile?button('Open proof',async()=>{

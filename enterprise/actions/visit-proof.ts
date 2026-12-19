@@ -1,6 +1,6 @@
 import { can } from '../access.js'
 import { Context } from '../actions.js'
-import { type Row, bad, catalog, decode, denied, encode, fields, missing, now } from '../core.js'
+import { type Row, bad, catalog, decode, denied, encode, fail, fields, missing, now } from '../core.js'
 import { type Database } from '../database.js'
 import { payDate, timestamp } from '../dates.js'
 import { photoPrint, privateFile, usedBefore } from '../files.js'
@@ -214,14 +214,20 @@ export async function recordVisit(c: Context): Promise<Row> {
     (await db.one(
       "SELECT v.* FROM visit v JOIN route r ON v.route_id=r.id AND v.planned_on=r.scheduled\n        WHERE v.shop_id=? AND v.person_id=? AND v.state='planned' AND (?::text IS NULL OR v.route_id=?) ORDER BY v.planned_on LIMIT 1",
       [s.id, id, link?.about_id ?? null, link?.about_id ?? null],
-    )) ?? missing()
+    ))
+  if (!r) {
+    const prior=link && await db.one('SELECT id,state,started_at,steps_version FROM visit WHERE shop_id=? AND route_id=? AND person_id=? ORDER BY planned_on DESC LIMIT 1',[s.id,link.about_id,id])
+    if (prior) fail('conflict','This visit has already changed.',{theirs:prior})
+    missing()
+  }
   c.guard(defaults(r, { place_id: s.place_id }))
   c.version(r)
   if (c.name === 'visits.check_in') {
     if (r.started_at) {
-      bad('You already checked in here.')
+      fail('conflict','You already checked in here.',{theirs:fields(r,['id','state','started_at','steps_version'])})
     }
-    steps = (await liveVisitSteps(db, r.kind_id)) ?? missing()
+    steps = (await liveVisitSteps(db, r.kind_id, i.version??null)) ?? missing()
+    if (steps.state==='draft'||!steps.from||steps.from>await payDate(db)) bad('Choose published steps.')
     p = i.place
     coords = knownPlace(p) ? fields(p, ['lat', 'lng']) : []
     metres = coords && knownPlace(s) ? Math.trunc(Number(roundMoney(Rules.distance(s, p))) || 0) : null
@@ -247,6 +253,8 @@ export async function recordVisit(c: Context): Promise<Row> {
     )
     return defaults({ metres, flags }, { id: r.id, number: steps.number })
   }
+  if (r.started_at && (r.started_at!==i.started || r.steps_version!==i.version))
+    fail('conflict','This visit started with different steps or a different time.',{theirs:fields(r,['id','state','started_at','steps_version'])})
   if (
     !r.started_at ||
     r.started_at !== i.started ||

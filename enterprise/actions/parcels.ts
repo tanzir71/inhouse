@@ -106,6 +106,7 @@ export async function parcels(c: Context): Promise<any> {
       return await messages(c)
     case 'make_links':
     case 'open_tracking_link':
+    case 'public_page':
     case 'track_number':
     case 'send_track_code':
     case 'open_with_code':
@@ -775,12 +776,13 @@ export async function editOrder(c: Context): Promise<any> {
   } else if (c.name === 'parcels.mark_paid') {
     if (
       merchant ||
-      p.paid_first ||
+      p.paid_first || !p.cash || !i.reference.trim() ||
       p.cash !== i.amount ||
-      values(['cancelled', 'delivered', 'returned']).includes(p.status)
+      values(['cancelled', 'delivered', 'returned','returning']).includes(p.status)
     ) {
       bad('Check the unpaid amount before marking this as paid.')
     }
+    c.guard(p,i.amount)
     await c.update('parcel', p.id, { paid_first: 1, paid_reference: i.reference })
   } else {
     if (values(['cancelled', 'delivered', 'returned', 'returning']).includes(p.status)) {

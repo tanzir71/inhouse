@@ -95,6 +95,11 @@ export async function trackingView(c: Context, p: Row, mode: string): Promise<an
     result.contents = p.contents
   }
   if (page) result.brand = publicShop(page)
+  if (show.amount && !['cancelled','returned','returning'].includes(p.status)) {
+    result.paid_before=!!p.paid_first
+    if (p.status==='delivered' && p.paid_first) result.to_pay=p.cash
+    if (p.status!=='delivered' && result.to_pay>0) result.mobile_money=(await db.setting('courier_page',{})).mobile_money
+  }
   if (p.status === 'delivered' && show.returns) {
     const request = await db.one('SELECT answer,received_at FROM return_ask WHERE parcel_id=?',[p.id])
     result.returns = returnWindow(p.done_at,page?.return_days,now(),request)
@@ -264,6 +269,11 @@ export async function tracking(c: Context): Promise<any> {
   }
   if (!!nonempty(c.options.dry_run)) {
     denied('Open the customer page to continue.')
+  }
+  if (c.name === 'parcels.public_page') {
+    const shop=i.shop?await db.one('SELECT * FROM merchant_page WHERE address=?',[i.shop]):null
+    const page=await db.setting('courier_page',null)
+    return {courier:page?fields(page,['name','colour','phone','logo']):null,shop:shop?publicShop(shop):null}
   }
   if (c.name === 'parcels.track_number') {
     return await trackNumbers(c)

@@ -148,6 +148,8 @@ function courierPage(ctx){
   if(ctx.who.merchant||ctx.who.key||ctx.who.assistant||ctx.options.via!=='page')missing()
   const fields={...ctx.input}
   if(!fields.name.trim()||fields.name.length>60||!/^#[a-f0-9]{6}$/i.test(fields.colour))invalid('Choose a name and colour.')
+  fields.mobile_money=fields.mobile_money?.trim()||''
+  if(fields.mobile_money&&!/^\+?[\d ()-]{5,26}$/.test(fields.mobile_money))invalid('Enter a mobile money number.')
   applyMark(ctx,fields)
   return ctx.put('courier_page',{id:ctx.who.company,...fields})
 }

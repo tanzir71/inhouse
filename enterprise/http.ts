@@ -91,6 +91,7 @@ async function pageContext(db: Database, auth: Auth, shop: string | null) {
     }
   }
   const firm = await company(db)
+  if (firm.courier && (!user || user.merchant)) firm.courier=fields(firm.courier,['name','colour','phone','logo'])
   if (user) firm.tiles = await db.setting('map_tiles')
   const result: Row = { ok: true, firms: [firm], user, csrf: csrf(db, auth.session ?? '') }
   if (shop) {

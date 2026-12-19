@@ -36,6 +36,11 @@ export function presentation(ctx,row,mode){
     }
     if(brand?.show?.contents)visible.contents=row.contents
     if(brand?.show?.amount===false)delete visible.to_pay
+    if(brand?.show?.amount!==false&&!['cancelled','returned','returning'].includes(row.status)){
+      visible.paid_before=!!row.paid
+      if(row.status==='delivered'&&row.paid)visible.to_pay=row.cash
+      if(row.status!=='delivered'&&visible.to_pay>0)visible.mobile_money=ctx.state.tables.courier_page?.find(p=>p.id===row.company&&!p.closed)?.mobile_money
+    }
     visible.brand=brand
   }
   return visible
@@ -118,6 +123,12 @@ function feedback(table){
   }}
 }
 export const trackingActions={
+  'parcels.public_page':{run:({state,input,who})=>{
+    const id=who.company??state.firm?.id??'tandem'
+    const page=state.tables.courier_page?.find(p=>p.company===id&&!p.closed)
+    const shop=input.shop?branding(state.tables.shop_page?.find(p=>p.company===id&&p.address===input.shop&&!p.closed)):null
+    return {courier:page?{name:page.name,phone:page.phone,colour:page.colour,logo:page.logo,...who.grants?.length?{mobile_money:page.mobile_money}:{}}:null,shop}
+  }},
   'parcels.open_tracking_link':{lookup:customer,run:ctx=>({number:ctx.record.id,shop:ctx.record.merchant_name,...customerTrack(ctx)})},
   'parcels.track_number':{run:publicTrack},
   'parcels.send_track_code':{run:sendCode},
@@ -127,8 +138,8 @@ export const trackingActions={
   'parcels.ask_shop':feedback('problem'),
   'parcels.ask_to_return':feedback('return_ask'),
   'parcels.make_links':{run:ctx=>ctx.input.parcels.map(id=>({parcel:id,link:makeLink(ctx,ctx.get('parcel',id))}))},
-  'parcels.mark_paid':{lookup,run:ctx=>{
-    if(ctx.record.paid||ctx.record.cash!==ctx.input.amount)invalid('Check the amount due before marking it paid.')
+  'parcels.mark_paid':{lookup,amount:ctx=>ctx.input.amount,run:ctx=>{
+    if(ctx.who.merchant||ctx.record.paid||!ctx.record.cash||!ctx.input.reference.trim()||['delivered','cancelled','returned','returning'].includes(ctx.record.status)||ctx.record.cash!==ctx.input.amount)invalid('Check the amount due before marking it paid.')
     ctx.put('parcel',{id:ctx.record.id,paid:true,reference:ctx.input.reference})
     return {paid:true}
   }}

@@ -81,7 +81,7 @@ export async function riderPage(ctx){
     }
     const hand=await cachedPage(key+':counted')
     return phone('Hand in cash',base,html`${status}<p>${run.id} · ${delivered} of ${run.stops.length} delivered.</p>
-      <h2>You should have KES ${money(cash_due+mobile)}</h2>
+      <h2>Cash to hand in · ${ctx.firm.currency} ${money(cash_due)}</h2>
       ${line('Cash',money(cash_due))}${line('Mobile money and card',money(mobile))}${line('Coming back',money(came_back))}
       ${hand?html`<p>Your count is saved. The hub counts separately.</p>`:html`<form id="hand-in" @submit=${submit}>${noteFields(cash_due,ctx.route.seeing)}</form>`}`,
       hand?(ctx.demo?jump('/parcels/cash/runs/'+run.id,'Open hub count','cta'):nothing):html`<button class="cta" form="hand-in">Hand to the hub</button>`)
@@ -112,7 +112,7 @@ export async function riderPage(ctx){
       </form>`,html`<button class="cta" form="failed">Save, go to the next stop</button>`)
   }
   const deliver=async()=>{
-    const paid=await dialog({title:'Delivered '+p.id+'?',body:html`<p>${p.recipient} · KES ${money(p.paid?0:p.cash)}</p>
+    const paid=await dialog({title:'Delivered '+p.id+'?',body:html`<p>${p.recipient} · ${ctx.firm.currency} ${money(p.paid?0:p.cash)}</p>
       ${p.cash&&!p.paid?html`<label class="field">Paid by<select name="paid_by"><option value="cash">Cash</option><option value="mobile">Mobile money</option><option value="card">Card</option></select></label>`:'Already paid.'}
       <p>We read your place once when you save.</p>`,yes:'Record delivery',submit:data=>data.get('paid_by')??'prepaid'})
     if(paid)try{await record('delivered',{paid_by:paid,amount:p.paid?0:p.cash})}catch(e){notify(e.message)}
@@ -122,7 +122,7 @@ export async function riderPage(ctx){
     <div class="stop-tools">${ctx.demo?button('Call '+p.recipient.split(' ')[0],()=>notify('Made-up phone number. No call placed.'),'','phone'):
       html`<a class="bt" href=${'tel:'+p.phone}>Call ${p.recipient.split(' ')[0]}</a>`}
       ${button('Directions',()=>dialog({title:'Directions',body:html`<p>${p.address}, ${p.area}</p><p>${p.detail} ${p.landmark} ${p.note}</p>`,yes:'Close'}),'','route')}</div>
-    <div class="collect"><span>Collect</span><strong>KES ${money(p.paid?0:p.cash)}</strong></div>
+    <div class="collect"><span>${p.paid?'Paid in advance':'Collect'}</span><strong>${ctx.firm.currency} ${money(p.paid?0:p.cash)}</strong></div>
     ${line('Parcel',p.id)}${line('From',p.merchant_name)}${line('Inside',p.contents+', '+p.weight_g/1000+' kg')}
     ${p.instructions?line('If out',p.instructions.replaceAll('_',' ')):nothing}${p.answer?line('Shop answer',p.answer.replaceAll('_',' ')):nothing}${p.time?line('Asked for',p.time):nothing}${p.note?line('Note',p.note):nothing}
     ${jump(base+'/install','Add to Home Screen','bt n')}`,html`

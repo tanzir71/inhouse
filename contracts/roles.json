@@ -46,7 +46,7 @@
   "plan.send_orders": 50000000
  },
  "links": {
-  "anyone": ["parcels.track_number", "parcels.send_track_code", "parcels.open_with_code"],
+  "anyone": ["parcels.public_page", "parcels.track_number", "parcels.send_track_code", "parcels.open_with_code"],
   "customer": ["parcels.open_tracking_link", "parcels.track", "parcels.pick_time", "parcels.say_how", "parcels.ask_shop", "parcels.ask_to_return"],
   "rider": ["parcels.list_runs", "parcels.record_try", "parcels.count_cash"],
   "visits": ["visits.list_routes", "visits.check_in", "visits.save_visit", "visits.review_photo", "visits.ask_leave", "visits.change_ticket"],

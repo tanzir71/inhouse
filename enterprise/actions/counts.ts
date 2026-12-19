@@ -1,6 +1,6 @@
 import { can, personnel } from '../access.js'
 import { Context } from '../actions.js'
-import { type Row, bad, catalog, decode, denied, encode, fields, missing, now } from '../core.js'
+import { type Row, bad, catalog, decode, denied, encode, fail, fields, missing, now } from '../core.js'
 import { privateFile } from '../files.js'
 import { count, defaults, nonempty, roundMoney, sequence, sequential, unique, values } from '../records.js'
 import { makeLink, queueNotice } from '../sessions.js'
@@ -228,17 +228,15 @@ export async function counts(c: Context): Promise<Row> {
     if (!!nonempty(i?.photo)) {
       await privateFile(db, c.who, i.photo, 'count')
     }
-    if (r.state === 'settled' || !i.lines || count(i.lines) > 500) {
+    if (r.state === 'settled') fail('conflict','This count has closed.',{theirs:{state:r.state}})
+    if (!i.lines || count(i.lines) > 500) {
       bad('Choose an open shelf.')
     }
     for (let l of values(i.lines)) {
       a = (await db.row('count_line', l?.id ?? '')) ?? missing()
-      if (a.count_id !== id || a.shelf !== i.shelf || a.how || a.second != null) {
-        missing()
-      }
-      if (a.by === who) {
-        bad('Another person must count this shelf again.')
-      }
+      if (a.count_id !== id || a.shelf !== i.shelf) missing()
+      if (a.how || a.second != null || a.by === who)
+        fail('conflict','A count for this shelf was already saved.',{theirs:{state:r.state,shelf:i.shelf,line:a.id}})
       unit = (await product(db, a.item_id)).per_case
       pieces = l?.loose ?? 0
       if (

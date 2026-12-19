@@ -29,7 +29,7 @@ export async function serverClient(config,contracts,tracking=false){
     if(!init)throw error
   }
   const client={...init,files,directory:[],act,authenticate,signOut,upload,passkey:(step,data={})=>post('passkey/'+step,data),
-    branding:async slug=>(await context('?shop='+encodeURIComponent(slug))).shop,
+    branding:async slug=>(await act('parcels.public_page',{shop:slug},{})).result?.shop,
     readFile:async(id,link)=>{
       const response=await fetch('api/file/'+encodeURIComponent(id),{credentials,headers:link?{'X-Inhouse-Link':link}:{}})
       if(!response.ok)throw Error('The file is no longer available.')

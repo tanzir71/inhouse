@@ -83,8 +83,10 @@ export async function courierIdentity(ctx){
   const editor=identityEditor(ctx.firm.courier??{name:ctx.firm.name})
   const reply=await dialog({title:'Courier identity',yes:'Save identity',
     body:html`<p>These details appear on merchant pages and on tracking pages without shop branding.</p>
-      ${editor.preview}${editor.fields}`,
-    submit:(d,form)=>editor.save(ctx,'parcels.set_courier_page',{name:d.get('name'),colour:d.get('colour'),phone:d.get('phone')},form)})
+      ${editor.preview}${editor.fields}
+      <label class="field">Mobile money number for advance payments (optional)<input type="tel" name="mobile_money" .value=${ctx.firm.courier?.mobile_money??''}></label>
+      <p>Customers use their parcel number as the reference. Staff confirm receipt on the parcel page.</p>`,
+    submit:(d,form)=>editor.save(ctx,'parcels.set_courier_page',{name:d.get('name'),colour:d.get('colour'),phone:d.get('phone'),mobile_money:d.get('mobile_money')},form)})
   if(reply?.ok){ctx.firm.courier=reply.result;notify('Courier identity saved.');ctx.refresh()}
 }
 

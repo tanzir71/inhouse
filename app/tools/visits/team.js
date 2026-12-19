@@ -46,7 +46,7 @@ async function importShops(ctx){
   }
 }
 export async function shops(ctx){
-  const q=ctx.route.query,batch=Number(q.get('batch'))||1,res=await ctx.act('visits.list_shops',{text:q.get('q')||'',page:batch,doubles:q.has('similar')})
+  const q=ctx.route.query,batch=Number(q.get('batch'))||1,res=await ctx.act('visits.list_shops',{text:q.get('shop')||q.get('q')||'',page:batch,doubles:q.has('similar')})
   if(!res.ok)return denied(ctx,'visits.list_shops',res.say)
   const {rows,total}=res.result
   const join=r=>ask(ctx,'Keep '+r.name,html`<p>Visits and outstanding amounts will move here. The other entry will close.</p>${input('join','ID of the other shop',rows.find(s=>s.name===r.name&&r.id!==s.id)?.id)}`,'Join shops','visits.join_shops',d=>({keep:r.id,join:d.get('join')}))

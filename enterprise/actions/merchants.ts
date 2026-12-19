@@ -73,7 +73,7 @@ async function setCourierPage(c: Context) {
   const previous = await c.db.row('setting','courier_page','name')
   const current = decode(previous?.value, {})
   const mark = remove_logo ? null : logo ? 'api/mark/' + (await privateFile(c.db,c.who,logo,'courier')).id : current.logo
-  const page = { name:name.trim(), colour, phone:contactNumber(phone), logo:mark ?? null }
+  const page = { name:name.trim(), colour, phone:contactNumber(phone), mobile_money:contactNumber(c.input.mobile_money??current.mobile_money??''), logo:mark ?? null }
   if (previous) await c.update('setting','courier_page',{value:encode(page)},'name')
   else await c.add('setting',{name:'courier_page',value:encode(page)},'name')
   return page

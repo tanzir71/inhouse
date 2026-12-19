@@ -2,6 +2,9 @@
 
 ## In development
 
+- Show the courier's mobile money instructions on private tracking links and let hub staff record a confirmed payment. Separate cash from mobile and card totals at hand-in.
+- Keep the published visit steps used at offline check-in. Let owners select a queued conflict, open the original record and save how the difference was resolved.
+
 - Add owner controls for manual and nightly backups, table counts and separate recovery. Each new encrypted copy is reopened before it appears in the list. The demo copies synthetic records in this browser only.
 
 - Open the exact holds for a case, record how a cash difference was settled and track final pay after someone leaves. Show outstanding runs, cash differences, holds and transfers before recording the settlement reference.

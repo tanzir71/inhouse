@@ -111,7 +111,7 @@ function send(ctx){
 }
 function attempt(ctx){
   const {record:p,input,get,put}=ctx
-  if(!p.run||p.status!=='on_run'||p.tried_run===p.run)invalid('This stop has already changed. Open the run again.')
+  if(!p.run||p.status!=='on_run'||p.tried_run===p.run)refuse('conflict','This stop has already changed. Open the run again.',{theirs:p})
   if(!input.place||Math.abs(input.place.lat)>90||Math.abs(input.place.lng)>180||input.place.accuracy_m<0)invalid('Save the place where you tried.')
   const run=get('run',p.run)
   if(!['out','sent'].includes(run.state))invalid('The hub has not sent this run.')
@@ -132,7 +132,7 @@ function attempt(ctx){
 }
 export function totals(stops){
   const take=kind=>sum(stops.filter(p=>p.status==='delivered'&&p.paid_by===kind),'cash')
-  return {cash_due:take('cash'),mobile:take('mobile')+take('card'),came_back:sum(stops.filter(p=>p.status==='failed'),'cash')}
+  return {cash_due:take('cash'),mobile:take('mobile')+take('card'),came_back:sum(stops.filter(p=>p.status==='failed'&&!p.paid),'cash')}
 }
 function count(ctx){
   const {input,record:run,who,put,rows}=ctx

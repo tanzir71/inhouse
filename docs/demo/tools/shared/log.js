@@ -1,3 +1,4 @@
+import {check,select as choose} from '../../ui/forms.js'
 import {activity} from '../../ui/charts.js'
 import {html,nothing,button,avatar,badge,cap,panel,download,csv,notify} from '../../ui/view.js'
 import {grid} from '../../ui/table.js'
@@ -14,14 +15,23 @@ export async function logPage(ctx){
   const entries=response.result.rows
   const conflicts=response.result.conflicts??[]
   async function resolve(){
-    const item=conflicts[0]
+    const id=conflicts.length===1?conflicts[0].id:await dialog({title:'Offline work to review',body:close=>html`
+      ${conflicts.map(c=>html`<button type="button" class="menu-item" @click=${()=>close(c.id)}>
+        ${ctx.action(c.action)?.title} · ${c.phone.parcel||c.phone.shop||c.phone.shelf} · ${timeAt(c.at,ctx.firm.zone)}</button>`)}`})
+    const item=conflicts.find(c=>c.id===id)
+    if(!item)return
+    const {parcel,count,shop}=item.phone
+    const path=parcel?'/parcels/orders/'+encodeURIComponent(parcel):count?'/plan/counts?pick='+encodeURIComponent(count):'/visits/shops?pick='+encodeURIComponent(shop)+'&shop='+encodeURIComponent(shop)
     const answer=await dialog({title:'Review offline work',yes:'Record decision',body:html`
       <p>${ctx.action(item.action)?.title} · ${item.at}</p>
+      <a class="bt s" href=${'#'+path} target="_blank" rel="noopener">Open current record</a>
       <h3>On the server</h3><pre class="rule-sql">${JSON.stringify(item.saved,null,2)}</pre>
       <h3>Saved on the phone</h3><pre class="rule-sql">${JSON.stringify(item.phone,null,2)}</pre>
-      <p>Make any correction on the original record first. Recording the decision keeps both versions in the log.</p>
-      <label class="field">How did you resolve the difference?<textarea required name="why"></textarea></label>`,
-      submit:d=>ctx.act('access.resolve_conflict',{conflict:item.id,why:d.get('why')},{confirm:true})})
+      <p>Open the record to make any correction first. Both versions stay in the log.</p>
+      ${choose('decision','What did you do?',['Kept the current record','Corrected the original record','Requested a new visit or count'])}
+      <label class="field">How did you resolve the difference?<textarea required name="why"></textarea></label>
+      ${check('done','I reviewed both versions and finished any changes.',false,true)}`,
+      submit:d=>ctx.act('access.resolve_conflict',{conflict:item.id,why:d.get('decision')+'. '+d.get('why')},{confirm:true,once:crypto.randomUUID()})})
     if(answer?.ok)ctx.refresh()
   }
   const who=query.get('who'),tool=query.get('tool'),outcome=query.get('result')

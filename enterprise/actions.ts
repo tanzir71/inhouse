@@ -402,7 +402,7 @@ export async function act(
         !dry &&
         reply.code === 'conflict' &&
         who.link &&
-        ['parcels.record_try', 'visits.save_visit', 'plan.save_count'].includes(name)
+        ['parcels.record_try', 'visits.check_in','visits.save_visit', 'plan.save_count'].includes(name)
       ) {
         const review = uid(),
           data = {

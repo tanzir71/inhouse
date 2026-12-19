@@ -126,7 +126,7 @@ export async function fieldShops(c: Context): Promise<any> {
     conditions = ['s.closed_at IS NULL', `(${scope})`]
     if (!!nonempty(i?.text)) {
       conditions.push(
-        "(s.name||' '||s.address||' '||coalesce(s.owner,'')||' '||coalesce(s.phone,'')||' '||s.code) ILIKE ?",
+        "(s.name||' '||s.address||' '||coalesce(s.owner,'')||' '||coalesce(s.phone,'')||' '||s.code||' '||s.id) ILIKE ?",
       )
       args.push('%' + i.text + '%')
     }

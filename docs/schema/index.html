@@ -27,7 +27,19 @@
 <nav aria-label="Main"><a href="../parcels/">Parcels</a><a href="../pay/">Pay</a><a href="../visits/">Visits</a><a href="../plan/">Plan</a><a href="../checks/">Checks</a><a href="../access/">Access</a><a href="../use-cases/">Use cases</a><a href="../#assistants">For assistants</a><a href="../security/">Security</a><a href="../#prices">Prices</a><a href="../guide/">Docs</a><a href="https://github.com/tanzir71/inhouse">GitHub</a></nav></details>
 </div></header><main id="content" class="container"><div class="guide"><aside><nav aria-label="On this page"><a href="#parcels">Parcels</a><a href="#pay">Pay</a><a href="#visits">Visits</a><a href="#plan">Plan</a><a href="#checks">Checks</a><a href="#access">Access</a></nav></aside><div><h1>Action schema</h1><p>Each entry gives the action name, permission and inputs. The list describes the intended interface. See the release status on each tool’s page.</p>
   <p><a href="https://github.com/tanzir71/inhouse/blob/main/contracts/actions.json">Read the JSON file</a></p>
-  <div class="search"><label for="filter-actions">Find an action</label><input type="search" id="filter-actions" placeholder="Try orders or approve"><span id="matches" role="status">210 actions</span></div><section class="action-group" id="parcels"><h2>Parcels</h2><article id="parcels.settle_gap" data-action>
+  <div class="search"><label for="filter-actions">Find an action</label><input type="search" id="filter-actions" placeholder="Try orders or approve"><span id="matches" role="status">211 actions</span></div><section class="action-group" id="parcels"><h2>Parcels</h2><article id="parcels.public_page" data-action>
+    <h3><a href="#parcels.public_page">Read public tracking details</a></h3><code>parcels.public_page</code><p>Show published courier branding and optional shop contact details.</p>
+    <dl><dt>Action</dt><dd>Reads</dd><dt>Permission</dt><dd>parcels.link.anyone</dd><dt>Scope</dt><dd>anyone</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
+    <details><summary>Inputs (1)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;shop&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  },
+  &quot;required&quot;: [],
+  &quot;additionalProperties&quot;: false
+}</pre></details></article><article id="parcels.settle_gap" data-action>
     <h3><a href="#parcels.settle_gap">Settle a cash difference</a></h3><code>parcels.settle_gap</code><p>Record how this difference was reconciled. Keep both counts and any existing payment unchanged.</p>
     <dl><dt>Action</dt><dd>Needs a yes</dd><dt>Permission</dt><dd>parcels.cash.approve</dd><dt>Scope</dt><dd>own</dd><dt>Person must confirm</dt><dd>Yes</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
     <details><summary>Inputs (2)</summary><pre>{
@@ -49,7 +61,7 @@
 }</pre></details></article><article id="parcels.set_courier_page" data-action>
     <h3><a href="#parcels.set_courier_page">Set the courier name, mark and contact details</a></h3><code>parcels.set_courier_page</code><p>Choose the identity shown on merchant and customer pages.</p>
     <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>parcels.merchants.change</dd><dt>Scope</dt><dd>all</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>parcels.set_courier_page</dd></dl>
-    <details><summary>Inputs (5)</summary><pre>{
+    <details><summary>Inputs (6)</summary><pre>{
   &quot;type&quot;: &quot;object&quot;,
   &quot;properties&quot;: {
     &quot;name&quot;: {
@@ -67,6 +79,9 @@
     },
     &quot;remove_logo&quot;: {
       &quot;type&quot;: &quot;boolean&quot;
+    },
+    &quot;mobile_money&quot;: {
+      &quot;type&quot;: &quot;string&quot;
     }
   },
   &quot;required&quot;: [
@@ -2807,7 +2822,7 @@
 }</pre></details></article><article id="visits.check_in" data-action>
     <h3><a href="#visits.check_in">Check in at a shop</a></h3><code>visits.check_in</code><p>Place is read once, at check-in.</p>
     <dl><dt>Action</dt><dd>Changes</dd><dt>Permission</dt><dd>visits.visits.add</dd><dt>Scope</dt><dd>link</dd><dt>Person must confirm</dt><dd>No</dd><dt>Undo</dt><dd>Unavailable</dd></dl>
-    <details><summary>Inputs (4)</summary><pre>{
+    <details><summary>Inputs (5)</summary><pre>{
   &quot;type&quot;: &quot;object&quot;,
   &quot;properties&quot;: {
     &quot;shop&quot;: {
@@ -2843,6 +2858,10 @@
         &quot;closed_today&quot;,
         &quot;closed_for_good&quot;
       ]
+    },
+    &quot;version&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 1
     }
   },
   &quot;required&quot;: [

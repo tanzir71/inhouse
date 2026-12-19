@@ -45,7 +45,7 @@ function checkin(ctx,shop,key,base){
       place.why=d.get('why')
       const metres=place.lat!=null&&shop.lat!=null?Math.round(distance(shop,place)):null
       if(place.accuracy_m>50||metres>100)notify('Location marked for review. You can continue.')
-      await enqueue(key,'visits.check_in',{shop:shop.id,at:start,open,place})
+      await enqueue(key,'visits.check_in',{shop:shop.id,version:shop.step_version,at:start,open,place})
       const res=await drain(ctx,key)
       if(res.say){notify(res.say);return}
     }
@@ -120,7 +120,7 @@ async function visitPage(ctx,shop,key,base){
     for(const step of shop.steps)if(step.type==='number'&&answers[step.id]!=null)answers[step.id]=Number(answers[step.id])
     const photos=Object.values(draft.photos).map(p=>({...p,counted:Number.isSafeInteger(answers.strips)?answers.strips:productCount(p.marks)}))
     const started=shop.started??now(ctx)
-    if(!shop.started)await enqueue(key,'visits.check_in',{shop:shop.id,place:await geo(ctx,shop),at:started,open:'open'})
+    if(!shop.started)await enqueue(key,'visits.check_in',{shop:shop.id,version:shop.step_version,place:await geo(ctx,shop),at:started,open:'open'})
     await enqueue(key,'visits.save_visit',{shop:shop.id,kind:shop.kind,version:shop.step_version,started,ended:now(ctx),answers,photos})
     await forgetPage(draftId)
     const res=await drain(ctx,key)

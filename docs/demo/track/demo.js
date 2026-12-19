@@ -1,7 +1,7 @@
 import {readAsset} from '../core/assets.js'
 import {DemoStore} from '../core/store-demo.js'
 import {createActions} from '../core/act.js'
-import {trackingActions,branding} from './actions.js'
+import {trackingActions} from './actions.js'
 export async function trackingDemo(){
   const data=await readAsset('data/tracking.json')
   const {contracts,firm,now}=data
@@ -19,8 +19,9 @@ export async function trackingDemo(){
   const handlers=trackingActions
   const read=change=>projection.transaction(change,{readOnly:true})
   const view=createActions({store:{transaction:read},contracts,handlers})
-  return {firm:{...firm,courier:await read(s=>s.tables.courier_page?.find(p=>p.id===firm.id&&!p.closed))},now,
-    branding:slug=>read(state=>branding(state.tables.shop_page.find(p=>p.address===slug&&!p.closed))),
+  const page=async input=>(await view('parcels.public_page',input,{id:'visitor-tandem'})).result
+  return {firm:{...firm,courier:(await page({}))?.courier},now,
+    branding:async slug=>(await page({shop:slug}))?.shop,
     async act(name,input,actor,options){
       if(contracts.actions.find(a=>a.name===name)?.kind==='read')return view(name,input,actor,options)
       return createActions({store:await full(),contracts,handlers})(name,input,actor,options)
