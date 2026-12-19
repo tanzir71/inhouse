@@ -1,3 +1,4 @@
+import {walkthroughs} from './examples.mjs'
 import {read,cap,slug,each,actions,esc,link,tools,repo,features,status} from './common.mjs'
 const sectionLinks = (items) => `<aside><nav aria-label="On this page">${each(items,([id,name])=>link('#'+id,name))}</nav></aside>`
 function markdown(file){
@@ -20,7 +21,12 @@ function markdown(file){
       html+='<li>'+format(line.slice(2))+'</li>'
     }else html+='<p>'+format(line)+'</p>'
   }
-  return [sections,html+(list?'</ul>':'')]
+  if(list)html+='</ul>'
+  if(file==='SETUP.md'&&features.demo){
+    sections.unshift(['try','Try the tools'])
+    html=walkthroughs()+html
+  }
+  return [sections,html]
 }
 function schema(){
   const list = each(tools,id=>`<section class="action-group" id="${id}"><h2>${cap(id)}</h2>${each(actions.filter(a=>a.name.startsWith(id+'.')),a=>{

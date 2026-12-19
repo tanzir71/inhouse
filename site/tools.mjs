@@ -1,4 +1,5 @@
 import {read,json,tools,words,actions,each,esc,cap,slug,link,toolLink,features,release,title,intro,columns,table,pair,ctas,setup,setupText,copyButton,fullFrame,frame} from './common.mjs'
+import {examplesFor} from './examples.mjs'
 import {toolNav} from './layout.mjs'
 const crops = json('site/frames.json')
 const kinds = {r:'Reads',c:'Changes',y:'Needs a yes'}
@@ -52,6 +53,7 @@ export function tool(id){
   ${features.merchant_pages && t.merchants_and_customers?merchants(t.merchants_and_customers):''}
   ${industries(id,t)}${assistant(id,t)}
   <section>${columns([['Comes in',t.comes_in],['Goes out',t.goes_out],['What it doesn’t do',t.does_not_do]])}</section>
+  ${examplesFor(id)}
   ${setup(id)}`
 }
 export function uses(){
@@ -59,6 +61,7 @@ export function uses(){
 ${each(words.use_cases,([name,desc,ids,steps,settings,line])=>`<section class="step use" id="${slug(name)}">
 <div><h2>${name}</h2><p class="muted sm">${desc}</p><div class="rule sm">Tools &nbsp; ${ids.map(toolLink).join(', ')}</div></div>
 <div><div class="journey">${each(steps,([id,value])=>`<a href="~/${id}/" data-tool="${id}"><span class="sm">${cap(id)}</span><b>${value}</b></a>`)}</div>
+${features.demo?examplesFor(ids[0]):''}
 <dl class="settings sm">${each(settings,([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`)}</dl>
 ${features.server?`<div class="line-prompt"><span>${line}</span>${copyButton(setupText('',line),'Copy prompt','more')}</div>`:''}</div></section>`)}
 <section class="split other"><div><h2>Yours isn’t here?</h2><p class="muted">Most work comes down to the same five things. Start by naming each one where you work.</p></div>

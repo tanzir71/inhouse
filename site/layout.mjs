@@ -12,7 +12,7 @@ ${demoButton('parcels','button small')}
 </div></header>`
 const footer = `<footer><div class="container footer sm"><div>${brand}<p>Open source tools for running operations.<br>Demo data is made up.</p></div>
 <div><b>Tools</b>${toolList}</div><div><b>Use cases</b>${each(['Couriers','Distributors','Online sellers','Service teams'],(n,i)=>link(caseLink(words.use_cases[[0,1,2,4][i]]),n))}${link('~/use-cases/','All eight')}</div>
-<div><b>Build</b>${link('~/guide/','Setup guide')}${link('~/schema/','Schema')}${link('~/guide/assistants/','Server for assistants')}${link('~/guide/system-check/','System check')}</div>
+<div><b>Build</b>${link('~/guide/','Setup guide')}${features.demo?link('~/guide/#try','Try the tools'):''}${link('~/schema/','Schema')}${link('~/guide/assistants/','Server for assistants')}${link('~/guide/system-check/','System check')}</div>
 <div><b>Project</b>${link(repo,'GitHub')}${link(repo+'/blob/main/LICENSE','Apache 2.0 licence')}${link('~/security/','Security')}${link('~/changes/','Change log')}</div></div>
 <div class="container credit sm">Designed by ${link('https://tanziro.com','Tanzir Rahman, tanziro.com')}</div></footer>`
 export const toolNav = id => `<nav class="toolnav" aria-label="All tools">${each(tools,t=>`<a data-tool="${t}" href="~/${t}/" ${id===t?'aria-current="page"':''}><span>${logo}</span>${cap(t)}</a>`)}<small>${tools.indexOf(id)+1} of 6 tools</small></nav>`

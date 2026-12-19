@@ -2,6 +2,8 @@
 
 ## In development
 
+- Link the six tools and use cases to a demo guide. Jump to a first day, a phone task or a decision and use the tool switcher to return to the examples.
+
 - Show the courier's mobile money instructions on private tracking links and let hub staff record a confirmed payment. Separate cash from mobile and card totals at hand-in.
 - Keep the published visit steps used at offline check-in. Let owners select a queued conflict, open the original record and save how the difference was resolved.
 

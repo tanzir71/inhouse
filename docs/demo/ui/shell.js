@@ -9,6 +9,7 @@ export function toolsMenu(ctx){
     <button type="button" data-tool=${key} class="menu-item" @click=${()=>{close();ctx.switchTool(key)}}>
       <span class="tool-mark">${brand()}</span><span>${cap(key)}<small>${desc}</small></span>
     </button>`)}
+    ${ctx.demo&&!ctx.config.trial?html`<a class="menu-item" href="../guide/#try">Browse all examples, including phones</a>`:nothing}
     <div class="menu-foot">${avatar(ctx.user.name)}${ctx.user.name}<span class="sp"></span>
     ${button('Sign out',()=>{close();ctx.signOut()},'n')}</div>`})
 }
