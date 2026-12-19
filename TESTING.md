@@ -23,7 +23,7 @@ The enterprise tests use fresh databases with distinct runtime and migration rol
 
 | Area | What the checks exercise |
 |---|---|
-| Actions | 103 worked examples in the browser and enterprise server. Each of 18 roles checked against 204 actions in both permission engines. |
+| Actions | 103 worked examples in the browser and enterprise server. Each of 18 roles checked against 211 actions in both permission engines. |
 | Orders | Import and repeat import, interrupted shop orders in two tabs, pickup, delivery, exceptions and a stale edit. |
 | Money and stock | Claims, approval by a second person, payout file, supplier order, short delivery and shop acceptance. |
 | Field work | Offline reload, photo, counts, replay, route access, photo review and sign-out after leaving. |
@@ -31,6 +31,17 @@ The enterprise tests use fresh databases with distinct runtime and migration rol
 | Assistants | Planning, approval and revocation over the server protocol. Browser integration with a test implementation and with the API absent. |
 | Pages | Selected orders, nine runs, 31 rider totals and rates, 28 merchant balances, coverage, purchase selection, case evidence and 64 access reviews. |
 | Print and keyboard | Fourteen labels in two thermal formats and on A4, receipt visibility, keyboard controls, a 320 px phone with CPU throttling and a browser accessibility tree. |
+
+## Additional acceptance work for the feature pass
+
+These scenarios still need coverage and execution. Use synthetic records and separate databases.
+
+- Apply migrations 002–005 on an existing installation and migrate an empty database. Exercise the new actions in the browser and server permission matrices.
+- Change courier and merchant marks, displayed fields, notices and return periods. Check order references, code-only proof, callback history and all retry states.
+- Collect an advance payment, reschedule to another day, reassign the run, count cash independently and reconcile a difference. Follow a return through receipt, a disputed statement line, a reply and payout of the remainder.
+- Publish steps while a visit is offline, review conflicting submissions and complete a blind recount. Receive a short supplier delivery with damage, a photo and a rejected line. Follow a shop order through dispatch, delivery, cancellation and undelivered return in separate runs.
+- Follow a private case response to the correct hold. Close a departing person's access and inspect the work transfer. Settle outstanding work before recording final pay.
+- Exercise nightly scheduling with two workers, failed and revoked scheduling access, manual backup, separate restore and recovery without the original service. Try every guide entry point on phone and desktop.
 
 ## Inspect the screens
 

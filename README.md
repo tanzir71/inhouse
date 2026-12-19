@@ -17,6 +17,8 @@ This is development work. Use made-up data only. No production release has been 
 
 ## Explore the demo
 
+[Browse the six tools, first-day pages and phone examples](https://tanzir71.github.io/inhouse/guide/#try)
+
 [Plan a dispatch](https://tanzir71.github.io/inhouse/demo/#/parcels/runs) · [Place shop orders](https://tanzir71.github.io/inhouse/demo/#/m/add) · [Try a visit](https://tanzir71.github.io/inhouse/demo/#/v/example-visit)
 
 [![Plan and send runs](site/screens/parcels-runs.webp)](https://tanzir71.github.io/inhouse/demo/#/parcels/runs)

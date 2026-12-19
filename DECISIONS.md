@@ -8,9 +8,7 @@ The migration is complete. Preserve approvals, action names, the company boundar
 
 ## Delivery order
 
-Finish the full version 1 feature set across all six tools and shared surfaces first. The [build plan](BUILD.md) starts with shop and customer features. Carry unfinished implementation forward across as many blocks as needed. Record implemented work separately from verified work.
-
-Keep required permissions, privacy rules, approvals, logging and retry behavior in the feature implementation. Defer dedicated hardening, testing and quality gates until every in-scope feature is implemented. The enterprise pilot, release decision and optional startup build follow separately. Earlier verification results apply to the revisions that were exercised.
+Build the full version 1 scope before hardening and testing. The [feature handover](BUILD.md) records the current implementation. Prior verification results apply to the revisions on which they ran. Keep pilot and release decisions separate.
 
 ## Shop and courier identity
 
@@ -19,6 +17,18 @@ Use the existing shop page permission for shop identity and the courier's mercha
 ## Delivery and settlement
 
 A failed delivery can return to the hub for another attempt. Once a delivery has completed, a later buyer return needs the shop's decision. Staff record receipt against that request, preserving the original delivery and cash. Use the request as a separate fee source. Charge the third attempt once when actually counted. Exclude a questioned source from new pay runs while accounts prepares an answer. Existing payment records retain their original sources.
+
+## Dispatch, receiving and pay
+
+Plan one hub and day at a time. A new plan replaces the unsent runs for that hub and day. Open problems wait for an answer. Show the next noon or 8 pm deadline in company time. In the fixed-clock demo a person may try a future run immediately. On the server, issue the 12-hour rider link on the delivery day. A payment the courier has confirmed in advance contributes to the shop's collections and leaves nothing for the rider to take.
+
+Record counted, damaged and rejected goods separately. Only accepted quantities increase stock and the amount owed to a supplier. Cancelling an internal order or receiving an undelivered return reverses its inventory and shop balance. Keep later returns from completed deliveries distinct.
+
+An owner reviews conflicting phone submissions against the original record. Save the decision and preserve both versions. The cash settlement and final pay controls record external references. They do not initiate transfers. A case decision leaves release of a hold to an eligible second person.
+
+## Backups and recovery
+
+Owners can opt into an encrypted copy on the worker's first pass each company day. Use the current permissions of the person scheduling it. Reopen the copy, count the rows and read each file before listing it. Keep old copies for the operator to manage. Before restoring from the page, take a fresh copy, then restore into a separate empty installation. Keep the active service in place. The demo keeps a separate local copy of sample records and excludes uploaded files and credentials.
 
 ## Initial build
 
